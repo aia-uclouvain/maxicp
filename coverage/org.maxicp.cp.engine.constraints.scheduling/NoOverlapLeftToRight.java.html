@@ -57,210 +57,229 @@ public class NoOverlapLeftToRight {
 <span class="fc" id="L57">    }</span>
 
     /**
-     * Applies all the filtering algorithms Overload Checker, Not-Last, Detectable Precedence
-     * in a loop until a fix point is reached, or an inconsistency is detected.
-     * Those algorithms are the ones of Peter Vilim's thesis.
+     * Computes a virtual {@code +infinity} latest completion time for optional activities
+     * such that optional activities never cause an overload or push mandatory activities,
+     * while still having their own earliest start times filtered by mandatory activities.
+     *
+     * @param startMin   earliest start times
+     * @param duration   minimum durations
+     * @param endMax     latest completion times
+     * @param isOptional whether each activity is optional
+     * @param n          number of active activities
+     * @return a safe virtual horizon strictly greater than any reachable completion time
+     */
+    public static int optionalHorizon(int[] startMin, int[] duration, int[] endMax, boolean[] isOptional, int n) {
+<span class="fc" id="L72">        long maxBase = Long.MIN_VALUE;</span>
+<span class="fc" id="L73">        long sumDur = 0;</span>
+<span class="fc" id="L74">        long maxDur = 0;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L76">            maxBase = Math.max(maxBase, startMin[i]);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (!isOptional[i]) {</span>
+<span class="fc" id="L78">                maxBase = Math.max(maxBase, endMax[i]);</span>
+            }
+<span class="fc" id="L80">            sumDur += duration[i];</span>
+<span class="fc" id="L81">            maxDur = Math.max(maxDur, duration[i]);</span>
+        }
+<span class="fc" id="L83">        long horizon = maxBase + sumDur + maxDur + 1;</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        return horizon &gt;= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) horizon;</span>
+    }
+
+    /**
+     * Applies all the filtering algorithms Overload Checker, Not-Last, Detectable Precedence,
+     * and Edge-Finding in a loop until a fix point is reached, or an inconsistency is detected.
+     * Those algorithms are the ones of Petr Vilim's thesis.
      *
      * @param startMin the minimum start time of each activity
      * @param duration the duration of each activity
      * @param endMax   the maximum end time of each activity
-     * @param n        a number between 0 and startMin.length-1, is the number of activities to consider (prefix),
-     *                 The other ones are just ignored
+     * @param n        a number between 0 and startMin.length, the number of activities to consider (prefix);
+     *                 the remaining entries are ignored
      * @return the outcome of the filtering, either NO_CHANGE, CHANGE or INCONSISTENCY.
      * If a change is detected, the time windows of the instance variables (startMin and endMax) are reduced.
      */
     public Outcome filter(int[] startMin, int[] duration, int[] endMax, int n) {
-<span class="fc" id="L73">        update(startMin, duration, endMax, n);</span>
-<span class="fc" id="L74">        return fixPoint();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (n == 0) return Outcome.NO_CHANGE;</span>
+<span class="fc" id="L102">        update(startMin, duration, endMax, n);</span>
+<span class="fc" id="L103">        return fixPoint();</span>
     }
 
-
-    /**
-     * @return false if an inconsistency is detected, true otherwise
-     */
     private Outcome fixPoint() {
-<span class="fc" id="L82">        boolean fixed = false;</span>
-<span class="fc" id="L83">        boolean changed = false;</span>
-<span class="fc bfc" id="L84" title="All 2 branches covered.">        while (!fixed) {</span>
-<span class="fc" id="L85">            fixed = true;</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (!overLoadChecker()) return Outcome.INCONSISTENCY;</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">            fixed = !detectablePrecedence();</span>
-<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">            fixed = fixed &amp; !notLast();</span>
-<span class="pc bpc" id="L90" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">            fixed = fixed &amp; !edgeFinding();</span>
-<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (!fixed) changed = true;</span>
+<span class="fc" id="L107">        boolean fixed = false;</span>
+<span class="fc" id="L108">        boolean changed = false;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        while (!fixed) {</span>
+<span class="fc" id="L110">            fixed = true;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!overLoadChecker()) return Outcome.INCONSISTENCY;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            fixed = !detectablePrecedence();</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            fixed = fixed &amp; !notLast();</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            fixed = fixed &amp; !edgeFinding();</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">            if (inconsistency()) return Outcome.INCONSISTENCY;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (!fixed) changed = true;</span>
         }
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (changed) return Outcome.CHANGE;</span>
-<span class="fc" id="L96">        else return Outcome.NO_CHANGE;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (changed) return Outcome.CHANGE;</span>
+<span class="fc" id="L121">        else return Outcome.NO_CHANGE;</span>
     }
 
     protected void update(int[] startMin, int[] duration, int[] endMax, int n) {
-<span class="fc" id="L100">        this.n = n;</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L102">            this.startMin[i] = startMin[i];</span>
-<span class="fc" id="L103">            this.startMinNew[i] = startMin[i];</span>
-<span class="fc" id="L104">            this.startMax[i] = endMax[i] - duration[i];</span>
-<span class="fc" id="L105">            this.duration[i] = duration[i];</span>
-<span class="fc" id="L106">            this.endMin[i] = startMin[i] + duration[i];</span>
-<span class="fc" id="L107">            this.endMax[i] = endMax[i];</span>
+<span class="fc" id="L125">        this.n = n;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L127">            this.startMin[i] = startMin[i];</span>
+<span class="fc" id="L128">            this.startMinNew[i] = startMin[i];</span>
+<span class="fc" id="L129">            this.startMax[i] = endMax[i] - duration[i];</span>
+<span class="fc" id="L130">            this.duration[i] = duration[i];</span>
+<span class="fc" id="L131">            this.endMin[i] = startMin[i] + duration[i];</span>
+<span class="fc" id="L132">            this.endMax[i] = endMax[i];</span>
 
-<span class="fc" id="L109">            this.permEst[i] = i;</span>
-<span class="fc" id="L110">            this.permLct[i] = i;</span>
-<span class="fc" id="L111">            this.permLst[i] = i;</span>
-<span class="fc" id="L112">            this.permEct[i] = i;</span>
+<span class="fc" id="L134">            this.permEst[i] = i;</span>
+<span class="fc" id="L135">            this.permLct[i] = i;</span>
+<span class="fc" id="L136">            this.permLst[i] = i;</span>
+<span class="fc" id="L137">            this.permEct[i] = i;</span>
         }
-<span class="fc" id="L114">        Arrays.sort(permEst, 0, n, Comparator.comparingInt(i -&gt; startMin[i]));</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L116">            rankEst[permEst[i]] = i;</span>
+<span class="fc" id="L139">        Arrays.sort(permEst, 0, n, Comparator.comparingInt(i -&gt; startMin[i]));</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L141">            rankEst[permEst[i]] = i;</span>
         }
-<span class="fc" id="L118">    }</span>
+<span class="fc" id="L143">    }</span>
 
     /**
      * @return false if the overload checker detects an overload, true if no overload is detected
      */
     protected boolean overLoadChecker() {
-<span class="fc" id="L124">        update(startMin, duration, endMax, n);</span>
-<span class="fc" id="L125">        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -&gt; endMax[i]));</span>
-<span class="fc" id="L126">        thetaTree.reset();</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L128">            int activity = permLct[i];</span>
-<span class="fc" id="L129">            thetaTree.insert(rankEst[activity], startMin[activity], duration[activity]);</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (thetaTree.getEct() &gt; endMax[activity]) {</span>
-<span class="fc" id="L131">                return false;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (n == 0) return true;</span>
+<span class="fc" id="L150">        update(startMin, duration, endMax, n);</span>
+<span class="fc" id="L151">        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -&gt; endMax[i]));</span>
+<span class="fc" id="L152">        thetaTree.reset();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L154">            int activity = permLct[i];</span>
+<span class="fc" id="L155">            thetaTree.insert(rankEst[activity], startMin[activity], duration[activity]);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (thetaTree.getEct() &gt; endMax[activity]) {</span>
+<span class="fc" id="L157">                return false;</span>
             }
         }
-<span class="fc" id="L134">        return true;</span>
+<span class="fc" id="L160">        return true;</span>
     }
 
     /**
      * @return true if one domain was changed by the detectable precedence algo
      */
     protected boolean detectablePrecedence() {
-<span class="fc" id="L141">        update(startMin, duration, endMax, n);</span>
-<span class="fc" id="L142">        Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -&gt; endMax[i] - duration[i]));</span>
-<span class="fc" id="L143">        Arrays.sort(permEct, 0, n, Comparator.comparingInt(i -&gt; startMin[i] + duration[i]));</span>
-<span class="fc" id="L144">        Arrays.fill(inserted, 0, n, false);</span>
-<span class="fc" id="L145">        int idxj = 0; // j = permLst[idxj];</span>
-<span class="fc" id="L146">        thetaTree.reset();</span>
-<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L148">            int acti = permEct[i];</span>
-<span class="fc bfc" id="L149" title="All 4 branches covered.">            while (idxj &lt; n &amp;&amp; endMin[acti] &gt; startMax[permLst[idxj]]) {</span>
-<span class="fc" id="L150">                int j = permLst[idxj];</span>
-<span class="fc" id="L151">                inserted[j] = true;</span>
-<span class="fc" id="L152">                thetaTree.insert(rankEst[j], startMin[j], duration[j]);</span>
-<span class="fc" id="L153">                idxj++;</span>
-<span class="fc" id="L154">            }</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (inserted[acti]) {</span>
-<span class="fc" id="L156">                thetaTree.remove(rankEst[acti]);</span>
-<span class="fc" id="L157">                startMinNew[acti] = Math.max(startMin[acti], thetaTree.getEct());</span>
-<span class="fc" id="L158">                thetaTree.insert(rankEst[acti], startMin[acti], duration[acti]);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (n &lt;= 1) return false;</span>
+<span class="fc" id="L168">        update(startMin, duration, endMax, n);</span>
+<span class="fc" id="L169">        Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -&gt; endMax[i] - duration[i]));</span>
+<span class="fc" id="L170">        Arrays.sort(permEct, 0, n, Comparator.comparingInt(i -&gt; startMin[i] + duration[i]));</span>
+<span class="fc" id="L171">        Arrays.fill(inserted, 0, n, false);</span>
+<span class="fc" id="L172">        int idxj = 0; // j = permLst[idxj];</span>
+<span class="fc" id="L173">        thetaTree.reset();</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L175">            int acti = permEct[i];</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            while (idxj &lt; n &amp;&amp; endMin[acti] &gt; startMax[permLst[idxj]]) {</span>
+<span class="fc" id="L177">                int j = permLst[idxj];</span>
+<span class="fc" id="L178">                inserted[j] = true;</span>
+<span class="fc" id="L179">                thetaTree.insert(rankEst[j], startMin[j], duration[j]);</span>
+<span class="fc" id="L180">                idxj++;</span>
+<span class="fc" id="L181">            }</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (inserted[acti]) {</span>
+<span class="fc" id="L183">                thetaTree.remove(rankEst[acti]);</span>
+<span class="fc" id="L184">                startMinNew[acti] = Math.max(startMin[acti], thetaTree.getEct());</span>
+<span class="fc" id="L185">                thetaTree.insert(rankEst[acti], startMin[acti], duration[acti]);</span>
             } else {
-<span class="fc" id="L160">                startMinNew[acti] = Math.max(startMin[acti], thetaTree.getEct());</span>
+<span class="fc" id="L187">                startMinNew[acti] = Math.max(startMin[acti], thetaTree.getEct());</span>
             }
         }
 
-<span class="fc" id="L164">        boolean changed = false;</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc bfc" id="L166" title="All 2 branches covered.">            changed |= startMinNew[i] &gt; startMin[i];</span>
-<span class="fc" id="L167">            startMin[i] = startMinNew[i];</span>
+<span class="fc" id="L191">        boolean changed = false;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            changed |= startMinNew[i] &gt; startMin[i];</span>
+<span class="fc" id="L194">            startMin[i] = startMinNew[i];</span>
         }
-<span class="fc" id="L169">        return changed;</span>
+<span class="fc" id="L196">        return changed;</span>
     }
 
     /**
      * @return true if one domain was changed by the not last algo
      */
     protected boolean notLast() {
-<span class="fc" id="L176">        update(startMin, duration, endMax, n);</span>
-<span class="fc" id="L177">        boolean changed = false;</span>
-<span class="fc" id="L178">        Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -&gt; startMax[i]));</span>
-<span class="fc" id="L179">        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -&gt; endMax[i]));</span>
-<span class="fc" id="L180">        Arrays.fill(inserted, 0, n, false);</span>
-<span class="fc" id="L181">        int idxj = 0;</span>
-<span class="fc" id="L182">        int j = permLst[idxj];</span>
-<span class="fc" id="L183">        thetaTree.reset();</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L185">            int acti = permLct[i];</span>
-<span class="fc bfc" id="L186" title="All 4 branches covered.">            while (idxj &lt; n &amp;&amp; endMax[acti] &gt; startMax[permLst[idxj]]) {</span>
-<span class="fc" id="L187">                j = permLst[idxj];</span>
-<span class="fc" id="L188">                inserted[j] = true;</span>
-<span class="fc" id="L189">                thetaTree.insert(rankEst[j], startMin[j], duration[j]);</span>
-<span class="fc" id="L190">                idxj++;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (n &lt;= 1) return false;</span>
+<span class="fc" id="L204">        update(startMin, duration, endMax, n);</span>
+<span class="fc" id="L205">        boolean changed = false;</span>
+<span class="fc" id="L206">        Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -&gt; startMax[i]));</span>
+<span class="fc" id="L207">        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -&gt; endMax[i]));</span>
+<span class="fc" id="L208">        Arrays.fill(inserted, 0, n, false);</span>
+<span class="fc" id="L209">        int idxj = 0;</span>
+<span class="fc" id="L210">        int j = permLst[idxj];</span>
+<span class="fc" id="L211">        thetaTree.reset();</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L213">            int acti = permLct[i];</span>
+<span class="fc bfc" id="L214" title="All 4 branches covered.">            while (idxj &lt; n &amp;&amp; endMax[acti] &gt; startMax[permLst[idxj]]) {</span>
+<span class="fc" id="L215">                j = permLst[idxj];</span>
+<span class="fc" id="L216">                inserted[j] = true;</span>
+<span class="fc" id="L217">                thetaTree.insert(rankEst[j], startMin[j], duration[j]);</span>
+<span class="fc" id="L218">                idxj++;</span>
             }
-<span class="fc bfc" id="L192" title="All 2 branches covered.">            if (inserted[acti]) {</span>
-<span class="fc" id="L193">                thetaTree.remove(rankEst[acti]);</span>
-<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (thetaTree.getEct() &gt; startMax[acti]) {</span>
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">                    if (startMax[j] &lt; endMax[acti]) {</span>
-<span class="fc" id="L196">                        endMax[acti] = startMax[j];</span>
-<span class="fc" id="L197">                        changed = true;</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            if (inserted[acti]) {</span>
+<span class="fc" id="L221">                thetaTree.remove(rankEst[acti]);</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (thetaTree.getEct() &gt; startMax[acti]) {</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">                    if (startMax[j] &lt; endMax[acti]) {</span>
+<span class="fc" id="L224">                        endMax[acti] = startMax[j];</span>
+<span class="fc" id="L225">                        changed = true;</span>
                     }
-<span class="fc" id="L199">                    endMax[acti] = startMax[j];</span>
+<span class="fc" id="L227">                    endMax[acti] = startMax[j];</span>
                 }
-<span class="fc" id="L201">                thetaTree.insert(rankEst[acti], startMin[acti], duration[acti]);</span>
+<span class="fc" id="L229">                thetaTree.insert(rankEst[acti], startMin[acti], duration[acti]);</span>
             } else {
-<span class="pc bpc" id="L203" title="1 of 2 branches missed.">                if (thetaTree.getEct() &gt; startMax[acti]) {</span>
-<span class="nc bnc" id="L204" title="All 2 branches missed.">                    if (startMax[j] &lt; endMax[acti]) {</span>
-<span class="nc" id="L205">                        endMax[acti] = startMax[j];</span>
-<span class="nc" id="L206">                        changed = true;</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">                if (thetaTree.getEct() &gt; startMax[acti]) {</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">                    if (startMax[j] &lt; endMax[acti]) {</span>
+<span class="nc" id="L233">                        endMax[acti] = startMax[j];</span>
+<span class="nc" id="L234">                        changed = true;</span>
                     }
                 }
             }
         }
-<span class="fc" id="L211">        return changed;</span>
+<span class="fc" id="L239">        return changed;</span>
     }
 
     /**
      * @return true if one domain was changed by the edge finding algo
-     *
      */
     protected boolean edgeFinding() {
-<span class="fc" id="L219">        update(startMin, duration, endMax, n);</span>
-<span class="fc" id="L220">        thetaLambdaTree.reset();</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L222">            int acti = permEst[i];</span>
-<span class="fc" id="L223">            thetaLambdaTree.insertTheta(i, startMin[acti], duration[acti]);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (n &lt;= 1) return false;</span>
+<span class="fc" id="L247">        update(startMin, duration, endMax, n);</span>
+<span class="fc" id="L248">        thetaLambdaTree.reset();</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L250">            int acti = permEst[i];</span>
+<span class="fc" id="L251">            thetaLambdaTree.insertTheta(i, startMin[acti], duration[acti]);</span>
         }
-<span class="fc" id="L225">        boolean changed = false;</span>
-<span class="fc" id="L226">        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -&gt; -endMax[i]));</span>
-<span class="fc" id="L227">        int j = 0;</span>
-<span class="fc" id="L228">        int actj = permLct[j];</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        while (j &lt; n-1) {</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (thetaLambdaTree.getThetaEct() &gt; endMax[actj]) {</span>
-<span class="fc" id="L231">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L253">        boolean changed = false;</span>
+<span class="fc" id="L254">        Arrays.sort(permLct, 0, n, (a, b) -&gt; Integer.compare(endMax[b], endMax[a]));</span>
+<span class="fc" id="L255">        int j = 0;</span>
+<span class="fc" id="L256">        int actj = permLct[j];</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        while (j &lt; n - 1) {</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            if (thetaLambdaTree.getThetaEct() &gt; endMax[actj]) {</span>
+<span class="fc" id="L259">                throw InconsistencyException.INCONSISTENCY;</span>
             }
-<span class="fc" id="L233">            thetaLambdaTree.moveFromThetaToLambda(rankEst[actj]);</span>
-<span class="fc" id="L234">            actj = permLct[++j];</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">            while (thetaLambdaTree.getThetaLambdaEct() &gt; endMax[actj]) {</span>
-<span class="fc" id="L236">                int i = thetaLambdaTree.getResponsibleForThetaLambdaEct();</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">                if (i == ThetaLambdaTree.UNDEF) {</span>
-<span class="fc" id="L238">                    throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L261">            thetaLambdaTree.moveFromThetaToLambda(rankEst[actj]);</span>
+<span class="fc" id="L262">            actj = permLct[++j];</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">            while (thetaLambdaTree.getThetaLambdaEct() &gt; endMax[actj]) {</span>
+<span class="fc" id="L264">                int i = thetaLambdaTree.getResponsibleForThetaLambdaEct();</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">                if (i == ThetaLambdaTree.UNDEF) {</span>
+<span class="fc" id="L266">                    throw InconsistencyException.INCONSISTENCY;</span>
                 }
-<span class="fc" id="L240">                int acti = permEst[i];</span>
-<span class="fc" id="L241">                int oldStartMin = startMin[acti];</span>
-<span class="fc" id="L242">                startMin[acti] = Math.max(startMin[acti], thetaLambdaTree.getThetaEct());</span>
-<span class="fc bfc" id="L243" title="All 4 branches covered.">                changed = changed || startMin[acti] &gt; oldStartMin;</span>
-<span class="fc" id="L244">                thetaLambdaTree.remove(i);</span>
-<span class="fc" id="L245">            }</span>
+<span class="fc" id="L268">                int acti = permEst[i];</span>
+<span class="fc" id="L269">                int oldStartMin = startMin[acti];</span>
+<span class="fc" id="L270">                startMin[acti] = Math.max(startMin[acti], thetaLambdaTree.getThetaEct());</span>
+<span class="fc bfc" id="L271" title="All 4 branches covered.">                changed = changed || startMin[acti] &gt; oldStartMin;</span>
+<span class="fc" id="L272">                thetaLambdaTree.remove(i);</span>
+<span class="fc" id="L273">            }</span>
         }
-<span class="fc" id="L247">        return changed;</span>
-    }
-
-    private boolean changed() {
-<span class="nc" id="L251">        boolean changed = false;</span>
-<span class="nc bnc" id="L252" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="nc bnc" id="L253" title="All 2 branches missed.">            changed |= startMinNew[i] &gt; startMin[i];</span>
-<span class="nc" id="L254">            startMinNew[i] = startMin[i];</span>
-        }
-<span class="nc" id="L256">        return false;</span>
+<span class="fc" id="L275">        return changed;</span>
     }
 
     private boolean inconsistency() {
-<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="pc bpc" id="L261" title="1 of 2 branches missed.">            if (startMin[i] &gt; endMax[i]) return true;</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">            if (startMin[i] &gt; endMax[i]) return true;</span>
         }
-<span class="fc" id="L263">        return false;</span>
+<span class="fc" id="L282">        return false;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

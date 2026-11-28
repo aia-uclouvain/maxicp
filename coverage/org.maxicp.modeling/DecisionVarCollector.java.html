@@ -121,77 +121,83 @@ public class DecisionVarCollector {
      * @return ordered, identity-deduplicated, unmodifiable list of interval variables
      */
     public static List&lt;IntervalVar&gt; collectIntervals(ModelDispatcher model) {
-<span class="fc" id="L124">        IdentityHashMap&lt;IntervalVar, Boolean&gt; seen = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc" id="L125">        List&lt;IntervalVar&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L124">        IdentityHashMap&lt;IntervalVar, Boolean&gt; registered = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        for (IntervalVar iv : model.getRegisteredIntervalVars()) {</span>
+<span class="fc" id="L126">            registered.put(iv, Boolean.TRUE);</span>
+<span class="fc" id="L127">        }</span>
+<span class="fc" id="L128">        IdentityHashMap&lt;IntervalVar, Boolean&gt; seen = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L129">        List&lt;IntervalVar&gt; result = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (IntervalVar iv : model.getRegisteredIntervalVars()) {</span>
-<span class="pc bpc" id="L128" title="2 of 4 branches missed.">            if (!isDummyFixedStepInterval(iv) &amp;&amp; seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
-<span class="fc" id="L129">                result.add(iv);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (IntervalVar iv : model.getRegisteredIntervalVars()) {</span>
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">            if (!isDummyFixedStepInterval(iv, registered) &amp;&amp; seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
+<span class="fc" id="L133">                result.add(iv);</span>
             }
-<span class="fc" id="L131">        }</span>
+<span class="fc" id="L135">        }</span>
 
-<span class="fc" id="L133">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (Constraint c : model.getConstraints()) {</span>
-<span class="fc" id="L135">            Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(c.scope());</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            while (!stack.isEmpty()) {</span>
-<span class="fc" id="L137">                Expression node = stack.pop();</span>
-<span class="pc bpc" id="L138" title="1 of 4 branches missed.">                if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) {</span>
-<span class="fc" id="L139">                    continue;</span>
+<span class="fc" id="L137">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (Constraint c : model.getConstraints()) {</span>
+<span class="fc" id="L139">            Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(c.scope());</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            while (!stack.isEmpty()) {</span>
+<span class="fc" id="L141">                Expression node = stack.pop();</span>
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">                if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) {</span>
+<span class="fc" id="L143">                    continue;</span>
                 }
-<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (node instanceof IntervalVar iv) {</span>
-<span class="pc bpc" id="L142" title="2 of 4 branches missed.">                    if (!isDummyFixedStepInterval(iv) &amp;&amp; seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
-<span class="nc" id="L143">                        result.add(iv);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                if (node instanceof IntervalVar iv) {</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">                    if (!isDummyFixedStepInterval(iv, registered) &amp;&amp; seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
+<span class="nc" id="L147">                        result.add(iv);</span>
                     }
-<span class="pc bpc" id="L145" title="3 of 4 branches missed.">                } else if (node instanceof IntervalStatus is &amp;&amp; is.intervalVar != null) {</span>
-<span class="nc bnc" id="L146" title="All 4 branches missed.">                    if (!isDummyFixedStepInterval(is.intervalVar) &amp;&amp; seen.putIfAbsent(is.intervalVar, Boolean.TRUE) == null) {</span>
-<span class="nc" id="L147">                        result.add(is.intervalVar);</span>
+<span class="pc bpc" id="L149" title="3 of 4 branches missed.">                } else if (node instanceof IntervalStatus is &amp;&amp; is.intervalVar != null) {</span>
+<span class="nc bnc" id="L150" title="All 4 branches missed.">                    if (!isDummyFixedStepInterval(is.intervalVar, registered) &amp;&amp; seen.putIfAbsent(is.intervalVar, Boolean.TRUE) == null) {</span>
+<span class="nc" id="L151">                        result.add(is.intervalVar);</span>
                     }
                 }
-<span class="fc" id="L150">                Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
-<span class="pc bpc" id="L151" title="1 of 2 branches missed.">                if (children != null) {</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">                    for (Expression child : children) {</span>
-<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                        if (child != null) {</span>
-<span class="fc" id="L154">                            stack.push(child);</span>
+<span class="fc" id="L154">                Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">                if (children != null) {</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                    for (Expression child : children) {</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">                        if (child != null) {</span>
+<span class="fc" id="L158">                            stack.push(child);</span>
                         }
-<span class="fc" id="L156">                    }</span>
+<span class="fc" id="L160">                    }</span>
                 }
-<span class="fc" id="L158">            }</span>
-<span class="fc" id="L159">        }</span>
+<span class="fc" id="L162">            }</span>
+<span class="fc" id="L163">        }</span>
 
-<span class="fc" id="L161">        return Collections.unmodifiableList(result);</span>
+<span class="fc" id="L165">        return Collections.unmodifiableList(result);</span>
     }
 
-    private static boolean isDummyFixedStepInterval(IntervalVar iv) {
-<span class="pc bpc" id="L165" title="3 of 6 branches missed.">        return iv.isPresent() &amp;&amp; iv.isFixed() &amp;&amp; iv.lengthMin() &gt;= org.maxicp.Constants.HORIZON;</span>
+    private static boolean isDummyFixedStepInterval(IntervalVar iv, IdentityHashMap&lt;IntervalVar, Boolean&gt; registered) {
+<span class="fc bfc" id="L169" title="All 4 branches covered.">        return iv.isPresent() &amp;&amp; iv.isFixed()</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                &amp;&amp; (iv.lengthMin() &gt;= org.maxicp.Constants.HORIZON</span>
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">                    || (!registered.containsKey(iv) &amp;&amp; iv.endMax() == org.maxicp.Constants.HORIZON));</span>
     }
 
     private static IdentityHashMap&lt;IntExpression, Boolean&gt; collectDerivedVars(ModelDispatcher model) {
-<span class="fc" id="L169">        IdentityHashMap&lt;IntExpression, Boolean&gt; derived = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc" id="L170">        IdentityHashMap&lt;IntVar, Boolean&gt; registered = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (IntVar v : model.getRegisteredIntVars()) {</span>
-<span class="fc" id="L172">            registered.put(v, Boolean.TRUE);</span>
-<span class="fc" id="L173">        }</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (Constraint c : model.getConstraints()) {</span>
-<span class="pc bpc" id="L175" title="1 of 4 branches missed.">            if (c instanceof BinPacking bp &amp;&amp; bp.loads() != null) {</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">                for (IntExpression load : bp.loads()) {</span>
-<span class="pc bpc" id="L177" title="1 of 2 branches missed.">                    if (load != null) {</span>
-<span class="fc" id="L178">                        derived.put(load, Boolean.TRUE);</span>
+<span class="fc" id="L175">        IdentityHashMap&lt;IntExpression, Boolean&gt; derived = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L176">        IdentityHashMap&lt;IntVar, Boolean&gt; registered = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (IntVar v : model.getRegisteredIntVars()) {</span>
+<span class="fc" id="L178">            registered.put(v, Boolean.TRUE);</span>
+<span class="fc" id="L179">        }</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (Constraint c : model.getConstraints()) {</span>
+<span class="pc bpc" id="L181" title="1 of 4 branches missed.">            if (c instanceof BinPacking bp &amp;&amp; bp.loads() != null) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                for (IntExpression load : bp.loads()) {</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                    if (load != null) {</span>
+<span class="fc" id="L184">                        derived.put(load, Boolean.TRUE);</span>
                     }
                 }
-<span class="pc bpc" id="L181" title="1 of 4 branches missed.">            } else if (c instanceof Alternative alt &amp;&amp; alt.n() instanceof IntVar nv) {</span>
-<span class="pc bpc" id="L182" title="1 of 2 branches missed.">                if (!registered.containsKey(nv)) {</span>
-<span class="fc" id="L183">                    derived.put(nv, Boolean.TRUE);</span>
+<span class="pc bpc" id="L187" title="1 of 4 branches missed.">            } else if (c instanceof Alternative alt &amp;&amp; alt.n() instanceof IntVar nv) {</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">                if (!registered.containsKey(nv)) {</span>
+<span class="fc" id="L189">                    derived.put(nv, Boolean.TRUE);</span>
                 }
             }
-<span class="fc" id="L186">        }</span>
-<span class="fc" id="L187">        return derived;</span>
+<span class="fc" id="L192">        }</span>
+<span class="fc" id="L193">        return derived;</span>
     }
 
     private static boolean isCandidateDecisionVar(IntExpression v, IdentityHashMap&lt;IntExpression, Boolean&gt; derived) {
-<span class="pc bpc" id="L191" title="3 of 6 branches missed.">        if (v == null || v instanceof Constant || v instanceof IntervalStatus) {</span>
-<span class="nc" id="L192">            return false;</span>
+<span class="pc bpc" id="L197" title="3 of 6 branches missed.">        if (v == null || v instanceof Constant || v instanceof IntervalStatus) {</span>
+<span class="nc" id="L198">            return false;</span>
         }
-<span class="fc bfc" id="L194" title="All 2 branches covered.">        return !derived.containsKey(v);</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        return !derived.containsKey(v);</span>
     }
 
     /** Iterative DFS over expression trees; harvests DecisionVarsProvider nodes. */
@@ -200,27 +206,27 @@ public class DecisionVarCollector {
             IdentityHashMap&lt;IntExpression, Boolean&gt; derived,
             IdentityHashMap&lt;IntExpression, Boolean&gt; seen,
             List&lt;IntExpression&gt; result) {
-<span class="pc bpc" id="L203" title="2 of 4 branches missed.">        if (roots == null || roots.isEmpty()) return;</span>
-<span class="fc" id="L204">        Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(roots);</span>
-<span class="fc" id="L205">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
-<span class="fc" id="L207">            Expression node = stack.pop();</span>
-<span class="pc bpc" id="L208" title="1 of 4 branches missed.">            if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) continue;</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">            if (node instanceof DecisionVarsProvider dvp) {</span>
-<span class="fc bfc" id="L210" title="All 2 branches covered.">                for (IntExpression v : dvp.decisionVariables()) {</span>
-<span class="pc bpc" id="L211" title="1 of 4 branches missed.">                    if (isCandidateDecisionVar(v, derived) &amp;&amp; seen.putIfAbsent(v, Boolean.TRUE) == null) {</span>
-<span class="fc" id="L212">                        result.add(v);</span>
+<span class="pc bpc" id="L209" title="2 of 4 branches missed.">        if (roots == null || roots.isEmpty()) return;</span>
+<span class="fc" id="L210">        Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(roots);</span>
+<span class="fc" id="L211">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
+<span class="fc" id="L213">            Expression node = stack.pop();</span>
+<span class="pc bpc" id="L214" title="1 of 4 branches missed.">            if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) continue;</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            if (node instanceof DecisionVarsProvider dvp) {</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                for (IntExpression v : dvp.decisionVariables()) {</span>
+<span class="pc bpc" id="L217" title="1 of 4 branches missed.">                    if (isCandidateDecisionVar(v, derived) &amp;&amp; seen.putIfAbsent(v, Boolean.TRUE) == null) {</span>
+<span class="fc" id="L218">                        result.add(v);</span>
                     }
-<span class="fc" id="L214">                }</span>
-            }
-<span class="fc" id="L216">            Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
-<span class="pc bpc" id="L217" title="1 of 2 branches missed.">            if (children != null) {</span>
-<span class="fc bfc" id="L218" title="All 2 branches covered.">                for (Expression child : children) {</span>
-<span class="pc bpc" id="L219" title="1 of 2 branches missed.">                    if (child != null) stack.push(child);</span>
 <span class="fc" id="L220">                }</span>
             }
-<span class="fc" id="L222">        }</span>
-<span class="fc" id="L223">    }</span>
+<span class="fc" id="L222">            Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            if (children != null) {</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">                for (Expression child : children) {</span>
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">                    if (child != null) stack.push(child);</span>
+<span class="fc" id="L226">                }</span>
+            }
+<span class="fc" id="L228">        }</span>
+<span class="fc" id="L229">    }</span>
 
     /** Iterative DFS over expression trees; harvests non-fixed leaf IntVar nodes. */
     private static void walkLeafIntVars(
@@ -228,34 +234,34 @@ public class DecisionVarCollector {
             IdentityHashMap&lt;IntExpression, Boolean&gt; derived,
             IdentityHashMap&lt;IntExpression, Boolean&gt; seen,
             List&lt;IntExpression&gt; result) {
-<span class="pc bpc" id="L231" title="2 of 4 branches missed.">        if (roots == null || roots.isEmpty()) return;</span>
-<span class="fc" id="L232">        Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(roots);</span>
-<span class="fc" id="L233">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
-<span class="fc" id="L235">            Expression node = stack.pop();</span>
-<span class="pc bpc" id="L236" title="1 of 4 branches missed.">            if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) continue;</span>
-<span class="fc bfc" id="L237" title="All 6 branches covered.">            if (node instanceof IntVar iv &amp;&amp; isCandidateDecisionVar(iv, derived) &amp;&amp; iv.min() &lt; iv.max()) {</span>
-<span class="fc bfc" id="L238" title="All 2 branches covered.">                if (seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
-<span class="fc" id="L239">                    result.add(iv);</span>
+<span class="pc bpc" id="L237" title="2 of 4 branches missed.">        if (roots == null || roots.isEmpty()) return;</span>
+<span class="fc" id="L238">        Deque&lt;Expression&gt; stack = new ArrayDeque&lt;&gt;(roots);</span>
+<span class="fc" id="L239">        IdentityHashMap&lt;Expression, Boolean&gt; visited = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
+<span class="fc" id="L241">            Expression node = stack.pop();</span>
+<span class="pc bpc" id="L242" title="1 of 4 branches missed.">            if (node == null || visited.putIfAbsent(node, Boolean.TRUE) != null) continue;</span>
+<span class="fc bfc" id="L243" title="All 6 branches covered.">            if (node instanceof IntVar iv &amp;&amp; isCandidateDecisionVar(iv, derived) &amp;&amp; iv.min() &lt; iv.max()) {</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                if (seen.putIfAbsent(iv, Boolean.TRUE) == null) {</span>
+<span class="fc" id="L245">                    result.add(iv);</span>
                 }
             }
-<span class="fc" id="L242">            Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
-<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            if (children != null) {</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">                for (Expression child : children) {</span>
-<span class="pc bpc" id="L245" title="1 of 2 branches missed.">                    if (child != null) stack.push(child);</span>
-<span class="fc" id="L246">                }</span>
+<span class="fc" id="L248">            Collection&lt;? extends Expression&gt; children = node.subexpressions();</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">            if (children != null) {</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                for (Expression child : children) {</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">                    if (child != null) stack.push(child);</span>
+<span class="fc" id="L252">                }</span>
             }
-<span class="fc" id="L248">        }</span>
-<span class="fc" id="L249">    }</span>
+<span class="fc" id="L254">        }</span>
+<span class="fc" id="L255">    }</span>
 
     private static IntExpression extractObjectiveExpr(Objective objective) {
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (objective == null) return null;</span>
-<span class="pc bpc" id="L253" title="3 of 5 branches missed.">        return switch (objective) {</span>
-<span class="fc" id="L254">            case Minimization min -&gt; min.expr();</span>
-<span class="nc" id="L255">            case SharedMinimization min -&gt; min.expr;</span>
-<span class="fc" id="L256">            case Maximization max -&gt; max.expr();</span>
-<span class="nc" id="L257">            case SharedMaximization max -&gt; max.expr;</span>
-<span class="nc" id="L258">            default -&gt; null;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (objective == null) return null;</span>
+<span class="pc bpc" id="L259" title="3 of 5 branches missed.">        return switch (objective) {</span>
+<span class="fc" id="L260">            case Minimization min -&gt; min.expr();</span>
+<span class="nc" id="L261">            case SharedMinimization min -&gt; min.expr;</span>
+<span class="fc" id="L262">            case Maximization max -&gt; max.expr();</span>
+<span class="nc" id="L263">            case SharedMaximization max -&gt; max.expr;</span>
+<span class="nc" id="L264">            default -&gt; null;</span>
         };
     }
 }

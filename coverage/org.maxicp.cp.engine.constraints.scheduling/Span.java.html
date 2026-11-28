@@ -5,7 +5,6 @@
  */
 package org.maxicp.cp.engine.constraints.scheduling;
 
-import org.maxicp.Constants;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntervalVar;
 
@@ -28,71 +27,71 @@ public class Span extends AbstractCPConstraint {
      * @param alts the array of sub-intervals
      */
     public Span(CPIntervalVar span, CPIntervalVar[] alts) {
-<span class="fc" id="L31">        super(span.getSolver());</span>
-<span class="fc" id="L32">        this.span = span;</span>
-<span class="fc" id="L33">        this.alts = alts;</span>
-<span class="fc" id="L34">    }</span>
+<span class="fc" id="L30">        super(span.getSolver());</span>
+<span class="fc" id="L31">        this.span = span;</span>
+<span class="fc" id="L32">        this.alts = alts;</span>
+<span class="fc" id="L33">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L38">        span.propagateOnChange(this);</span>
-<span class="fc bfc" id="L39" title="All 2 branches covered.">        for(CPIntervalVar alt : alts) alt.propagateOnChange(this);</span>
-<span class="fc" id="L40">        propagate();</span>
-<span class="fc" id="L41">    }</span>
+<span class="fc" id="L37">        span.propagateOnChange(this);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for(CPIntervalVar alt : alts) alt.propagateOnChange(this);</span>
+<span class="fc" id="L39">        propagate();</span>
+<span class="fc" id="L40">    }</span>
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (span.isAbsent()) {</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (CPIntervalVar alt : alts) {</span>
-<span class="fc" id="L47">                alt.setAbsent();</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (span.isAbsent()) {</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (CPIntervalVar alt : alts) {</span>
+<span class="fc" id="L46">                alt.setAbsent();</span>
             }
-<span class="fc" id="L49">            setActive(false);</span>
+<span class="fc" id="L48">            setActive(false);</span>
         } else {
             // new bounds for span
-<span class="fc" id="L52">            int startMinAlts = Constants.HORIZON;</span>
-<span class="fc" id="L53">            int startMaxAlts = 0;</span>
-<span class="fc" id="L54">            int endMinAlts = Constants.HORIZON;</span>
-<span class="fc" id="L55">            int endMaxAlts = 0;</span>
+<span class="fc" id="L51">            int startMinAlts = Integer.MAX_VALUE;</span>
+<span class="fc" id="L52">            int startMaxAlts = Integer.MIN_VALUE;</span>
+<span class="fc" id="L53">            int endMinAlts = Integer.MAX_VALUE;</span>
+<span class="fc" id="L54">            int endMaxAlts = Integer.MIN_VALUE;</span>
             // count of absence / optional, and tracking of one optional interval
-<span class="fc" id="L57">            int nAbsent = 0;</span>
-<span class="fc" id="L58">            int nOptional = 0;</span>
-<span class="fc" id="L59">            int nPresent = 0;</span>
-<span class="fc" id="L60">            CPIntervalVar onlyOptional = null;</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (CPIntervalVar alt : alts) {</span>
-<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (alt.isAbsent()) {</span>
-<span class="fc" id="L63">                    nAbsent++;</span>
+<span class="fc" id="L56">            int nAbsent = 0;</span>
+<span class="fc" id="L57">            int nOptional = 0;</span>
+<span class="fc" id="L58">            int nPresent = 0;</span>
+<span class="fc" id="L59">            CPIntervalVar onlyOptional = null;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (CPIntervalVar alt : alts) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                if (alt.isAbsent()) {</span>
+<span class="fc" id="L62">                    nAbsent++;</span>
                 } else {
-<span class="fc bfc" id="L65" title="All 2 branches covered.">                    if (alt.isPresent()) {</span>
-<span class="fc" id="L66">                        span.setPresent();</span>
-<span class="fc" id="L67">                        nPresent++;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                    if (alt.isPresent()) {</span>
+<span class="fc" id="L65">                        span.setPresent();</span>
+<span class="fc" id="L66">                        nPresent++;</span>
                     } else {
-<span class="fc" id="L69">                        nOptional++;</span>
-<span class="fc" id="L70">                        onlyOptional = alt;</span>
+<span class="fc" id="L68">                        nOptional++;</span>
+<span class="fc" id="L69">                        onlyOptional = alt;</span>
                     }
                     // interval cannot begin before / end after the span
-<span class="fc" id="L73">                    alt.setStartMin(span.startMin());</span>
-<span class="fc" id="L74">                    alt.setEndMax(span.endMax());</span>
+<span class="fc" id="L72">                    alt.setStartMin(span.startMin());</span>
+<span class="fc" id="L73">                    alt.setEndMax(span.endMax());</span>
                     // update candidate for start / end of the span
-<span class="fc" id="L76">                    startMinAlts = Math.min(startMinAlts, alt.startMin());</span>
-<span class="fc" id="L77">                    startMaxAlts = Math.max(startMaxAlts, alt.startMax());</span>
-<span class="fc" id="L78">                    endMinAlts = Math.min(endMinAlts, alt.endMin());</span>
-<span class="fc" id="L79">                    endMaxAlts = Math.max(endMaxAlts, alt.endMax());</span>
+<span class="fc" id="L75">                    startMinAlts = Math.min(startMinAlts, alt.startMin());</span>
+<span class="fc" id="L76">                    startMaxAlts = Math.max(startMaxAlts, alt.startMax());</span>
+<span class="fc" id="L77">                    endMinAlts = Math.min(endMinAlts, alt.endMin());</span>
+<span class="fc" id="L78">                    endMaxAlts = Math.max(endMaxAlts, alt.endMax());</span>
                 }
             }
-<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (nAbsent == alts.length) {</span>
-<span class="fc" id="L83">                span.setAbsent();</span>
-<span class="fc" id="L84">                setActive(false);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (nAbsent == alts.length) {</span>
+<span class="fc" id="L82">                span.setAbsent();</span>
+<span class="fc" id="L83">                setActive(false);</span>
             } else {
-<span class="fc bfc" id="L86" title="All 6 branches covered.">                if (nOptional == 1 &amp;&amp; nPresent == 0 &amp;&amp; span.isPresent()) {</span>
-<span class="fc" id="L87">                    onlyOptional.setPresent();</span>
+<span class="fc bfc" id="L85" title="All 6 branches covered.">                if (nOptional == 1 &amp;&amp; nPresent == 0 &amp;&amp; span.isPresent()) {</span>
+<span class="fc" id="L86">                    onlyOptional.setPresent();</span>
                 }
                 // shrink the time of span
-<span class="fc" id="L90">                span.setStartMin(startMinAlts);</span>
-<span class="fc" id="L91">                span.setStartMax(startMaxAlts);</span>
-<span class="fc" id="L92">                span.setEndMin(endMinAlts);</span>
-<span class="fc" id="L93">                span.setEndMax(endMaxAlts);</span>
+<span class="fc" id="L89">                span.setStartMin(startMinAlts);</span>
+<span class="fc" id="L90">                span.setStartMax(startMaxAlts);</span>
+<span class="fc" id="L91">                span.setEndMin(endMinAlts);</span>
+<span class="fc" id="L92">                span.setEndMax(endMaxAlts);</span>
             }
         }
-<span class="fc" id="L96">    }</span>
+<span class="fc" id="L95">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

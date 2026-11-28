@@ -96,89 +96,84 @@ public class NoOverlapBC extends AbstractCPConstraint {
 <span class="fc" id="L96">                activities.remove(iterator[iter]);</span>
             }
         }
-<span class="fc" id="L99">        filter();</span>
-<span class="fc" id="L100">        n = activities.fillArray(iterator);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int iter = 0; iter &lt; n; iter++) {</span>
-<span class="fc" id="L102">            int i = iterator[iter];</span>
-<span class="fc" id="L103">            CPIntervalVar act = intervals[i];</span>
-<span class="fc" id="L104">            startMin[iter] = act.startMin();</span>
-<span class="fc" id="L105">            endMax[iter] = act.endMax();</span>
-<span class="fc" id="L106">            duration[iter] = act.lengthMin();</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">            isOptional[iter] = !act.isPresent();</span>
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">            assert (!act.isAbsent());</span>
+<span class="fc" id="L99">        n = activities.fillArray(iterator);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int iter = 0; iter &lt; n; iter++) {</span>
+<span class="fc" id="L101">            int i = iterator[iter];</span>
+<span class="fc" id="L102">            CPIntervalVar act = intervals[i];</span>
+<span class="fc" id="L103">            startMin[iter] = act.startMin();</span>
+<span class="fc" id="L104">            endMax[iter] = act.endMax();</span>
+<span class="fc" id="L105">            duration[iter] = act.lengthMin();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            isOptional[iter] = !act.isPresent();</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            assert (!act.isAbsent());</span>
         }
-
-<span class="fc" id="L111">    }</span>
-
-    private void filter() {
-        // TODO
-<span class="fc" id="L115">    }</span>
+<span class="fc" id="L109">    }</span>
 
     @Override
     public void post() {
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (CPIntervalVar interval : intervals) {</span>
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            if (!interval.isAbsent()) {</span>
-<span class="fc" id="L121">                interval.propagateOnChange(this);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (CPIntervalVar interval : intervals) {</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            if (!interval.isAbsent()) {</span>
+<span class="fc" id="L115">                interval.propagateOnChange(this);</span>
             }
         }
-<span class="fc" id="L124">        propagate();</span>
-<span class="fc" id="L125">    }</span>
+<span class="fc" id="L118">        propagate();</span>
+<span class="fc" id="L119">    }</span>
 
     @Override
     public void propagate() {
         // left to right
-<span class="fc" id="L130">        update();</span>
+<span class="fc" id="L124">        update();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (n == 0) return;</span>
         // set lct of optional to + infinity
-<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (isOptional[i]) {</span>
-<span class="fc" id="L134">                endMax[i] = 1000000;</span>
+<span class="fc" id="L127">        int horizon = NoOverlapLeftToRight.optionalHorizon(startMin, duration, endMax, isOptional, n);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (isOptional[i]) {</span>
+<span class="fc" id="L130">                endMax[i] = horizon;</span>
             }
         }
-<span class="fc" id="L137">        NoOverlapBCLeftToRight.Outcome oc = globalFilter.filter(startMin, duration, endMax, n);</span>
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {</span>
-<span class="nc" id="L139">            throw InconsistencyException.INCONSISTENCY;</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {</span>
-            // update startMin and endMax bounds
-<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L143">                CPIntervalVar interval = intervals[iterator[i]];</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (isOptional[i]) {</span>
-<span class="pc bpc" id="L145" title="1 of 2 branches missed.">                    if (startMin[i] &gt; interval.endMax()) {</span>
-<span class="nc" id="L146">                        interval.setAbsent();</span>
-<span class="nc" id="L147">                        activities.remove(iterator[i]);</span>
-                    }
-                } else {
-<span class="fc" id="L150">                    intervals[iterator[i]].setStartMin(globalFilter.startMin[i]);</span>
-<span class="fc" id="L151">                    intervals[iterator[i]].setEndMax(globalFilter.endMax[i]);</span>
+<span class="fc" id="L133">        NoOverlapBCLeftToRight.Outcome oc = globalFilter.filter(startMin, duration, endMax, n);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {</span>
+<span class="nc" id="L135">            throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L138">                CPIntervalVar interval = intervals[iterator[i]];</span>
+<span class="fc" id="L139">                interval.setStartMin(globalFilter.startMin[i]);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                if (!isOptional[i]) {</span>
+<span class="fc" id="L141">                    interval.setEndMax(globalFilter.endMax[i]);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                } else if (interval.isAbsent()) {</span>
+<span class="fc" id="L143">                    activities.remove(iterator[i]);</span>
                 }
             }
         }
 
         // right to left
-<span class="fc" id="L157">        update();</span>
+<span class="fc" id="L149">        update();</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        if (n == 0) return;</span>
         // mirror the activities
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L160">            int startMinOld = startMin[i];</span>
-<span class="fc" id="L161">            startMin[i] = -endMax[i];</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">            endMax[i] = isOptional[i] ? 1000000 : -startMinOld;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L153">            int startMinOld = startMin[i];</span>
+<span class="fc" id="L154">            startMin[i] = -endMax[i];</span>
+<span class="fc" id="L155">            endMax[i] = -startMinOld;</span>
         }
-<span class="fc" id="L164">        oc = globalFilter.filter(startMin, duration, endMax, n);</span>
-<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {</span>
-<span class="nc" id="L166">            throw InconsistencyException.INCONSISTENCY;</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">        } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {</span>
-            // update endMax variables
-<span class="fc bfc" id="L169" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L170">                CPIntervalVar interval = intervals[iterator[i]];</span>
-<span class="fc bfc" id="L171" title="All 2 branches covered.">                if (isOptional[i]) {</span>
-<span class="pc bpc" id="L172" title="1 of 2 branches missed.">                    if (-startMin[i] &lt; interval.startMin()) {</span>
-<span class="nc" id="L173">                        interval.setAbsent();</span>
-<span class="nc" id="L174">                        activities.remove(iterator[i]);</span>
-                    }
-                } else {
-<span class="fc" id="L177">                    intervals[iterator[i]].setEndMax(-globalFilter.startMin[i]);</span>
-<span class="fc" id="L178">                    intervals[iterator[i]].setStartMin(-globalFilter.endMax[i]);</span>
+<span class="fc" id="L157">        horizon = NoOverlapLeftToRight.optionalHorizon(startMin, duration, endMax, isOptional, n);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (isOptional[i]) {</span>
+<span class="fc" id="L160">                endMax[i] = horizon;</span>
+            }
+        }
+<span class="fc" id="L163">        oc = globalFilter.filter(startMin, duration, endMax, n);</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {</span>
+<span class="nc" id="L165">            throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L168">                CPIntervalVar interval = intervals[iterator[i]];</span>
+<span class="fc" id="L169">                interval.setEndMax(-globalFilter.startMin[i]);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                if (!isOptional[i]) {</span>
+<span class="fc" id="L171">                    interval.setStartMin(-globalFilter.endMax[i]);</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">                } else if (interval.isAbsent()) {</span>
+<span class="nc" id="L173">                    activities.remove(iterator[i]);</span>
                 }
             }
         }
-<span class="fc" id="L182">    }</span>
+<span class="fc" id="L177">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
