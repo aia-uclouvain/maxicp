@@ -1050,7 +1050,9 @@ public final class Factory {
     }
 
     public static CumulFunction step(ModelDispatcher m, int from, int h) {
-        IntervalVar dummy = m.intervalVar(from, Constants.HORIZON, Constants.HORIZON, true);
+        int len = Constants.HORIZON - from;
+        IntervalVar dummy = new org.maxicp.modeling.symbolic.IntervalVarImpl(
+                m, from, from, Constants.HORIZON, Constants.HORIZON, len, len, true);
         return pulse(dummy, h);
     }
 

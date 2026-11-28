@@ -587,13 +587,14 @@ public class ConcreteCPModel implements ConcreteModel {
 
         CPIntervalVar newVar = switch (v) {
             case IntervalVarImpl iv -> {
-                iv.defaultLengthMin();
-                CPIntervalVar intervalVar = CPFactory.makeIntervalVar(solver, iv.defaultIsOptional(),
-                        iv.defaultLengthMin(), iv.defaultLengthMax());
-                intervalVar.setStartMin(iv.defaultStartMin());
-                intervalVar.setStartMax(iv.defaultStartMax());
-                intervalVar.setEndMin(iv.defaultEndMin());
-                intervalVar.setEndMax(iv.defaultEndMax());
+                CPIntervalVar intervalVar = CPFactory.makeIntervalVar(solver,
+                        iv.defaultStartMin(), iv.defaultStartMax(),
+                        iv.defaultEndMin(), iv.defaultEndMax(),
+                        iv.defaultLengthMin(), iv.defaultLengthMax(),
+                        iv.defaultIsOptional());
+                if (iv.defaultIsAbsent()) {
+                    intervalVar.setAbsent();
+                }
                 yield intervalVar;
             }
             default -> {
@@ -957,11 +958,10 @@ public class ConcreteCPModel implements ConcreteModel {
                     d.removeBelow(0);
                     int lMin = Math.max(0, d.min());
                     int lMax = d.max();
-                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver, false, lMin, lMax);
-                    iv.setStartMin(s.min());
-                    iv.setStartMax(s.max());
-                    iv.setEndMin(s.min() + lMin);
-                    iv.setEndMax(s.max() + lMax);
+                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);
+                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);
+                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,
+                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);
                     post(new IntervalVarStart(iv, s));
                     if (!d.isFixed()) {
                         post(new IntervalVarLength(iv, d));
@@ -999,19 +999,20 @@ public class ConcreteCPModel implements ConcreteModel {
                         }
                         continue;
                     }
-                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver, false, lMin, lMax);
-                    iv.setStartMin(s.min());
-                    iv.setStartMax(s.max());
-                    iv.setEndMin(s.min() + lMin);
-                    iv.setEndMax(s.max() + lMax);
+                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);
+                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);
+                    CPIntVar e = (ends != null && i < ends.length && ends[i] != null) ? getCPVar(ends[i]) : null;
+                    if (e != null) {
+                        eMin = Math.max(eMin, e.min());
+                        eMax = Math.min(eMax, e.max());
+                    }
+                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,
+                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);
                     post(new IntervalVarStart(iv, s));
                     if (!d.isFixed()) {
                         post(new IntervalVarLength(iv, d));
                     }
-                    if (ends != null && i < ends.length && ends[i] != null) {
-                        CPIntVar e = getCPVar(ends[i]);
-                        iv.setEndMin(Math.max(iv.endMin(), e.min()));
-                        iv.setEndMax(Math.min(iv.endMax(), e.max()));
+                    if (e != null) {
                         post(new IntervalVarEnd(iv, e));
                     }
                     minHorizon = Math.min(minHorizon, iv.startMin());
@@ -1027,9 +1028,8 @@ public class ConcreteCPModel implements ConcreteModel {
                 }
                 if (!pulses.isEmpty()) {
                     if (!capaVar.isFixed() && minHorizon < maxHorizon) {
-                        CPIntervalVar horizonIv = CPFactory.makeIntervalVar(solver, false, maxHorizon - minHorizon);
-                        horizonIv.setStart(minHorizon);
-                        horizonIv.setEnd(maxHorizon);
+                        CPIntervalVar horizonIv = CPFactory.makeIntervalVar(solver,
+                                minHorizon, maxHorizon, false, maxHorizon - minHorizon);
                         CPIntVar slackCap = CPFactory.plus(CPFactory.minus(capaVar), maxCap);
                         pulses.add(new CPPulseCumulFunction(horizonIv, slackCap));
                     }

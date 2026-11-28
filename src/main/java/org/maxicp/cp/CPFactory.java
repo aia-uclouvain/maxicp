@@ -151,6 +151,10 @@ public final class CPFactory {
         return new CPIntervalVarImpl(cp);
     }
 
+    private static CPIntervalVar makeAuxIntervalVar(CPSolver cp, int startMin, int startMax, int endMin, int endMax, int lengthMin, int lengthMax) {
+        return new CPIntervalVarImpl(cp, startMin, startMax, endMin, endMax, lengthMin, lengthMax);
+    }
+
     /**
      * Creates a variable with a domain of specified arity.
      *
@@ -310,21 +314,24 @@ public final class CPFactory {
     // ********************
 
     /**
-     * Creates a new optional interval variable with a startMin of 0, an unbounded end and unfixed length
+     * Creates a new optional interval variable within the default time horizon {@code [0, Constants.HORIZON]}
+     * and unfixed length in {@code [0, Constants.HORIZON]}.
      *
      * @param cp the solver
-     * @return a new interval variable
+     * @return a new optional interval variable
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar makeIntervalVar(CPSolver cp) {
         return registerRawIntervalVar(cp, new CPIntervalVarImpl(cp));
     }
 
     /**
-     * Creates a new optional interval variable with a startMin of 0, an unbounded end and fixed length
+     * Creates a new optional interval variable within {@code [0, Constants.HORIZON]} and fixed length.
      *
      * @param cp     the solver
-     * @param length the length of the interval variable
-     * @return a new interval variable
+     * @param length the fixed length of the interval variable
+     * @return a new optional interval variable
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar makeIntervalVar(CPSolver cp, int length) {
         CPIntervalVar var = makeIntervalVar(cp);
@@ -333,13 +340,14 @@ public final class CPFactory {
     }
 
     /**
-     * Creates a new interval optional or mandatory variable with a startMin of 0,
-     * an unbounded end and fixed length
+     * Creates a new optional or mandatory interval variable within {@code [0, Constants.HORIZON]}
+     * and fixed length.
      *
      * @param cp       the solver
-     * @param optional whether the interval variable is optional (true), or mandatory (false)
-     * @param length   the length of the interval variable
+     * @param optional whether the interval variable is optional ({@code true}) or mandatory ({@code false})
+     * @param length   the fixed length of the interval variable
      * @return a new interval variable
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar makeIntervalVar(CPSolver cp, boolean optional, int length) {
         CPIntervalVar var = makeIntervalVar(cp, length);
@@ -348,12 +356,14 @@ public final class CPFactory {
     }
 
     /**
-     * Creates a new optional interval variable with a startMin of 0, a length between lengthMin and lengthMax
+     * Creates a new optional interval variable within {@code [0, Constants.HORIZON]}
+     * with length in {@code [lengthMin, lengthMax]}.
      *
      * @param cp        the solver
-     * @param lengthMin the length of the interval variable
-     * @param lengthMax the length of the interval variable
-     * @return a new interval variable
+     * @param lengthMin the minimum length of the interval variable
+     * @param lengthMax the maximum length of the interval variable
+     * @return a new optional interval variable
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar makeIntervalVar(CPSolver cp, int lengthMin, int lengthMax) {
         CPIntervalVar var = makeIntervalVar(cp);
@@ -363,13 +373,15 @@ public final class CPFactory {
     }
 
     /**
-     * Creates a new interval variable with a startMin of 0, a length between lengthMin and lengthMax
+     * Creates a new optional or mandatory interval variable within {@code [0, Constants.HORIZON]}
+     * with length in {@code [lengthMin, lengthMax]}.
      *
      * @param cp        the solver
-     * @param optional  whether the interval variable is optional
-     * @param lengthMin the length of the interval variable
-     * @param lengthMax the length of the interval variable
+     * @param optional  whether the interval variable is optional ({@code true}) or mandatory ({@code false})
+     * @param lengthMin the minimum length of the interval variable
+     * @param lengthMax the maximum length of the interval variable
      * @return a new interval variable
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar makeIntervalVar(CPSolver cp, boolean optional, int lengthMin, int lengthMax) {
         CPIntervalVar var = makeIntervalVar(cp, lengthMin, lengthMax);
@@ -378,11 +390,50 @@ public final class CPFactory {
     }
 
     /**
-     * Creates an array of new interval variable with a startMin of 0, an unbounded end and unfixed length
+     * Creates a new interval variable with explicit time window {@code [startMin, endMax]}
+     * (not restricted to {@code [0, Constants.HORIZON]}) and fixed length.
+     *
+     * @param cp       the solver
+     * @param startMin the earliest start time
+     * @param endMax   the latest end time
+     * @param optional whether the interval variable is optional ({@code true}) or mandatory ({@code false})
+     * @param length   the fixed length of the interval variable
+     * @return a new interval variable
+     */
+    public static CPIntervalVar makeIntervalVar(CPSolver cp, int startMin, int endMax, boolean optional, int length) {
+        return makeIntervalVar(cp, startMin, endMax, startMin, endMax, length, length, optional);
+    }
+
+    /**
+     * Creates a new interval variable with explicit start, end, and length bounds
+     * (not restricted to {@code [0, Constants.HORIZON]}).
+     *
+     * @param cp        the solver
+     * @param startMin  the earliest start time
+     * @param startMax  the latest start time
+     * @param endMin    the earliest end time
+     * @param endMax    the latest end time
+     * @param lengthMin the minimum length
+     * @param lengthMax the maximum length
+     * @param optional  whether the interval variable is optional ({@code true}) or mandatory ({@code false})
+     * @return a new interval variable
+     */
+    public static CPIntervalVar makeIntervalVar(CPSolver cp, int startMin, int startMax, int endMin, int endMax,
+                                                int lengthMin, int lengthMax, boolean optional) {
+        CPIntervalVar var = registerRawIntervalVar(cp,
+                new CPIntervalVarImpl(cp, startMin, startMax, endMin, endMax, lengthMin, lengthMax));
+        if (!optional) var.setPresent();
+        return var;
+    }
+
+    /**
+     * Creates an array of new optional interval variables within {@code [0, Constants.HORIZON]}
+     * and unfixed length.
      *
      * @param cp the solver
      * @param n  the number of interval variables
-     * @return an array of new interval variables each with a startMin of 0 and an unbounded end
+     * @return an array of new optional interval variables within {@code [0, Constants.HORIZON]}
+     * @see Constants#HORIZON
      */
     public static CPIntervalVar[] makeIntervalVarArray(CPSolver cp, int n) {
         CPIntervalVar[] vars = new CPIntervalVar[n];
@@ -2157,11 +2208,8 @@ public final class CPFactory {
      * @return a cumulative function that is a step of height h at time from
      */
     public static CPCumulFunction step(CPSolver cp, int from, int h) {
-        CPIntervalVar dummy = makeAuxIntervalVar(cp);
-        dummy.setStartMin(from);
-        dummy.setStartMax(from);
-        dummy.setEndMin(Constants.HORIZON);
-        dummy.setEndMax(Constants.HORIZON);
+        int len = Constants.HORIZON - from;
+        CPIntervalVar dummy = makeAuxIntervalVar(cp, from, from, Constants.HORIZON, Constants.HORIZON, len, len);
         dummy.setPresent();
         return pulse(dummy, h);
     }
@@ -2174,11 +2222,8 @@ public final class CPFactory {
      * @return a cumulative function that is a step of height h at time from
      */
     public static CPCumulFunction pulse(CPSolver cp, int from, int to, int h) {
-        CPIntervalVar dummy = makeAuxIntervalVar(cp);
-        dummy.setStartMin(from);
-        dummy.setStartMax(from);
-        dummy.setEndMin(to);
-        dummy.setEndMax(to);
+        int len = to - from;
+        CPIntervalVar dummy = makeAuxIntervalVar(cp, from, from, to, to, len, len);
         dummy.setPresent();
         return pulse(dummy, h);
     }
@@ -2244,17 +2289,15 @@ public final class CPFactory {
         return new AbstractCPConstraint(cp) {
             @Override
             public void post() {
-                int minStart = Constants.HORIZON;
-                int maxEnd = 0;
+                int minStart = Integer.MAX_VALUE;
+                int maxEnd = Integer.MIN_VALUE;
                 for (Activity act : activities) {
                     if (act.getStartMin() < minStart) minStart = act.getStartMin();
                     if (act.getEndMax() > maxEnd) maxEnd = act.getEndMax();
                 }
-                CPIntervalVar interval = makeAuxIntervalVar(cp);
-                interval.setLength(maxEnd - minStart);
+                int len = maxEnd - minStart;
+                CPIntervalVar interval = makeAuxIntervalVar(cp, minStart, minStart, maxEnd, maxEnd, len, len);
                 interval.setPresent();
-                interval.setStart(minStart);
-                interval.setEnd(maxEnd);
                 Activity dummy = new Activity(interval, makeAuxIntVar(cp, 0, 0));
                 activities.add(dummy);
                 switch (algo) {
@@ -2312,11 +2355,9 @@ public final class CPFactory {
         return new AbstractCPConstraint(cp) {
             @Override
             public void post() {
-                CPIntervalVar interval = makeAuxIntervalVar(cp);
-                interval.setLength(to - from);
+                int len = to - from;
+                CPIntervalVar interval = makeAuxIntervalVar(cp, from, from, to, to, len, len);
                 interval.setPresent();
-                interval.setStart(from);
-                interval.setEnd(to);
                 Activity dummy = new Activity(interval, makeAuxIntVar(cp, 0, 0));
                 activities.add(dummy);
 

@@ -12,6 +12,7 @@ import org.maxicp.cp.engine.constraints.scheduling.NoOverlap;
 import org.maxicp.cp.engine.constraints.scheduling.NoOverlapLeftToRight;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntervalVar;
+import org.maxicp.cp.engine.core.CPIntervalVarImpl;
 import org.maxicp.cp.engine.core.CPSeqVar;
 import org.maxicp.util.exception.InconsistencyException;
 
@@ -88,11 +89,12 @@ public class NoOverlapSequence extends AbstractCPConstraint {
         this.nTotal = n + 2;
 
         // Create dummy intervals internally
+        int est = Math.min(0, Arrays.stream(intervals).mapToInt(CPIntervalVar::startMin).min().orElse(0));
         int lct = Arrays.stream(intervals).mapToInt(CPIntervalVar::endMax).max().getAsInt();
-        CPIntervalVar dummyStart = CPFactory.makeIntervalVar(seqVar.getSolver(), false, 0);
-        dummyStart.setStart(0);
-        CPIntervalVar dummyEnd = CPFactory.makeIntervalVar(seqVar.getSolver(), false, 0);
-        dummyEnd.setStart(lct);
+        CPIntervalVar dummyStart = new CPIntervalVarImpl(seqVar.getSolver(), est, est, est, est, 0, 0);
+        dummyStart.setPresent();
+        CPIntervalVar dummyEnd = new CPIntervalVarImpl(seqVar.getSolver(), lct, lct, lct, lct, 0, 0);
+        dummyEnd.setPresent();
 
         this.intervals = new CPIntervalVar[nTotal];
         System.arraycopy(intervals, 0, this.intervals, 0, n);
@@ -146,11 +148,23 @@ public class NoOverlapSequence extends AbstractCPConstraint {
                 // --- Scheduling-based filtering (NoOverlapLeftToRight) ---
                 // Forward pass: filter startMin
                 int nAct = collectActivities();
-                globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
+                int horizon = NoOverlapLeftToRight.optionalHorizon(startMinArr, durationArr, endMaxArr, isOptionalArr, nAct);
                 for (int i = 0; i < nAct; i++) {
-                    int node = actNodes[i];
-                    intervals[node].setStartMin(globalFilter.startMin[i]);
-                    intervals[node].setEndMax(globalFilter.endMax[i]);
+                    if (isOptionalArr[i]) {
+                        endMaxArr[i] = horizon;
+                    }
+                }
+                NoOverlapLeftToRight.Outcome oc = globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
+                if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
+                    throw InconsistencyException.INCONSISTENCY;
+                } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
+                    for (int i = 0; i < nAct; i++) {
+                        int node = actNodes[i];
+                        intervals[node].setStartMin(globalFilter.startMin[i]);
+                        if (!isOptionalArr[i]) {
+                            intervals[node].setEndMax(globalFilter.endMax[i]);
+                        }
+                    }
                 }
 
                 // Backward pass: mirror and filter endMax
@@ -160,11 +174,23 @@ public class NoOverlapSequence extends AbstractCPConstraint {
                     startMinArr[i] = -endMaxArr[i];
                     endMaxArr[i] = -startMinOld;
                 }
-                globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
+                horizon = NoOverlapLeftToRight.optionalHorizon(startMinArr, durationArr, endMaxArr, isOptionalArr, nAct);
                 for (int i = 0; i < nAct; i++) {
-                    int node = actNodes[i];
-                    intervals[node].setEndMax(-globalFilter.startMin[i]);
-                    intervals[node].setStartMin(-globalFilter.endMax[i]);
+                    if (isOptionalArr[i]) {
+                        endMaxArr[i] = horizon;
+                    }
+                }
+                oc = globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
+                if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
+                    throw InconsistencyException.INCONSISTENCY;
+                } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
+                    for (int i = 0; i < nAct; i++) {
+                        int node = actNodes[i];
+                        intervals[node].setEndMax(-globalFilter.startMin[i]);
+                        if (!isOptionalArr[i]) {
+                            intervals[node].setStartMin(-globalFilter.endMax[i]);
+                        }
+                    }
                 }
 
                 // Check if anything changed by comparing with intervals
@@ -185,12 +211,6 @@ public class NoOverlapSequence extends AbstractCPConstraint {
             endMaxArr[i] = intervals[node].endMax();
             durationArr[i] = intervals[node].lengthMin();
             isOptionalArr[i] = !intervals[node].isPresent();
-        }
-        // Set endMax of optional activities to infinity (as in NoOverlapGlobal)
-        for (int i = 0; i < nAct; i++) {
-            if (isOptionalArr[i]) {
-                endMaxArr[i] = 1000000;
-            }
         }
         return nAct;
     }

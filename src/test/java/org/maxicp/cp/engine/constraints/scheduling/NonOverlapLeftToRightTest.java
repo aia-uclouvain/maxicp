@@ -198,4 +198,19 @@ public class NonOverlapLeftToRightTest {
 
         assertEquals(NoOverlapLeftToRight.Outcome.CHANGE, outcome);
     }
+
+    @Test
+    public void testEmpty() {
+        NoOverlapLeftToRight algo = new NoOverlapLeftToRight(2);
+        int[] startMin = new int[2];
+        int[] endMax = new int[2];
+        int[] duration = new int[2];
+
+        algo.update(startMin, duration, endMax, 0);
+        assertTrue(algo.overLoadChecker());
+        assertFalse(algo.detectablePrecedence());
+        assertFalse(algo.notLast());
+        assertFalse(algo.edgeFinding());
+        assertEquals(NoOverlapLeftToRight.Outcome.NO_CHANGE, algo.filter(startMin, duration, endMax, 0));
+    }
 }

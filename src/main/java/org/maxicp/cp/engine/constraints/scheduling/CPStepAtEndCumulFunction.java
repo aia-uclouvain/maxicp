@@ -8,6 +8,7 @@ package org.maxicp.cp.engine.constraints.scheduling;
 
 import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPIntervalVar;
+import org.maxicp.cp.engine.core.CPIntervalVarImpl;
 import org.maxicp.cp.engine.core.CPSolver;
 import org.maxicp.Constants;
 import org.maxicp.modeling.IntervalVar;
@@ -38,9 +39,9 @@ public class CPStepAtEndCumulFunction implements CPCumulFunction {
         if (hMin <= 0) throw new IllegalArgumentException("hMin <= 0: " + hMin);
 
         CPSolver cp = var.getSolver();
-        dummy = makeIntervalVar(cp);
-        dummy.setEndMin(Constants.HORIZON);
-        dummy.setEndMax(Constants.HORIZON);
+        int sMin = Math.min(0, var.endMin());
+        int horizon = Math.max(Constants.HORIZON, var.endMax());
+        dummy = new CPIntervalVarImpl(cp, sMin, horizon, horizon, horizon, 0, horizon - sMin);
         cp.post(eq(var.status(), dummy.status()));
 
 

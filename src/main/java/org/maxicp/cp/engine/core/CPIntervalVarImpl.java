@@ -38,16 +38,39 @@ public class CPIntervalVarImpl implements CPIntervalVar {
     CPBoolVar b; // status variable (true if present, false if absent)
 
     public CPIntervalVarImpl(CPSolver cp) {
+        this(cp, 0, HORIZON, 0, HORIZON, 0, HORIZON);
+    }
+
+    public CPIntervalVarImpl(CPSolver cp, int startMin, int startMax, int endMin, int endMax, int lengthMin, int lengthMax) {
         this.cp = cp;
 
-        startMin = cp.getStateManager().makeStateInt(0);
-        startMax = cp.getStateManager().makeStateInt(HORIZON);
-        endMin = cp.getStateManager().makeStateInt(0);
-        endMax = cp.getStateManager().makeStateInt(HORIZON);
-        lengthMin = cp.getStateManager().makeStateInt(0);
-        lengthMax = cp.getStateManager().makeStateInt(HORIZON);
-        isPresent = cp.getStateManager().makeStateRef(Boolean.FALSE);
-        isAbsent = cp.getStateManager().makeStateRef(Boolean.FALSE);
+        int lMin = Math.max(0, lengthMin);
+        int lMax = lengthMax;
+        int sMin = startMin;
+        int sMax = startMax;
+        int eMin = endMin;
+        int eMax = endMax;
+
+        // Propagate start + length = end to initial bound fixpoint (overflow-safe)
+        for (int pass = 0; pass < 2; pass++) {
+            eMin = Math.max(eMin, clampAdd(sMin, lMin));
+            eMax = Math.min(eMax, clampAdd(sMax, lMax));
+            sMin = Math.max(sMin, clampSub(eMin, lMax));
+            sMax = Math.min(sMax, clampSub(eMax, lMin));
+            lMin = Math.max(lMin, clampSub(eMin, sMax));
+            lMax = Math.min(lMax, clampSub(eMax, sMin));
+        }
+
+        boolean infeasible = sMin > sMax || eMin > eMax || lMin > lMax;
+
+        this.startMin = cp.getStateManager().makeStateInt(sMin);
+        this.startMax = cp.getStateManager().makeStateInt(sMax);
+        this.endMin = cp.getStateManager().makeStateInt(eMin);
+        this.endMax = cp.getStateManager().makeStateInt(eMax);
+        this.lengthMin = cp.getStateManager().makeStateInt(lMin);
+        this.lengthMax = cp.getStateManager().makeStateInt(lMax);
+        this.isPresent = cp.getStateManager().makeStateRef(Boolean.FALSE);
+        this.isAbsent = cp.getStateManager().makeStateRef(infeasible);
 
         onChange = new StateStack<>(cp.getStateManager());
 
@@ -286,13 +309,27 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         return isAbsent() || (isPresent() && (startMin() == startMax()) && (lengthMin() == lengthMax()));
     }
 
+    private static int clampAdd(int a, int b) {
+        long res = (long) a + b;
+        if (res > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (res < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+        return (int) res;
+    }
+
+    private static int clampSub(int a, int b) {
+        long res = (long) a - b;
+        if (res > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (res < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+        return (int) res;
+    }
+
     @Override
     public void setStartMin(int v) {
         if (v > startMax.value()) {
             setAbsent();
         } else if (v > startMin.value()) {
-            lengthMax.setValue(Math.min(endMax.value() - v, lengthMax.value()));
-            endMin.setValue(Math.max(v + lengthMin.value(), endMin.value()));
+            lengthMax.setValue(Math.min(clampSub(endMax.value(), v), lengthMax.value()));
+            endMin.setValue(Math.max(clampAdd(v, lengthMin.value()), endMin.value()));
             startMin.setValue(v);
             scheduleAll();
         }
@@ -303,8 +340,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         if (v < startMin.value()) {
             setAbsent();
         } else if (v < startMax.value()) {
-            lengthMin.setValue(Math.max(endMin.value() - v, lengthMin.value()));
-            endMax.setValue(Math.min(v + lengthMax.value(), endMax.value()));
+            lengthMin.setValue(Math.max(clampSub(endMin.value(), v), lengthMin.value()));
+            endMax.setValue(Math.min(clampAdd(v, lengthMax.value()), endMax.value()));
             startMax.setValue(v);
             scheduleAll();
         }
@@ -321,8 +358,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         if (v > endMax.value()) {
             setAbsent();
         } else if (v > endMin()) {
-            lengthMin.setValue(Math.max(v - startMax.value(), lengthMin.value()));
-            startMin.setValue(Math.max(v - lengthMax.value(), startMin.value()));
+            lengthMin.setValue(Math.max(clampSub(v, startMax.value()), lengthMin.value()));
+            startMin.setValue(Math.max(clampSub(v, lengthMax.value()), startMin.value()));
             endMin.setValue(v);
             scheduleAll();
         }
@@ -333,8 +370,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         if (v < endMin.value()) {
             setAbsent();
         } else if (v < endMax.value()) {
-            lengthMax.setValue(Math.min(v - startMin.value(), lengthMax.value()));
-            startMax.setValue(Math.min(v - lengthMin.value(), startMax.value()));
+            lengthMax.setValue(Math.min(clampSub(v, startMin.value()), lengthMax.value()));
+            startMax.setValue(Math.min(clampSub(v, lengthMin.value()), startMax.value()));
             endMax.setValue(v);
             scheduleAll();
         }
@@ -351,8 +388,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         if (v > lengthMax.value()) {
             setAbsent();
         } else if (v > lengthMin.value()) {
-            endMin.setValue(Math.max(startMin.value() + v, endMin.value()));
-            startMax.setValue(Math.min(endMax.value() - v, startMax.value()));
+            endMin.setValue(Math.max(clampAdd(startMin.value(), v), endMin.value()));
+            startMax.setValue(Math.min(clampSub(endMax.value(), v), startMax.value()));
             lengthMin.setValue(v);
             scheduleAll();
         }
@@ -363,8 +400,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         if (v < lengthMin.value()) {
             setAbsent();
         } else if (v < lengthMax.value()) {
-            endMax.setValue(Math.min(startMax.value() + v, endMax.value()));
-            startMin.setValue(Math.max(endMin.value() - v, startMin.value()));
+            endMax.setValue(Math.min(clampAdd(startMax.value(), v), endMax.value()));
+            startMin.setValue(Math.max(clampSub(endMin.value(), v), startMin.value()));
             lengthMax.setValue(v);
             scheduleAll();
         }

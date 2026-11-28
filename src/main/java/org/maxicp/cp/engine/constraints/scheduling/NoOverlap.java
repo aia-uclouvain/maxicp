@@ -207,54 +207,55 @@ class NoOverlapGlobal extends AbstractCPConstraint {
     public void propagate() {
         // left to right
         update();
+        if (n == 0) return;
         // set lct of optional to + infinity
+        int horizon = NoOverlapLeftToRight.optionalHorizon(startMin, duration, endMax, isOptional, n);
         for (int i = 0; i < n; i++) {
             if (isOptional[i]) {
-                endMax[i] = 1000000;
+                endMax[i] = horizon;
             }
         }
         NoOverlapLeftToRight.Outcome oc = globalFilter.filter(startMin, duration, endMax, n);
         if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
             throw InconsistencyException.INCONSISTENCY;
         } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
-            // update startMin and endMax bounds
             for (int i = 0; i < n; i++) {
                 CPIntervalVar interval = intervals[iterator[i]];
-                if (isOptional[i]) {
-                    if (startMin[i] > interval.endMax()) {
-                        interval.setAbsent();
-                        activities.remove(iterator[i]);
-                    }
-                } else {
-                    intervals[iterator[i]].setStartMin(globalFilter.startMin[i]);
-                    intervals[iterator[i]].setEndMax(globalFilter.endMax[i]);
+                interval.setStartMin(globalFilter.startMin[i]);
+                if (!isOptional[i]) {
+                    interval.setEndMax(globalFilter.endMax[i]);
+                } else if (interval.isAbsent()) {
+                    activities.remove(iterator[i]);
                 }
             }
         }
 
         // right to left
         update();
+        if (n == 0) return;
         // mirror the activities
         for (int i = 0; i < n; i++) {
             int startMinOld = startMin[i];
             startMin[i] = -endMax[i];
-            endMax[i] = isOptional[i] ? 1000000 : -startMinOld;
+            endMax[i] = -startMinOld;
+        }
+        horizon = NoOverlapLeftToRight.optionalHorizon(startMin, duration, endMax, isOptional, n);
+        for (int i = 0; i < n; i++) {
+            if (isOptional[i]) {
+                endMax[i] = horizon;
+            }
         }
         oc = globalFilter.filter(startMin, duration, endMax, n);
         if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
             throw InconsistencyException.INCONSISTENCY;
         } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
-            // update endMax variables
             for (int i = 0; i < n; i++) {
                 CPIntervalVar interval = intervals[iterator[i]];
-                if (isOptional[i]) {
-                    if (-startMin[i] < interval.startMin()) {
-                        interval.setAbsent();
-                        activities.remove(iterator[i]);
-                    }
-                } else {
-                    intervals[iterator[i]].setEndMax(-globalFilter.startMin[i]);
-                    intervals[iterator[i]].setStartMin(-globalFilter.endMax[i]);
+                interval.setEndMax(-globalFilter.startMin[i]);
+                if (!isOptional[i]) {
+                    interval.setStartMin(-globalFilter.endMax[i]);
+                } else if (interval.isAbsent()) {
+                    activities.remove(iterator[i]);
                 }
             }
         }

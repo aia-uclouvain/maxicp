@@ -121,11 +121,15 @@ public class DecisionVarCollector {
      * @return ordered, identity-deduplicated, unmodifiable list of interval variables
      */
     public static List<IntervalVar> collectIntervals(ModelDispatcher model) {
+        IdentityHashMap<IntervalVar, Boolean> registered = new IdentityHashMap<>();
+        for (IntervalVar iv : model.getRegisteredIntervalVars()) {
+            registered.put(iv, Boolean.TRUE);
+        }
         IdentityHashMap<IntervalVar, Boolean> seen = new IdentityHashMap<>();
         List<IntervalVar> result = new ArrayList<>();
 
         for (IntervalVar iv : model.getRegisteredIntervalVars()) {
-            if (!isDummyFixedStepInterval(iv) && seen.putIfAbsent(iv, Boolean.TRUE) == null) {
+            if (!isDummyFixedStepInterval(iv, registered) && seen.putIfAbsent(iv, Boolean.TRUE) == null) {
                 result.add(iv);
             }
         }
@@ -139,11 +143,11 @@ public class DecisionVarCollector {
                     continue;
                 }
                 if (node instanceof IntervalVar iv) {
-                    if (!isDummyFixedStepInterval(iv) && seen.putIfAbsent(iv, Boolean.TRUE) == null) {
+                    if (!isDummyFixedStepInterval(iv, registered) && seen.putIfAbsent(iv, Boolean.TRUE) == null) {
                         result.add(iv);
                     }
                 } else if (node instanceof IntervalStatus is && is.intervalVar != null) {
-                    if (!isDummyFixedStepInterval(is.intervalVar) && seen.putIfAbsent(is.intervalVar, Boolean.TRUE) == null) {
+                    if (!isDummyFixedStepInterval(is.intervalVar, registered) && seen.putIfAbsent(is.intervalVar, Boolean.TRUE) == null) {
                         result.add(is.intervalVar);
                     }
                 }
@@ -161,8 +165,10 @@ public class DecisionVarCollector {
         return Collections.unmodifiableList(result);
     }
 
-    private static boolean isDummyFixedStepInterval(IntervalVar iv) {
-        return iv.isPresent() && iv.isFixed() && iv.lengthMin() >= org.maxicp.Constants.HORIZON;
+    private static boolean isDummyFixedStepInterval(IntervalVar iv, IdentityHashMap<IntervalVar, Boolean> registered) {
+        return iv.isPresent() && iv.isFixed()
+                && (iv.lengthMin() >= org.maxicp.Constants.HORIZON
+                    || (!registered.containsKey(iv) && iv.endMax() == org.maxicp.Constants.HORIZON));
     }
 
     private static IdentityHashMap<IntExpression, Boolean> collectDerivedVars(ModelDispatcher model) {

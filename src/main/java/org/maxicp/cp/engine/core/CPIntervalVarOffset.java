@@ -8,8 +8,6 @@ package org.maxicp.cp.engine.core;
 
 import org.maxicp.modeling.ModelProxy;
 
-import static org.maxicp.Constants.HORIZON;
-
 /**
  * Provides a view of a CPIntervalVar that is delayed by a fixed offset value.
  *
@@ -22,8 +20,6 @@ public class CPIntervalVarOffset implements CPIntervalVar {
     public CPIntervalVarOffset(CPIntervalVar intervalVar, int offset) {
         this.interval = intervalVar;
         this.offset = offset;
-        setStartMin(0); // ensures that the interval does not span in negative values
-        setEndMax(HORIZON); // ensures that the interval does not go above the horizon
     }
 
     @Override

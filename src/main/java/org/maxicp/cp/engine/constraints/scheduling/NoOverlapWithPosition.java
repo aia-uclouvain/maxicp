@@ -15,8 +15,6 @@ import org.maxicp.util.algo.DistanceMatrix;
 import java.util.Arrays;
 import java.util.PriorityQueue;
 
-import static org.maxicp.Constants.HORIZON;
-
 /**
  * A global constraint that enforces a permutation (ordering) of interval variables
  * with minimum transition times, using set-variable-based propagation for stronger
@@ -448,7 +446,7 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
         }
 
         int p = nbBeforeTasks;
-        lct[p] = HORIZON;
+        lct[p] = Integer.MAX_VALUE;
 
         while (!qByEnd.isEmpty()) {
             int id = qByEnd.poll();

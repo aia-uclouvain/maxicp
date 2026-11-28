@@ -57,27 +57,52 @@ public class NoOverlapLeftToRight {
     }
 
     /**
-     * Applies all the filtering algorithms Overload Checker, Not-Last, Detectable Precedence
-     * in a loop until a fix point is reached, or an inconsistency is detected.
-     * Those algorithms are the ones of Peter Vilim's thesis.
+     * Computes a virtual {@code +infinity} latest completion time for optional activities
+     * such that optional activities never cause an overload or push mandatory activities,
+     * while still having their own earliest start times filtered by mandatory activities.
+     *
+     * @param startMin   earliest start times
+     * @param duration   minimum durations
+     * @param endMax     latest completion times
+     * @param isOptional whether each activity is optional
+     * @param n          number of active activities
+     * @return a safe virtual horizon strictly greater than any reachable completion time
+     */
+    public static int optionalHorizon(int[] startMin, int[] duration, int[] endMax, boolean[] isOptional, int n) {
+        long maxBase = Long.MIN_VALUE;
+        long sumDur = 0;
+        long maxDur = 0;
+        for (int i = 0; i < n; i++) {
+            maxBase = Math.max(maxBase, startMin[i]);
+            if (!isOptional[i]) {
+                maxBase = Math.max(maxBase, endMax[i]);
+            }
+            sumDur += duration[i];
+            maxDur = Math.max(maxDur, duration[i]);
+        }
+        long horizon = maxBase + sumDur + maxDur + 1;
+        return horizon >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) horizon;
+    }
+
+    /**
+     * Applies all the filtering algorithms Overload Checker, Not-Last, Detectable Precedence,
+     * and Edge-Finding in a loop until a fix point is reached, or an inconsistency is detected.
+     * Those algorithms are the ones of Petr Vilim's thesis.
      *
      * @param startMin the minimum start time of each activity
      * @param duration the duration of each activity
      * @param endMax   the maximum end time of each activity
-     * @param n        a number between 0 and startMin.length-1, is the number of activities to consider (prefix),
-     *                 The other ones are just ignored
+     * @param n        a number between 0 and startMin.length, the number of activities to consider (prefix);
+     *                 the remaining entries are ignored
      * @return the outcome of the filtering, either NO_CHANGE, CHANGE or INCONSISTENCY.
      * If a change is detected, the time windows of the instance variables (startMin and endMax) are reduced.
      */
     public Outcome filter(int[] startMin, int[] duration, int[] endMax, int n) {
+        if (n == 0) return Outcome.NO_CHANGE;
         update(startMin, duration, endMax, n);
         return fixPoint();
     }
 
-
-    /**
-     * @return false if an inconsistency is detected, true otherwise
-     */
     private Outcome fixPoint() {
         boolean fixed = false;
         boolean changed = false;
@@ -121,6 +146,7 @@ public class NoOverlapLeftToRight {
      * @return false if the overload checker detects an overload, true if no overload is detected
      */
     protected boolean overLoadChecker() {
+        if (n == 0) return true;
         update(startMin, duration, endMax, n);
         Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -> endMax[i]));
         thetaTree.reset();
@@ -138,6 +164,7 @@ public class NoOverlapLeftToRight {
      * @return true if one domain was changed by the detectable precedence algo
      */
     protected boolean detectablePrecedence() {
+        if (n <= 1) return false;
         update(startMin, duration, endMax, n);
         Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -> endMax[i] - duration[i]));
         Arrays.sort(permEct, 0, n, Comparator.comparingInt(i -> startMin[i] + duration[i]));
@@ -173,6 +200,7 @@ public class NoOverlapLeftToRight {
      * @return true if one domain was changed by the not last algo
      */
     protected boolean notLast() {
+        if (n <= 1) return false;
         update(startMin, duration, endMax, n);
         boolean changed = false;
         Arrays.sort(permLst, 0, n, Comparator.comparingInt(i -> startMax[i]));
@@ -213,9 +241,9 @@ public class NoOverlapLeftToRight {
 
     /**
      * @return true if one domain was changed by the edge finding algo
-     *
      */
     protected boolean edgeFinding() {
+        if (n <= 1) return false;
         update(startMin, duration, endMax, n);
         thetaLambdaTree.reset();
         for (int i = 0; i < n; i++) {
@@ -223,10 +251,10 @@ public class NoOverlapLeftToRight {
             thetaLambdaTree.insertTheta(i, startMin[acti], duration[acti]);
         }
         boolean changed = false;
-        Arrays.sort(permLct, 0, n, Comparator.comparingInt(i -> -endMax[i]));
+        Arrays.sort(permLct, 0, n, (a, b) -> Integer.compare(endMax[b], endMax[a]));
         int j = 0;
         int actj = permLct[j];
-        while (j < n-1) {
+        while (j < n - 1) {
             if (thetaLambdaTree.getThetaEct() > endMax[actj]) {
                 throw InconsistencyException.INCONSISTENCY;
             }
@@ -245,15 +273,6 @@ public class NoOverlapLeftToRight {
             }
         }
         return changed;
-    }
-
-    private boolean changed() {
-        boolean changed = false;
-        for (int i = 0; i < n; i++) {
-            changed |= startMinNew[i] > startMin[i];
-            startMinNew[i] = startMin[i];
-        }
-        return false;
     }
 
     private boolean inconsistency() {

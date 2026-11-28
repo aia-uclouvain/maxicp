@@ -6,7 +6,6 @@
 
 package org.maxicp.cp.engine.constraints.scheduling;
 
-import org.maxicp.Constants;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPIntervalVar;
@@ -57,12 +56,12 @@ public class Alternative extends AbstractCPConstraint {
             }
             setActive(false);
         } else {
-            int minStartMinAlts = Constants.HORIZON;
-            int maxStartMaxAlts = 0;
-            int minEndMinAlts = Constants.HORIZON;
-            int maxEndMaxAlts = 0;
-            int minLengthMinAlts = Constants.HORIZON;
-            int maxLengthMaxAlts = 0;
+            int minStartMinAlts = Integer.MAX_VALUE;
+            int maxStartMaxAlts = Integer.MIN_VALUE;
+            int minEndMinAlts = Integer.MAX_VALUE;
+            int maxEndMaxAlts = Integer.MIN_VALUE;
+            int minLengthMinAlts = Integer.MAX_VALUE;
+            int maxLengthMaxAlts = Integer.MIN_VALUE;
             int nPresent = 0;
             int nAbsent = 0;
 
@@ -110,7 +109,7 @@ public class Alternative extends AbstractCPConstraint {
             }
 
             //If no alternative is present: updating starts and ends based on max and min values:
-            if(nPresent == 0){
+            if(nPresent == 0 && nAlts - nAbsent > 0){
                 a.setStartMin(minStartMinAlts);
                 a.setStartMax(maxStartMaxAlts);
                 a.setEndMin(minEndMinAlts);

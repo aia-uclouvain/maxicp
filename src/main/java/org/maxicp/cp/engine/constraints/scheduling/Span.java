@@ -5,7 +5,6 @@
  */
 package org.maxicp.cp.engine.constraints.scheduling;
 
-import org.maxicp.Constants;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntervalVar;
 
@@ -49,10 +48,10 @@ public class Span extends AbstractCPConstraint {
             setActive(false);
         } else {
             // new bounds for span
-            int startMinAlts = Constants.HORIZON;
-            int startMaxAlts = 0;
-            int endMinAlts = Constants.HORIZON;
-            int endMaxAlts = 0;
+            int startMinAlts = Integer.MAX_VALUE;
+            int startMaxAlts = Integer.MIN_VALUE;
+            int endMinAlts = Integer.MAX_VALUE;
+            int endMaxAlts = Integer.MIN_VALUE;
             // count of absence / optional, and tracking of one optional interval
             int nAbsent = 0;
             int nOptional = 0;
