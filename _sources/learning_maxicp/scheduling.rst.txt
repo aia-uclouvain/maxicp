@@ -52,6 +52,10 @@ Creating Interval Variables
 
 The second argument of ``makeIntervalVar`` controls optionality:
 ``false`` = mandatory (present), ``true`` = optional.
+By default, ``makeIntervalVar`` bounds the interval within ``[0, Constants.HORIZON]``
+(``100_000_000``). When negative start times or a larger horizon are needed, pass explicit
+bounds via ``makeIntervalVar(cp, startMin, endMax, optional, length)`` (or
+``model.intervalVar(startMin, endMax, duration, isPresent)`` in the modeling API).
 
 Job-Shop Scheduling
 ====================
