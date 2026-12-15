@@ -169,7 +169,7 @@ public class ConcreteCPModel implements ConcreteModel {
         CPBoolVar newVar = switch (v) {
             case IsNodeRequired bv -> getCPVar(bv.seqVar).getNodeVar(bv.node).isRequired();
             case IntervalStatus s -> getCPVar(s.intervalVar).status();
-            case BoolVarImpl bv -> CPFactory.makeBoolVar(solver, bv.contains(1), bv.contains(0));
+            case BoolVarImpl bv -> CPFactory.makeBoolVar(solver, bv.defaultContains(1), bv.defaultContains(0));
             case Not e -> CPFactory.not(getCPVar(e.a()));
             case Eq e -> CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b()));
             case NotEq e -> CPFactory.not(CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b())));
