@@ -68,11 +68,15 @@ public class MaxiCP implements CPSolver {
                 propagate(propagationQueue.poll());
             }
         } catch (InconsistencyException e) {
-            // empty the queue and unset the scheduled status
-            while (!propagationQueue.isEmpty())
-                propagationQueue.poll().setScheduled(false);
+            clearPropagationQueue();
             throw e;
         }
+    }
+
+    // empty the queue and unset the scheduled status
+    private void clearPropagationQueue() {
+        while (!propagationQueue.isEmpty())
+            propagationQueue.poll().setScheduled(false);
     }
 
     private void propagate(CPConstraint c) {
@@ -100,7 +104,13 @@ public class MaxiCP implements CPSolver {
 
     @Override
     public void post(CPConstraint c, boolean enforceFixPoint) {
-        c.post();
+        try {
+            c.post();
+        } catch (InconsistencyException e) {
+            // constraints scheduled by c.post() must not be propagated after the backtrack
+            clearPropagationQueue();
+            throw e;
+        }
         if (enforceFixPoint) fixPoint();
     }
 
