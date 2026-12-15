@@ -852,7 +852,7 @@ public class ConcreteCPModel implements ConcreteModel {
     private void instantiateConstraint(Constraint c) {
         switch (c) {
             case AllDifferent a -> {
-                CPIntVar[] args = a.x().stream().map(this::getCPVar).toArray(CPIntVar[]::new);
+                CPIntVar[] args = Arrays.stream(a.x()).map(this::getCPVar).toArray(CPIntVar[]::new);
                 post(new org.maxicp.cp.engine.constraints.AllDifferentDC(args));
             }
             case CardinalityMin cardMin -> {
