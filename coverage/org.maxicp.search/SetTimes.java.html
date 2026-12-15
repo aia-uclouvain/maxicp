@@ -63,20 +63,21 @@ public class SetTimes {
 <span class="fc" id="L63">                    return List.of(() -&gt; {</span>
 <span class="fc" id="L64">                        cp.post(CPFactory.startAt(start, est));</span>
 <span class="fc" id="L65">                        unassigned.remove(taskId);</span>
-<span class="fc" id="L66">                    });</span>
+<span class="fc" id="L66">                        dominanceCheck();</span>
+<span class="fc" id="L67">                    });</span>
                 } else {
-<span class="fc" id="L68">                    return List.of(</span>
+<span class="fc" id="L69">                    return List.of(</span>
                             () -&gt; { // left branch: start = est
-<span class="fc" id="L70">                                cp.post(CPFactory.startAt(start, est));</span>
-<span class="fc" id="L71">                                unassigned.remove(taskId);</span>
-<span class="fc" id="L72">                                dominanceCheck();</span>
-<span class="fc" id="L73">                            },</span>
+<span class="fc" id="L71">                                cp.post(CPFactory.startAt(start, est));</span>
+<span class="fc" id="L72">                                unassigned.remove(taskId);</span>
+<span class="fc" id="L73">                                dominanceCheck();</span>
+<span class="fc" id="L74">                            },</span>
                             () -&gt; {
                                 // right branch: postpone the task
-<span class="nc" id="L76">                                cp.fixPoint();</span>
-<span class="nc" id="L77">                                oldEst[taskId].setValue(est);</span>
-<span class="nc" id="L78">                                dominanceCheck();</span>
-<span class="nc" id="L79">                            }</span>
+<span class="fc" id="L77">                                cp.fixPoint();</span>
+<span class="fc" id="L78">                                oldEst[taskId].setValue(est);</span>
+<span class="fc" id="L79">                                dominanceCheck();</span>
+<span class="fc" id="L80">                            }</span>
                     );
                 }
             }
@@ -85,55 +86,55 @@ public class SetTimes {
 
 
     private int selectTask() {
-<span class="fc" id="L88">        int minTask = -1;</span>
-<span class="fc" id="L89">        int minEst = Integer.MAX_VALUE;</span>
-<span class="fc" id="L90">        int minTie = Integer.MAX_VALUE;</span>
+<span class="fc" id="L89">        int minTask = -1;</span>
+<span class="fc" id="L90">        int minEst = Integer.MAX_VALUE;</span>
+<span class="fc" id="L91">        int minTie = Integer.MAX_VALUE;</span>
 
-<span class="fc" id="L92">        int nUnassigned = unassigned.fillArray(unassignedIterator); // fill the iterator with the unassigned tasks</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; nUnassigned; i++) {</span>
-<span class="fc" id="L94">            int taskId = unassignedIterator[i];</span>
-<span class="fc" id="L95">            int est = intervals[taskId].startMin();</span>
+<span class="fc" id="L93">        int nUnassigned = unassigned.fillArray(unassignedIterator); // fill the iterator with the unassigned tasks</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; nUnassigned; i++) {</span>
+<span class="fc" id="L95">            int taskId = unassignedIterator[i];</span>
+<span class="fc" id="L96">            int est = intervals[taskId].startMin();</span>
             // select a task that is not currently postponed
-<span class="pc bpc" id="L97" title="1 of 2 branches missed.">            if (oldEst[taskId].value() &lt; est /*|| durations[taskId].max() == 0*/) {</span>
-<span class="fc bfc" id="L98" title="All 2 branches covered.">                if (est &lt; minEst) {</span>
-<span class="fc" id="L99">                    minTask = taskId;</span>
-<span class="fc" id="L100">                    minEst = est;</span>
-<span class="fc" id="L101">                    minTie = tieBreaker.apply(taskId);</span>
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                } else if (est == minEst) {</span>
-<span class="fc" id="L103">                    int tie = tieBreaker.apply(taskId);</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">                    if (tie &lt; minTie) {</span>
-<span class="fc" id="L105">                        minTask = taskId;</span>
-<span class="fc" id="L106">                        minTie = tie;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (oldEst[taskId].value() &lt; est /*|| durations[taskId].max() == 0*/) {</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                if (est &lt; minEst) {</span>
+<span class="fc" id="L100">                    minTask = taskId;</span>
+<span class="fc" id="L101">                    minEst = est;</span>
+<span class="fc" id="L102">                    minTie = tieBreaker.apply(taskId);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                } else if (est == minEst) {</span>
+<span class="fc" id="L104">                    int tie = tieBreaker.apply(taskId);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                    if (tie &lt; minTie) {</span>
+<span class="fc" id="L106">                        minTask = taskId;</span>
+<span class="fc" id="L107">                        minTie = tie;</span>
                     }
                 }
             }
 
         }
-<span class="fc" id="L112">        return minTask; // -1 indicates no task was selected</span>
+<span class="fc" id="L113">        return minTask; // -1 indicates no task was selected</span>
     }
 
     private int selectMinEct(int value, int taskId) {
-<span class="fc" id="L116">        int task = nTasks;</span>
-<span class="fc" id="L117">        int minEct = Integer.MAX_VALUE;</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">        while (task &gt; 0) {</span>
-<span class="fc" id="L119">            task--;</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (task != taskId) {</span>
-<span class="fc" id="L121">                int ect = intervals[task].endMin();</span>
-<span class="fc bfc" id="L122" title="All 4 branches covered.">                if (ect &lt; minEct &amp;&amp; ect &gt; value) {</span>
-<span class="fc" id="L123">                    minEct = ect;</span>
+<span class="fc" id="L117">        int task = nTasks;</span>
+<span class="fc" id="L118">        int minEct = Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        while (task &gt; 0) {</span>
+<span class="fc" id="L120">            task--;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (task != taskId) {</span>
+<span class="fc" id="L122">                int ect = intervals[task].endMin();</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">                if (ect &lt; minEct &amp;&amp; ect &gt; value) {</span>
+<span class="fc" id="L124">                    minEct = ect;</span>
                 }
-<span class="fc" id="L125">            }</span>
+<span class="fc" id="L126">            }</span>
         }
-<span class="fc" id="L127">        return minEct;</span>
+<span class="fc" id="L128">        return minEct;</span>
     }
 
     private boolean existsPostponedForever(int currentEst) {
-<span class="fc" id="L131">        int nUnassigned = unassigned.fillArray(unassignedIterator);</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 0; i &lt; nUnassigned; i++) {</span>
-<span class="fc" id="L133">            int taskId = unassignedIterator[i];</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (oldEst[taskId].value() &gt;= intervals[taskId].startMin() /*&amp;&amp; durations[taskId].max() != 0*/) {</span>
-<span class="nc bnc" id="L135" title="All 4 branches missed.">                if (intervals[taskId].endMin() &lt;= currentEst || intervals[taskId].startMax() &lt;= currentEst) {</span>
-<span class="nc" id="L136">                    return true;</span>
+<span class="fc" id="L132">        int nUnassigned = unassigned.fillArray(unassignedIterator);</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int i = 0; i &lt; nUnassigned; i++) {</span>
+<span class="fc" id="L134">            int taskId = unassignedIterator[i];</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (oldEst[taskId].value() &gt;= intervals[taskId].startMin() /*&amp;&amp; durations[taskId].max() != 0*/) {</span>
+<span class="pc bpc" id="L136" title="2 of 4 branches missed.">                if (intervals[taskId].endMin() &lt;= currentEst || intervals[taskId].startMax() &lt;= currentEst) {</span>
+<span class="nc" id="L137">                    return true;</span>
                 }
                 // Once an activity is postponed, it must always be scheduled after the current est.
                 // Since the currentEst can only increase down a branch,
@@ -142,33 +143,33 @@ public class SetTimes {
                 // If one of these two cases occurs, we can safely fail.
             }
         }
-<span class="fc" id="L145">        return false;</span>
+<span class="fc" id="L146">        return false;</span>
     }
 
     /**
      * If for all the unassigned tasks, the oldEst is greater than the min start, then we can safely fail.
      */
     private void dominanceCheck() {
-<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (!unassigned.isEmpty()) {</span>
-<span class="fc" id="L153">            int nUnassigned = unassigned.fillArray(unassignedIterator);</span>
-<span class="fc" id="L154">            boolean failed = true;</span>
-<span class="fc bfc" id="L155" title="All 4 branches covered.">            for (int i = 0; i &lt; nUnassigned &amp;&amp; failed; i++) {</span>
-<span class="fc" id="L156">                int taskId = unassignedIterator[i];</span>
-<span class="pc bpc" id="L157" title="1 of 2 branches missed.">                failed = oldEst[taskId].value() &gt;= intervals[taskId].startMin() /*&amp;&amp; durations[taskId].max() != 0*/;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (!unassigned.isEmpty()) {</span>
+<span class="fc" id="L154">            int nUnassigned = unassigned.fillArray(unassignedIterator);</span>
+<span class="fc" id="L155">            boolean failed = true;</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">            for (int i = 0; i &lt; nUnassigned &amp;&amp; failed; i++) {</span>
+<span class="fc" id="L157">                int taskId = unassignedIterator[i];</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                failed = oldEst[taskId].value() &gt;= intervals[taskId].startMin() /*&amp;&amp; durations[taskId].max() != 0*/;</span>
             }
-<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            if (failed) {</span>
-<span class="nc" id="L160">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            if (failed) {</span>
+<span class="fc" id="L161">                throw InconsistencyException.INCONSISTENCY;</span>
             }
         }
-<span class="fc" id="L163">    }</span>
+<span class="fc" id="L164">    }</span>
 
 
     public boolean isInconsistent(Runnable callable) {
         try {
-<span class="nc" id="L168">            callable.run();</span>
-<span class="nc" id="L169">            return false;</span>
-<span class="nc" id="L170">        } catch (InconsistencyException e) {</span>
-<span class="nc" id="L171">            return true;</span>
+<span class="nc" id="L169">            callable.run();</span>
+<span class="nc" id="L170">            return false;</span>
+<span class="nc" id="L171">        } catch (InconsistencyException e) {</span>
+<span class="nc" id="L172">            return true;</span>
         }
     }
 }
