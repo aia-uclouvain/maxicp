@@ -41,11 +41,11 @@ public record StartAfter(IntervalVar interval, IntExpression value) implements S
     }
 
     private boolean isTriviallyTrue() {
-        return interval.isPresent() && interval.startMin() > value.max();
+        return interval.isPresent() && interval.startMin() >= value.max();
     }
 
     private boolean isTriviallyFalse() {
-        return interval.isPresent() && interval.startMax() <= value.min();
+        return interval.isPresent() && interval.startMax() < value.min();
     }
 
 
