@@ -1751,10 +1751,11 @@ public class XCSP3 extends XCallbacksDecomp {
         IntExpression[] raw2 = $(list2);
         int n1 = raw1.length;
         int n2 = raw2.length;
-        IntExpression[] x = startIndex1 == 0 ? raw1
-                : Arrays.stream(raw1).map(v -> Factory.minus(v, startIndex1)).toArray(IntExpression[]::new);
-        IntExpression[] y = startIndex2 == 0 ? raw2
-                : Arrays.stream(raw2).map(v -> Factory.minus(v, startIndex2)).toArray(IntExpression[]::new);
+        // values of list1 are indices in list2 (and conversely), hence the crossed offsets
+        IntExpression[] x = startIndex2 == 0 ? raw1
+                : Arrays.stream(raw1).map(v -> Factory.minus(v, startIndex2)).toArray(IntExpression[]::new);
+        IntExpression[] y = startIndex1 == 0 ? raw2
+                : Arrays.stream(raw2).map(v -> Factory.minus(v, startIndex1)).toArray(IntExpression[]::new);
         for (int i = 0; i < n1; i++) {
             md.add(Factory.ge(x[i], 0));
             md.add(Factory.lt(x[i], n2));
