@@ -2164,7 +2164,17 @@ public class XCSP3 extends XCallbacksDecomp {
         addToDV(list);
         IntExpression[] succ = startIndex == 0 ? $(list)
                 : Arrays.stream($(list)).map(x -> Factory.minus(x, startIndex)).toArray(IntExpression[]::new);
-        md.add(new Circuit(succ));
+        boolean selfLoopPossible = IntStream.range(0, succ.length).anyMatch(i -> succ[i].contains(i));
+        if (!selfLoopPossible) {
+            md.add(new Circuit(succ));
+        } else {
+            // XCSP3 allows self-loops (nodes outside the circuit), but the circuit must not be empty
+            md.add(new SubCircuit(succ));
+            IntExpression[] active = IntStream.range(0, succ.length)
+                    .mapToObj(i -> Factory.neq(succ[i], i))
+                    .toArray(IntExpression[]::new);
+            md.add(Factory.ge(new Sum(active), 2));
+        }
     }
 
     @Override
