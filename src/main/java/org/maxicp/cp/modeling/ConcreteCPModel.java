@@ -209,8 +209,9 @@ public class ConcreteCPModel implements ConcreteModel {
             }
             case StartAfter e -> {
                 CPBoolVar b = CPFactory.makeBoolVar(solver);
+                // start >= v <=> !(start <= v - 1)
                 post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(CPFactory.not(b),
-                        getCPVar(e.interval()), getCPVar(e.value())));
+                        getCPVar(e.interval()), CPFactory.minus(getCPVar(e.value()), 1)));
                 yield b;
             }
             case org.maxicp.modeling.algebra.bool.Present p -> getCPVar(p.interval()).status();
@@ -517,8 +518,9 @@ public class ConcreteCPModel implements ConcreteModel {
                         getCPVar(e.value())));
             }
             case StartAfter e -> {
+                // start >= v <=> !(start <= v - 1)
                 post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(CPFactory.not(asBoolVar(v)),
-                        getCPVar(e.interval()), getCPVar(e.value())));
+                        getCPVar(e.interval()), CPFactory.minus(getCPVar(e.value()), 1)));
             }
             case org.maxicp.modeling.algebra.bool.Present p -> {
                 post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(p.interval()).status(), v));
@@ -1065,7 +1067,7 @@ public class ConcreteCPModel implements ConcreteModel {
                 fixpoint();
             }
             case org.maxicp.modeling.constraints.scheduling.StartAfter start -> {
-                getCPVar(start.var()).setStartMin(start.start() + 1);
+                getCPVar(start.var()).setStartMin(start.start());
                 fixpoint();
             }
             case org.maxicp.modeling.constraints.scheduling.LessOrEqual lessOrEqual -> {

@@ -551,4 +551,17 @@ public class ModelingConstraintsAndExpressionsTest {
             });
         }
     }
+
+    @Test
+    public void testStartAfterIsNonStrictWhenReifiedOrEvaluated() throws Exception {
+        try (ModelDispatcher baseModel = Factory.makeModelDispatcher()) {
+            IntervalVar fixedAt5 = baseModel.intervalVar(5, 6, 1, true);
+            assertTrue(Factory.startAfter(fixedAt5, 5).evaluateBool());
+
+            IntervalVar iv = baseModel.intervalVar(0, 11, 1, true);
+            baseModel.add(Factory.or(Factory.startAfter(iv, 5), Factory.startAfter(iv, 100)));
+            baseModel.cpInstantiate();
+            assertEquals(5, iv.startMin());
+        }
+    }
 }
