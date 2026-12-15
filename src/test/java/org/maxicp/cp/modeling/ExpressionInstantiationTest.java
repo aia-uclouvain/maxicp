@@ -9,8 +9,13 @@ import org.maxicp.modeling.algebra.integer.Element2D;
 import org.maxicp.modeling.algebra.integer.IntExpression;
 
 import org.maxicp.modeling.algebra.VariableNotFixedException;
+import org.maxicp.modeling.algebra.bool.InSet;
+import org.maxicp.util.exception.InconsistencyException;
+
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ExpressionInstantiationTest {
 
@@ -99,5 +104,20 @@ public class ExpressionInstantiationTest {
         modelDispatcher.cpInstantiate();
         assertEquals(10, element.min());
         assertEquals(10, element.max());
+    }
+
+    @Test
+    void reifiedInSetWithDomainFullyOutsideOrInsideTheSet() {
+        ModelDispatcher outside = new ModelDispatcher();
+        IntVar x = outside.intVar(0, 2);
+        outside.add(Factory.not(new InSet(x, Set.of(5))));
+        outside.cpInstantiate();
+        assertEquals(0, x.min());
+        assertEquals(2, x.max());
+
+        ModelDispatcher inside = new ModelDispatcher();
+        IntVar y = inside.intVar(0, 2);
+        inside.add(Factory.not(new InSet(y, Set.of(0, 1, 2))));
+        assertThrows(InconsistencyException.class, inside::cpInstantiate);
     }
 }
