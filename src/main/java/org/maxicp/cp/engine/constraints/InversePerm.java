@@ -34,10 +34,6 @@ public class InversePerm extends AbstractCPConstraint {
         this.values = new int[x.length];
         this.deltaX = new DeltaCPIntVar[x.length];
         this.deltaY = new DeltaCPIntVar[y.length];
-        for (int i = 0; i < x.length; i++) {
-            deltaX[i] = x[i].delta(this);
-            deltaY[i] = y[i].delta(this);
-        }
     }
 
     @Override
@@ -47,6 +43,13 @@ public class InversePerm extends AbstractCPConstraint {
         for (int i = 0; i < x.length; i++) {
             x[i].removeBelow(0);
             x[i].removeAbove(x.length - 1);
+            y[i].removeBelow(0);
+            y[i].removeAbove(y.length - 1);
+        }
+        // deltas are created once the domains are within the index range
+        for (int i = 0; i < x.length; i++) {
+            deltaX[i] = x[i].delta(this);
+            deltaY[i] = y[i].delta(this);
             x[i].propagateOnDomainChange(this);
             y[i].propagateOnDomainChange(this);
         }
