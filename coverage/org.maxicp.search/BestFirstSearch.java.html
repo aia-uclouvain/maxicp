@@ -48,35 +48,37 @@ public class BestFirstSearch&lt;T extends Comparable&lt;T&gt;&gt; extends Runnab
             try {
                 // jumpTo will perform restore operations until it finds the common ancestor
 <span class="fc" id="L50">                modelProxy.getConcreteModel().jumpTo(m);</span>
-<span class="nc" id="L51">            } catch (InconsistencyException e) {</span>
-<span class="nc" id="L52">                sm.restoreState();</span>
-<span class="nc" id="L53">                continue;</span>
-<span class="fc" id="L54">            }</span>
+                // the node may have been created before the objective was tightened
+<span class="fc" id="L52">                onNodeVisit.run();</span>
+<span class="fc" id="L53">            } catch (InconsistencyException e) {</span>
+<span class="fc" id="L54">                sm.restoreState();</span>
+<span class="fc" id="L55">                continue;</span>
+<span class="fc" id="L56">            }</span>
 
-<span class="fc" id="L56">            Runnable[] alts = branching.get();</span>
+<span class="fc" id="L58">            Runnable[] alts = branching.get();</span>
 
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (alts.length == 0) {</span>
-<span class="fc" id="L59">                statistics.incrSolutions();</span>
-<span class="fc" id="L60">                notifySolution(statistics);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (alts.length == 0) {</span>
+<span class="fc" id="L61">                statistics.incrSolutions();</span>
+<span class="fc" id="L62">                notifySolution(statistics);</span>
             } else {
-<span class="fc bfc" id="L62" title="All 2 branches covered.">                for (Runnable b : alts) {</span>
-<span class="fc" id="L63">                    sm.saveState();</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                for (Runnable b : alts) {</span>
+<span class="fc" id="L65">                    sm.saveState();</span>
                     try {
-<span class="fc" id="L65">                        onNodeVisit.run();</span>
-<span class="fc" id="L66">                        b.run();</span>
-<span class="fc" id="L67">                        pq.add(new PQEntry&lt;&gt;(nodeEvaluator.get(), modelProxy.getModel().symbolicCopy()));</span>
-<span class="fc" id="L68">                    } catch (InconsistencyException e) {</span>
-<span class="fc" id="L69">                        statistics.incrFailures();</span>
-<span class="fc" id="L70">                        notifyFailure(statistics);</span>
-<span class="fc" id="L71">                    }</span>
-<span class="fc" id="L72">                    sm.restoreState();</span>
+<span class="fc" id="L67">                        onNodeVisit.run();</span>
+<span class="fc" id="L68">                        b.run();</span>
+<span class="fc" id="L69">                        pq.add(new PQEntry&lt;&gt;(nodeEvaluator.get(), modelProxy.getModel().symbolicCopy()));</span>
+<span class="nc" id="L70">                    } catch (InconsistencyException e) {</span>
+<span class="nc" id="L71">                        statistics.incrFailures();</span>
+<span class="nc" id="L72">                        notifyFailure(statistics);</span>
+<span class="fc" id="L73">                    }</span>
+<span class="fc" id="L74">                    sm.restoreState();</span>
                 }
             }
-<span class="fc" id="L75">        }</span>
-<span class="fc" id="L76">    }</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">    }</span>
 
     public SymbolicModel[] getUnexploredModels() {
-<span class="fc" id="L79">        return pq.stream().map(x -&gt; x.m).toArray(SymbolicModel[]::new);</span>
+<span class="fc" id="L81">        return pq.stream().map(x -&gt; x.m).toArray(SymbolicModel[]::new);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
