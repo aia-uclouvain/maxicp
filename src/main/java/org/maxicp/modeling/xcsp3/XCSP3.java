@@ -729,6 +729,47 @@ public class XCSP3 extends XCallbacksDecomp {
         }
     }
 
+    private BoolExpression conditionAsBool(IntExpression expr, Condition operator) {
+        return switch (operator) {
+            case Condition.ConditionVal cv -> {
+                int k = (int) cv.k;
+                yield switch (cv.operator) {
+                    case EQ -> Factory.eq(expr, k);
+                    case NE -> Factory.neq(expr, k);
+                    case GT -> Factory.gt(expr, k);
+                    case GE -> Factory.ge(expr, k);
+                    case LT -> Factory.lt(expr, k);
+                    case LE -> Factory.le(expr, k);
+                };
+            }
+            case Condition.ConditionVar cv -> {
+                if (cv.x instanceof XVariables.XVarInteger xvi) {
+                    addToDV(xvi);
+                }
+                IntExpression v = $(cv.x);
+                yield switch (cv.operator) {
+                    case EQ -> Factory.eq(expr, v);
+                    case NE -> Factory.neq(expr, v);
+                    case GT -> Factory.gt(expr, v);
+                    case GE -> Factory.ge(expr, v);
+                    case LT -> Factory.lt(expr, v);
+                    case LE -> Factory.le(expr, v);
+                };
+            }
+            case Condition.ConditionIntvl ci -> switch (ci.operator) {
+                case IN -> Factory.and(Factory.ge(expr, (int) ci.min), Factory.le(expr, (int) ci.max));
+                case NOTIN -> Factory.or(Factory.lt(expr, (int) ci.min), Factory.gt(expr, (int) ci.max));
+            };
+            case Condition.ConditionIntset cs -> switch (cs.operator) {
+                case IN -> Factory.or(Arrays.stream(cs.t).mapToObj(v -> Factory.eq(expr, v))
+                        .toArray(BoolExpression[]::new));
+                case NOTIN -> Factory.and(Arrays.stream(cs.t).mapToObj(v -> Factory.neq(expr, v))
+                        .toArray(BoolExpression[]::new));
+            };
+            default -> throw new RuntimeException("Unknown operator %s".formatted(operator.getClass()));
+        };
+    }
+
     // -------------------------------------------------------------------------
     // AllDifferent, AllEqual, NotAllEqual
     // -------------------------------------------------------------------------
@@ -1751,10 +1792,11 @@ public class XCSP3 extends XCallbacksDecomp {
         IntExpression[] raw2 = $(list2);
         int n1 = raw1.length;
         int n2 = raw2.length;
-        IntExpression[] x = startIndex1 == 0 ? raw1
-                : Arrays.stream(raw1).map(v -> Factory.minus(v, startIndex1)).toArray(IntExpression[]::new);
-        IntExpression[] y = startIndex2 == 0 ? raw2
-                : Arrays.stream(raw2).map(v -> Factory.minus(v, startIndex2)).toArray(IntExpression[]::new);
+        // values of list1 are indices in list2 (and conversely), hence the crossed offsets
+        IntExpression[] x = startIndex2 == 0 ? raw1
+                : Arrays.stream(raw1).map(v -> Factory.minus(v, startIndex2)).toArray(IntExpression[]::new);
+        IntExpression[] y = startIndex1 == 0 ? raw2
+                : Arrays.stream(raw2).map(v -> Factory.minus(v, startIndex1)).toArray(IntExpression[]::new);
         for (int i = 0; i < n1; i++) {
             md.add(Factory.ge(x[i], 0));
             md.add(Factory.lt(x[i], n2));
@@ -2088,10 +2130,19 @@ public class XCSP3 extends XCallbacksDecomp {
         IntExpression[] shifted = minBin == 0 ? x
                 : Arrays.stream(x).map(v -> Factory.minus(v, minBin)).toArray(IntExpression[]::new);
         int maxLoad = Arrays.stream(sizes).sum();
+        // XCSP3: the condition only applies to bins receiving at least one item
+        boolean emptyBinSatisfies = condition instanceof Condition.ConditionVal cv && cv.operator.isValidFor(0, cv.k);
         IntExpression[] loads = new IntExpression[nBins];
         for (int b = 0; b < nBins; b++) {
             loads[b] = md.intVar(0, maxLoad);
-            buildCrtWithCondition(id, loads[b], condition);
+            if (emptyBinSatisfies) {
+                buildCrtWithCondition(id, loads[b], condition);
+            } else {
+                int bin = b;
+                BoolExpression used = Factory.or(Arrays.stream(shifted).map(v -> Factory.eq(v, bin))
+                        .toArray(BoolExpression[]::new));
+                md.add(Factory.or(Factory.not(used), conditionAsBool(loads[b], condition)));
+            }
         }
         md.add(new BinPacking(shifted, sizes, loads));
     }
@@ -2160,7 +2211,17 @@ public class XCSP3 extends XCallbacksDecomp {
         addToDV(list);
         IntExpression[] succ = startIndex == 0 ? $(list)
                 : Arrays.stream($(list)).map(x -> Factory.minus(x, startIndex)).toArray(IntExpression[]::new);
-        md.add(new Circuit(succ));
+        boolean selfLoopPossible = IntStream.range(0, succ.length).anyMatch(i -> succ[i].contains(i));
+        if (!selfLoopPossible) {
+            md.add(new Circuit(succ));
+        } else {
+            // XCSP3 allows self-loops (nodes outside the circuit), but the circuit must not be empty
+            md.add(new SubCircuit(succ));
+            IntExpression[] active = IntStream.range(0, succ.length)
+                    .mapToObj(i -> Factory.neq(succ[i], i))
+                    .toArray(IntExpression[]::new);
+            md.add(Factory.ge(new Sum(active), 2));
+        }
     }
 
     @Override

@@ -71,6 +71,25 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testChannelTwoListsWithDifferentStartIndices() throws Exception {
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 0..4 </array>
+                    <array id="y" size="[3]"> 0..4 </array>
+                  </variables>
+                  <constraints>
+                    <channel>
+                      <list startIndex="0"> x[] </list>
+                      <list startIndex="1"> y[] </list>
+                    </channel>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("channel_start_indices", xml);
+    }
+
+    @Test
     public void testNValuesAndPrecedence() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="CSP">
@@ -179,6 +198,23 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testCircuitWithSelfLoop() throws Exception {
+        // XCSP3 circuit allows self-loops: x[0]=0 with a circuit over the other nodes is valid
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[4]"> 0..3 </array>
+                  </variables>
+                  <constraints>
+                    <circuit> x[] </circuit>
+                    <intension> eq(x[0],0) </intension>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("circuit_self_loop", xml);
+    }
+
+    @Test
     public void testBinPackingLimitsIndexedFromZero() throws Exception {
         // bin 0 has limit 0 and is not in the domain: only x = 1,1,2 fits
         String xml = """
@@ -245,6 +281,26 @@ public class XCSP3ConstraintsTest {
                 </instance>
                 """;
         solveAndVerifyXml("maxArg_minArg_clause", xml);
+    }
+
+    @Test
+    public void testBinPackingConditionIgnoresEmptyBins() throws Exception {
+        // the condition only applies to used bins: 4 bins with load >= 3 is impossible, but unused bins are fine
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 0..3 </array>
+                  </variables>
+                  <constraints>
+                    <binPacking>
+                      <list> x[] </list>
+                      <sizes> 2 3 4 </sizes>
+                      <condition> (ge,3) </condition>
+                    </binPacking>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("binpacking_condition", xml);
     }
 
     @Test
