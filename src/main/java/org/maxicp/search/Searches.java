@@ -767,6 +767,20 @@ public final class Searches {
         return new Runnable[]{left, right};
     }
 
+    public static Runnable[] branchOnLengthMin(CPIntervalVar var) {
+        if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;
+        int min = var.lengthMin();
+        Runnable left = () -> {
+            var.setLength(min);
+            var.getSolver().fixPoint();
+        };
+        Runnable right = () -> {
+            var.setLengthMin(min + 1);
+            var.getSolver().fixPoint();
+        };
+        return new Runnable[]{left, right};
+    }
+
     public static Runnable[] branchOnStatus(CPIntervalVar var) {
         if (var.isPresent() || var.isAbsent()) return EMPTY;
         Runnable left = () -> {
@@ -815,7 +829,14 @@ public final class Searches {
         };
     }
 
-    public static Supplier<Runnable[]> branchOnStatusThenStarts(CPIntervalVar... vars) {
+    /**
+     * Branches on the given interval variables until all of them are fixed:
+     * for the first unfixed interval, branches on its status, then its start, then its length.
+     *
+     * @param vars the interval variables to branch on
+     * @return a branching supplier fixing status, start, and length of every interval in {@code vars}
+     */
+    public static Supplier<Runnable[]> branchOnIntervals(CPIntervalVar... vars) {
         return () -> {
             CPIntervalVar notFixed = null;
             for (int i = 0; i < vars.length; i++) {
@@ -826,9 +847,12 @@ public final class Searches {
             }
             if (notFixed == null) {
                 return EMPTY;
+            } else if (!notFixed.isPresent()) {
+                return branchOnStatus(notFixed);
+            } else if (notFixed.startMin() != notFixed.startMax()) {
+                return branchOnStartMin(notFixed);
             } else {
-                if (notFixed.isPresent()) return branchOnStartMin(notFixed);
-                else return branchOnStatus(notFixed);
+                return branchOnLengthMin(notFixed);
             }
         };
     }
