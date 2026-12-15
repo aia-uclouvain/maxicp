@@ -138,7 +138,7 @@ public class SearchStrategiesAndSchedulingLNSTest extends CPSolverTest {
             });
         }
 
-        // Test branchOnStartMin, setTimes(IntervalVar...), and raw branchOnStatus / branchOnStatusThenStarts
+        // Test branchOnStartMin, setTimes(IntervalVar...), and raw branchOnStatus / branchOnIntervals
         try (ModelDispatcher model = Factory.makeModelDispatcher()) {
             IntervalVar opt0 = model.intervalVar(0, 5, 2, true);
             IntervalVar opt1 = model.intervalVar(0, 5, 2, true);
@@ -169,19 +169,39 @@ public class SearchStrategiesAndSchedulingLNSTest extends CPSolverTest {
         ro1.setEndMax(4);
         CPIntervalVar[] rOpts = new CPIntervalVar[]{ro0, ro1};
         rawCp.post(new NoOverlap(rOpts));
-        assertEquals(9, makeDfs(rawCp, Searches.branchOnStatusThenStarts(rOpts)).solve().numberOfSolutions());
+        assertEquals(9, makeDfs(rawCp, Searches.branchOnIntervals(rOpts)).solve().numberOfSolutions());
     }
 
     @ParameterizedTest
     @MethodSource("getSolver")
-    public void testBranchOnStatusThenStartsSkipsIntervalWithFixedStartAndUnfixedLength(CPSolver cp) {
+    public void testBranchOnIntervalsFixesStatusStartAndLength(CPSolver cp) {
         CPIntervalVar iv0 = makeIntervalVar(cp, false, 1, 3);
         iv0.setStart(0);
         CPIntervalVar iv1 = makeIntervalVar(cp, false, 2);
         iv1.setStartMax(2);
         cp.fixPoint();
-        // iv0 needs no decision, iv1 must still be branched on
-        assertEquals(3, makeDfs(cp, Searches.branchOnStatusThenStarts(iv0, iv1)).solve().numberOfSolutions());
+
+        DFSearch dfs1 = makeDfs(cp, Searches.branchOnIntervals(iv0, iv1));
+        dfs1.onSolution(() -> {
+            assertTrue(iv0.isFixed());
+            assertTrue(iv1.isFixed());
+        });
+        assertEquals(9, dfs1.solve().numberOfSolutions());
+
+        DFSearch dfs2 = makeDfs(cp, Searches.branchOnIntervals(iv1, iv0));
+        dfs2.onSolution(() -> {
+            assertTrue(iv0.isFixed());
+            assertTrue(iv1.isFixed());
+        });
+        assertEquals(9, dfs2.solve().numberOfSolutions());
+
+        CPIntervalVar opt = makeIntervalVar(cp, true, 1, 2);
+        opt.setStartMax(1);
+        cp.fixPoint();
+        DFSearch dfsOpt = makeDfs(cp, Searches.branchOnIntervals(opt));
+        dfsOpt.onSolution(() -> assertTrue(opt.isFixed()));
+        // 1 absent + 2 starts * 2 lengths
+        assertEquals(5, dfsOpt.solve().numberOfSolutions());
     }
 
     @Test
