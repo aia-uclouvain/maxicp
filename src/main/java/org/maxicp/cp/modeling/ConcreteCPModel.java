@@ -65,8 +65,11 @@ public class ConcreteCPModel implements ConcreteModel {
     private void noFixPoint(java.lang.Runnable r) {
         boolean oldVal = disableFixPoint;
         disableFixPoint = true;
-        r.run();
-        disableFixPoint = oldVal;
+        try {
+            r.run();
+        } finally {
+            disableFixPoint = oldVal;
+        }
     }
 
     /**
@@ -643,10 +646,7 @@ public class ConcreteCPModel implements ConcreteModel {
     @Override
     public void add(Constraint c, boolean enforceFixPoint) {
         if (!enforceFixPoint) {
-            boolean oldVal = disableFixPoint;
-            disableFixPoint = true;
-            instantiateConstraint(c);
-            disableFixPoint = oldVal;
+            noFixPoint(() -> instantiateConstraint(c));
         } else {
             instantiateConstraint(c);
         }
