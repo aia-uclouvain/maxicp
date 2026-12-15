@@ -78,9 +78,8 @@ public class SchedulingRunnableSearch extends RunnableSearch {
             if (objective == null && hasFeasibleSolution()) {
                 return SearchStatus.SAT;
             }
-            if (stStats.isCompleted() && stStats.numberOfFailures() < setTimesCutoff && !blackBoxSearch.isLimitReached()) {
-                return completedStatus(improvedInPhase.get());
-            }
+            // SetTimes is incomplete (dominance rules valid only for regular objectives):
+            // an exhausted SetTimes search proves neither optimality nor infeasibility
         }
 
         // Stage 2: Luby restarts with FDSModeling
