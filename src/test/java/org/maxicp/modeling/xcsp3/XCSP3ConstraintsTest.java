@@ -6,10 +6,12 @@ import org.maxicp.search.blackbox.ModelingBlackBox;
 import org.xcsp.parser.callbacks.SolutionChecker;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,6 +70,38 @@ public class XCSP3ConstraintsTest {
                 </instance>
                 """;
         solveAndVerifyXml("allDiffExcept_among", xml);
+    }
+
+    @Test
+    public void testCliReportsUnsupportedConstraint() throws Exception {
+        // flow is not supported: the CLI must answer s UNSUPPORTED and print only protocol lines
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 0..2 </array>
+                  </variables>
+                  <constraints>
+                    <flow>
+                      <list> x[] </list>
+                      <balance> 1 0 -1 </balance>
+                      <arcs> (0,1)(1,2)(0,2) </arcs>
+                    </flow>
+                  </constraints>
+                </instance>
+                """;
+        Path xmlFile = tempDir.resolve("flow_unsupported.xml");
+        Files.writeString(xmlFile, xml);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PrintStream prevOut = System.out;
+        try {
+            System.setOut(new PrintStream(out, true));
+            XCSP3Cli.main(new String[]{xmlFile.toString()});
+        } finally {
+            System.setOut(prevOut);
+        }
+        List<String> lines = out.toString().lines().filter(l -> !l.isBlank()).toList();
+        assertEquals("s UNSUPPORTED", lines.get(0), "CLI output: " + lines);
+        assertTrue(lines.stream().skip(1).allMatch(l -> l.startsWith("c ")), "CLI output: " + lines);
     }
 
     @Test

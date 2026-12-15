@@ -1,6 +1,6 @@
 package org.maxicp.modeling.xcsp3;
 
-import org.maxicp.util.exception.NotYetImplementedException;
+import org.maxicp.util.exception.NotImplementedException;
 import org.xcsp.common.Condition;
 import org.xcsp.common.Types;
 import org.xcsp.common.Types.TypeVar;
@@ -424,14 +424,10 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
 
     @Override
     public Object unimplementedCase(Object... objects) {
-        System.out.println("\n\n**********************");
-        System.out.println("Missing Implementation");
-        StackTraceElement[] t = Thread.currentThread().getStackTrace();
-        System.out.println("  Method " + t[2].getMethodName());
-        System.out.println("  Class " + t[2].getClassName());
-        System.out.println("  Line " + t[2].getLineNumber());
-        System.out.println("**********************");
-        System.out.println("Context:" + (String) Stream.of(objects).filter(Objects::nonNull).map(Object::toString).collect(Collectors.joining("\n")));
-        throw new NotYetImplementedException();
+        // no output here: stdout is reserved for the competition protocol
+        StackTraceElement caller = Thread.currentThread().getStackTrace()[2];
+        String context = Stream.of(objects).filter(Objects::nonNull).map(Object::toString).collect(Collectors.joining(" "));
+        throw new NotImplementedException("Missing implementation of %s (context: %s)"
+                .formatted(caller.getMethodName(), context));
     }
 }
