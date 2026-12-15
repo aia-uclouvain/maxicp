@@ -16,8 +16,6 @@ import org.maxicp.util.exception.InconsistencyException;
 import java.util.Arrays;
 import java.util.Comparator;
 
-import static org.maxicp.Constants.HORIZON;
-
 /**
  * Generalized Cumulative Constraint using Timetabling
  * TODO Refer paper once published
@@ -80,8 +78,9 @@ public class GeneralizedCumulativeConstraint extends AbstractCPConstraint {
         StateManager sm = activities[0].interval().getSolver().getStateManager();
         activeSet = new StateSparseSet(sm, nMax(), 0);
         active = new int[nMax()];
-        minStart = sm.makeStateInt(0);
-        maxEnd = sm.makeStateInt(HORIZON);
+        // no bound before the first propagation: activities may lie outside [0, HORIZON]
+        minStart = sm.makeStateInt(Integer.MIN_VALUE);
+        maxEnd = sm.makeStateInt(Integer.MAX_VALUE);
 
         events = new Event[nMax() * 4];
         actToStartMinTp = new int[nMax()];

@@ -71,6 +71,27 @@ public class GeneralizedCumulativeConstraintTest extends CPSolverTest {
         assertTrue(activity.isPresent());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testOverloadAtNegativeTimes(CPSolver cp) {
+        Activity a1 = new Activity(makeIntervalVar(cp, -5, -5, -4, -4, 1, 1, false), CPFactory.makeIntVar(cp, 2, 2));
+        Activity a2 = new Activity(makeIntervalVar(cp, -5, -5, -4, -4, 1, 1, false), CPFactory.makeIntVar(cp, 2, 2));
+        assertThrows(InconsistencyException.class,
+                () -> cp.post(new GeneralizedCumulativeConstraint(new Activity[]{a1, a2}, 3)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testNoPruningAtNegativeTimes(CPSolver cp) {
+        // a single activity whose height fits the capacity: nothing can be pruned
+        Activity a = new Activity(makeIntervalVar(cp, -20, -16, -17, -12, 3, 4, true), CPFactory.makeIntVar(cp, 2, 2));
+        cp.post(new GeneralizedCumulativeConstraint(new Activity[]{a}, 2));
+        assertTrue(a.isOptional());
+        assertEquals(-20, a.getStartMin());
+        assertEquals(-16, a.getStartMax());
+        assertEquals(4, a.getLengthMax());
+    }
+
     @Test
     public void testInvalidCapacityRange() {
         CPSolver cp = makeSolver();
