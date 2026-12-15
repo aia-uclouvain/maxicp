@@ -2150,235 +2150,231 @@ import static org.junit.Assert.assertEquals;
     @Override
     public void buildCtrBinPacking(String id, XVariables.XVarInteger[] list, int[] sizes, int[] capacities,
             boolean load) {
-<span class="nc" id="L2153">        addToDV(list);</span>
-<span class="nc" id="L2154">        IntExpression[] x = $(list);</span>
-<span class="nc" id="L2155">        int minBin = Arrays.stream(x).mapToInt(IntExpression::min).min().orElse(0);</span>
-<span class="nc bnc" id="L2156" title="All 2 branches missed.">        IntExpression[] shifted = minBin == 0 ? x</span>
-<span class="nc" id="L2157">                : Arrays.stream(x).map(v -&gt; Factory.minus(v, minBin)).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2158">        IntExpression[] loads = new IntExpression[capacities.length];</span>
-<span class="nc bnc" id="L2159" title="All 2 branches missed.">        for (int b = 0; b &lt; capacities.length; b++) {</span>
-<span class="nc bnc" id="L2160" title="All 2 branches missed.">            loads[b] = load ? md.intVar(capacities[b], capacities[b]) : md.intVar(0, capacities[b]);</span>
+<span class="fc" id="L2153">        addToDV(list);</span>
+        // limits are indexed from 0: the value of x[i] is the bin index
+<span class="fc" id="L2155">        IntExpression[] x = $(list);</span>
+<span class="fc" id="L2156">        IntExpression[] loads = new IntExpression[capacities.length];</span>
+<span class="fc bfc" id="L2157" title="All 2 branches covered.">        for (int b = 0; b &lt; capacities.length; b++) {</span>
+<span class="pc bpc" id="L2158" title="1 of 2 branches missed.">            loads[b] = load ? md.intVar(capacities[b], capacities[b]) : md.intVar(0, capacities[b]);</span>
         }
-<span class="nc" id="L2162">        md.add(new BinPacking(shifted, sizes, loads));</span>
-<span class="nc" id="L2163">    }</span>
+<span class="fc" id="L2160">        md.add(new BinPacking(x, sizes, loads));</span>
+<span class="fc" id="L2161">    }</span>
 
     @Override
     public void buildCtrBinPacking(String id, XVariables.XVarInteger[] list, int[] sizes,
             XVariables.XVarInteger[] loads, boolean load) {
-<span class="nc" id="L2168">        addToDV(list);</span>
-<span class="nc" id="L2169">        addToDV(loads);</span>
-<span class="nc" id="L2170">        IntExpression[] x = $(list);</span>
-<span class="nc" id="L2171">        int minBin = Arrays.stream(x).mapToInt(IntExpression::min).min().orElse(0);</span>
-<span class="nc bnc" id="L2172" title="All 2 branches missed.">        IntExpression[] shifted = minBin == 0 ? x</span>
-<span class="nc" id="L2173">                : Arrays.stream(x).map(v -&gt; Factory.minus(v, minBin)).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2174">        IntExpression[] $loads = $(loads);</span>
-<span class="nc bnc" id="L2175" title="All 2 branches missed.">        if (load) {</span>
-<span class="nc" id="L2176">            md.add(new BinPacking(shifted, sizes, $loads));</span>
+<span class="fc" id="L2166">        addToDV(list);</span>
+<span class="fc" id="L2167">        addToDV(loads);</span>
+        // loads are indexed from 0: the value of x[i] is the bin index
+<span class="fc" id="L2169">        IntExpression[] x = $(list);</span>
+<span class="fc" id="L2170">        IntExpression[] $loads = $(loads);</span>
+<span class="pc bpc" id="L2171" title="1 of 2 branches missed.">        if (load) {</span>
+<span class="fc" id="L2172">            md.add(new BinPacking(x, sizes, $loads));</span>
         } else {
-<span class="nc" id="L2178">            int maxLoad = Arrays.stream(sizes).sum();</span>
-<span class="nc" id="L2179">            IntExpression[] actualLoads = new IntExpression[$loads.length];</span>
-<span class="nc bnc" id="L2180" title="All 2 branches missed.">            for (int b = 0; b &lt; $loads.length; b++) {</span>
-<span class="nc" id="L2181">                actualLoads[b] = md.intVar(0, maxLoad);</span>
-<span class="nc" id="L2182">                md.add(Factory.le(actualLoads[b], $loads[b]));</span>
+<span class="nc" id="L2174">            int maxLoad = Arrays.stream(sizes).sum();</span>
+<span class="nc" id="L2175">            IntExpression[] actualLoads = new IntExpression[$loads.length];</span>
+<span class="nc bnc" id="L2176" title="All 2 branches missed.">            for (int b = 0; b &lt; $loads.length; b++) {</span>
+<span class="nc" id="L2177">                actualLoads[b] = md.intVar(0, maxLoad);</span>
+<span class="nc" id="L2178">                md.add(Factory.le(actualLoads[b], $loads[b]));</span>
             }
-<span class="nc" id="L2184">            md.add(new BinPacking(shifted, sizes, actualLoads));</span>
+<span class="nc" id="L2180">            md.add(new BinPacking(x, sizes, actualLoads));</span>
         }
-<span class="nc" id="L2186">    }</span>
+<span class="fc" id="L2182">    }</span>
 
     @Override
     public void buildCtrBinPacking(String id, XVariables.XVarInteger[] list, int[] sizes, Condition[] conditions,
             int startIndex) {
-<span class="nc" id="L2191">        addToDV(list);</span>
-<span class="nc" id="L2192">        IntExpression[] x = $(list);</span>
-<span class="nc bnc" id="L2193" title="All 2 branches missed.">        IntExpression[] shifted = startIndex == 0 ? x</span>
-<span class="nc" id="L2194">                : Arrays.stream(x).map(v -&gt; Factory.minus(v, startIndex)).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2195">        int maxLoad = Arrays.stream(sizes).sum();</span>
-<span class="nc" id="L2196">        IntExpression[] loads = new IntExpression[conditions.length];</span>
-<span class="nc bnc" id="L2197" title="All 2 branches missed.">        for (int b = 0; b &lt; conditions.length; b++) {</span>
-<span class="nc" id="L2198">            loads[b] = md.intVar(0, maxLoad);</span>
-<span class="nc" id="L2199">            buildCrtWithCondition(id, loads[b], conditions[b]);</span>
+<span class="nc" id="L2187">        addToDV(list);</span>
+<span class="nc" id="L2188">        IntExpression[] x = $(list);</span>
+<span class="nc bnc" id="L2189" title="All 2 branches missed.">        IntExpression[] shifted = startIndex == 0 ? x</span>
+<span class="nc" id="L2190">                : Arrays.stream(x).map(v -&gt; Factory.minus(v, startIndex)).toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2191">        int maxLoad = Arrays.stream(sizes).sum();</span>
+<span class="nc" id="L2192">        IntExpression[] loads = new IntExpression[conditions.length];</span>
+<span class="nc bnc" id="L2193" title="All 2 branches missed.">        for (int b = 0; b &lt; conditions.length; b++) {</span>
+<span class="nc" id="L2194">            loads[b] = md.intVar(0, maxLoad);</span>
+<span class="nc" id="L2195">            buildCrtWithCondition(id, loads[b], conditions[b]);</span>
         }
-<span class="nc" id="L2201">        md.add(new BinPacking(shifted, sizes, loads));</span>
-<span class="nc" id="L2202">    }</span>
+<span class="nc" id="L2197">        md.add(new BinPacking(shifted, sizes, loads));</span>
+<span class="nc" id="L2198">    }</span>
 
     @Override
     public void buildCtrKnapsack(String id, XVariables.XVarInteger[] list, int[] weights, Condition wcondition,
             int[] profits, Condition pcondition) {
-<span class="fc" id="L2207">        addToDV(list);</span>
-<span class="fc" id="L2208">        IntExpression[] x = $(list);</span>
-<span class="fc" id="L2209">        buildCrtWithCondition(id, new WeightedSum(x, weights), wcondition);</span>
-<span class="fc" id="L2210">        buildCrtWithCondition(id, new WeightedSum(x, profits), pcondition);</span>
-<span class="fc" id="L2211">    }</span>
+<span class="fc" id="L2203">        addToDV(list);</span>
+<span class="fc" id="L2204">        IntExpression[] x = $(list);</span>
+<span class="fc" id="L2205">        buildCrtWithCondition(id, new WeightedSum(x, weights), wcondition);</span>
+<span class="fc" id="L2206">        buildCrtWithCondition(id, new WeightedSum(x, profits), pcondition);</span>
+<span class="fc" id="L2207">    }</span>
 
     @Override
     public void buildCtrCircuit(String id, XVariables.XVarInteger[] list, int startIndex) {
-<span class="fc" id="L2215">        addToDV(list);</span>
-<span class="pc bpc" id="L2216" title="1 of 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
-<span class="pc" id="L2217">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
-<span class="fc" id="L2218">        boolean selfLoopPossible = IntStream.range(0, succ.length).anyMatch(i -&gt; succ[i].contains(i));</span>
-<span class="pc bpc" id="L2219" title="1 of 2 branches missed.">        if (!selfLoopPossible) {</span>
-<span class="nc" id="L2220">            md.add(new Circuit(succ));</span>
+<span class="fc" id="L2211">        addToDV(list);</span>
+<span class="pc bpc" id="L2212" title="1 of 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
+<span class="pc" id="L2213">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2214">        boolean selfLoopPossible = IntStream.range(0, succ.length).anyMatch(i -&gt; succ[i].contains(i));</span>
+<span class="pc bpc" id="L2215" title="1 of 2 branches missed.">        if (!selfLoopPossible) {</span>
+<span class="nc" id="L2216">            md.add(new Circuit(succ));</span>
         } else {
             // XCSP3 allows self-loops (nodes outside the circuit), but the circuit must not be empty
-<span class="fc" id="L2223">            md.add(new SubCircuit(succ));</span>
-<span class="fc" id="L2224">            IntExpression[] active = IntStream.range(0, succ.length)</span>
-<span class="fc" id="L2225">                    .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
-<span class="fc" id="L2226">                    .toArray(IntExpression[]::new);</span>
-<span class="fc" id="L2227">            md.add(Factory.ge(new Sum(active), 2));</span>
+<span class="fc" id="L2219">            md.add(new SubCircuit(succ));</span>
+<span class="fc" id="L2220">            IntExpression[] active = IntStream.range(0, succ.length)</span>
+<span class="fc" id="L2221">                    .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
+<span class="fc" id="L2222">                    .toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2223">            md.add(Factory.ge(new Sum(active), 2));</span>
         }
-<span class="fc" id="L2229">    }</span>
+<span class="fc" id="L2225">    }</span>
 
     @Override
     public void buildCtrCircuit(String id, XVariables.XVarInteger[] list, int startIndex, int size) {
-<span class="nc" id="L2233">        addToDV(list);</span>
-<span class="nc bnc" id="L2234" title="All 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
-<span class="nc" id="L2235">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
-<span class="nc bnc" id="L2236" title="All 2 branches missed.">        if (size == list.length) {</span>
-<span class="nc" id="L2237">            md.add(new Circuit(succ));</span>
+<span class="nc" id="L2229">        addToDV(list);</span>
+<span class="nc bnc" id="L2230" title="All 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
+<span class="nc" id="L2231">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
+<span class="nc bnc" id="L2232" title="All 2 branches missed.">        if (size == list.length) {</span>
+<span class="nc" id="L2233">            md.add(new Circuit(succ));</span>
         } else {
-<span class="nc" id="L2239">            md.add(new SubCircuit(succ));</span>
-<span class="nc" id="L2240">            IntExpression[] active = IntStream.range(0, succ.length)</span>
-<span class="nc" id="L2241">                    .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
-<span class="nc" id="L2242">                    .toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2243">            md.add(Factory.eq(new Sum(active), size));</span>
+<span class="nc" id="L2235">            md.add(new SubCircuit(succ));</span>
+<span class="nc" id="L2236">            IntExpression[] active = IntStream.range(0, succ.length)</span>
+<span class="nc" id="L2237">                    .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
+<span class="nc" id="L2238">                    .toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2239">            md.add(Factory.eq(new Sum(active), size));</span>
         }
-<span class="nc" id="L2245">    }</span>
+<span class="nc" id="L2241">    }</span>
 
     @Override
     public void buildCtrCircuit(String id, XVariables.XVarInteger[] list, int startIndex, XVariables.XVarInteger size) {
-<span class="fc" id="L2249">        addToDV(list);</span>
-<span class="fc" id="L2250">        addToDV(size);</span>
-<span class="pc bpc" id="L2251" title="1 of 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
-<span class="pc" id="L2252">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
-<span class="fc" id="L2253">        md.add(new SubCircuit(succ));</span>
-<span class="fc" id="L2254">        IntExpression[] active = IntStream.range(0, succ.length)</span>
-<span class="fc" id="L2255">                .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
-<span class="fc" id="L2256">                .toArray(IntExpression[]::new);</span>
-<span class="fc" id="L2257">        md.add(Factory.eq(new Sum(active), $(size)));</span>
-<span class="fc" id="L2258">    }</span>
+<span class="fc" id="L2245">        addToDV(list);</span>
+<span class="fc" id="L2246">        addToDV(size);</span>
+<span class="pc bpc" id="L2247" title="1 of 2 branches missed.">        IntExpression[] succ = startIndex == 0 ? $(list)</span>
+<span class="pc" id="L2248">                : Arrays.stream($(list)).map(x -&gt; Factory.minus(x, startIndex)).toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2249">        md.add(new SubCircuit(succ));</span>
+<span class="fc" id="L2250">        IntExpression[] active = IntStream.range(0, succ.length)</span>
+<span class="fc" id="L2251">                .mapToObj(i -&gt; Factory.neq(succ[i], i))</span>
+<span class="fc" id="L2252">                .toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2253">        md.add(Factory.eq(new Sum(active), $(size)));</span>
+<span class="fc" id="L2254">    }</span>
 
     // -------------------------------------------------------------------------
     // Objectives
     // -------------------------------------------------------------------------
 
     private IntExpression getExprForTypeObjective(Types.TypeObjective objtype, IntExpression[] list) {
-<span class="pc bpc" id="L2265" title="4 of 6 branches missed.">        return switch (objtype) {</span>
-<span class="fc" id="L2266">            case MAXIMUM -&gt; new Max(list);</span>
-<span class="nc" id="L2267">            case MINIMUM -&gt; new Min(list);</span>
-<span class="fc" id="L2268">            case SUM -&gt; new Sum(list);</span>
-<span class="nc" id="L2269">            case PRODUCT -&gt; new Mul(list);</span>
-<span class="nc" id="L2270">            case NVALUES -&gt; buildNValuesExpr(list, Collections.emptySet());</span>
-<span class="nc" id="L2271">            default -&gt; throw new NotImplementedException(&quot;Unsupported objective type %s&quot;.formatted(objtype));</span>
+<span class="pc bpc" id="L2261" title="4 of 6 branches missed.">        return switch (objtype) {</span>
+<span class="fc" id="L2262">            case MAXIMUM -&gt; new Max(list);</span>
+<span class="nc" id="L2263">            case MINIMUM -&gt; new Min(list);</span>
+<span class="fc" id="L2264">            case SUM -&gt; new Sum(list);</span>
+<span class="nc" id="L2265">            case PRODUCT -&gt; new Mul(list);</span>
+<span class="nc" id="L2266">            case NVALUES -&gt; buildNValuesExpr(list, Collections.emptySet());</span>
+<span class="nc" id="L2267">            default -&gt; throw new NotImplementedException(&quot;Unsupported objective type %s&quot;.formatted(objtype));</span>
         };
     }
 
     private IntExpression getExprForTypeObjective(Types.TypeObjective objtype, IntExpression[] list, int[] coefs) {
-<span class="fc" id="L2276">        IntExpression[] listWithCoef = IntStream.range(0, list.length).mapToObj(i -&gt; Factory.mul(list[i], coefs[i]))</span>
-<span class="fc" id="L2277">                .toArray(IntExpression[]::new);</span>
-<span class="pc bpc" id="L2278" title="5 of 6 branches missed.">        return switch (objtype) {</span>
-<span class="nc" id="L2279">            case MAXIMUM -&gt; new Max(listWithCoef);</span>
-<span class="nc" id="L2280">            case MINIMUM -&gt; new Min(listWithCoef);</span>
-<span class="fc" id="L2281">            case SUM -&gt; new WeightedSum(list, coefs);</span>
-<span class="nc" id="L2282">            case PRODUCT -&gt; new Mul(listWithCoef);</span>
-<span class="nc" id="L2283">            case NVALUES -&gt; buildNValuesExpr(listWithCoef, Collections.emptySet());</span>
-<span class="nc" id="L2284">            default -&gt; throw new NotImplementedException(&quot;Unsupported objective type %s&quot;.formatted(objtype));</span>
+<span class="fc" id="L2272">        IntExpression[] listWithCoef = IntStream.range(0, list.length).mapToObj(i -&gt; Factory.mul(list[i], coefs[i]))</span>
+<span class="fc" id="L2273">                .toArray(IntExpression[]::new);</span>
+<span class="pc bpc" id="L2274" title="5 of 6 branches missed.">        return switch (objtype) {</span>
+<span class="nc" id="L2275">            case MAXIMUM -&gt; new Max(listWithCoef);</span>
+<span class="nc" id="L2276">            case MINIMUM -&gt; new Min(listWithCoef);</span>
+<span class="fc" id="L2277">            case SUM -&gt; new WeightedSum(list, coefs);</span>
+<span class="nc" id="L2278">            case PRODUCT -&gt; new Mul(listWithCoef);</span>
+<span class="nc" id="L2279">            case NVALUES -&gt; buildNValuesExpr(listWithCoef, Collections.emptySet());</span>
+<span class="nc" id="L2280">            default -&gt; throw new NotImplementedException(&quot;Unsupported objective type %s&quot;.formatted(objtype));</span>
         };
     }
 
     @Override
     public void buildObjToMinimize(String id, XVariables.XVarInteger x) {
-<span class="fc" id="L2290">        addToDV(x);</span>
-<span class="fc" id="L2291">        objective = md.minimize($(x));</span>
-<span class="fc" id="L2292">    }</span>
+<span class="fc" id="L2286">        addToDV(x);</span>
+<span class="fc" id="L2287">        objective = md.minimize($(x));</span>
+<span class="fc" id="L2288">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, XVariables.XVarInteger x) {
-<span class="fc" id="L2296">        addToDV(x);</span>
-<span class="fc" id="L2297">        objective = md.maximize($(x));</span>
-<span class="fc" id="L2298">    }</span>
+<span class="fc" id="L2292">        addToDV(x);</span>
+<span class="fc" id="L2293">        objective = md.maximize($(x));</span>
+<span class="fc" id="L2294">    }</span>
 
     @Override
     public void buildObjToMinimize(String id, XNodeParent&lt;XVariables.XVarInteger&gt; tree) {
-<span class="nc" id="L2302">        objective = md.minimize(_recursiveIntentionBuilder(tree));</span>
-<span class="nc" id="L2303">    }</span>
+<span class="nc" id="L2298">        objective = md.minimize(_recursiveIntentionBuilder(tree));</span>
+<span class="nc" id="L2299">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, XNodeParent&lt;XVariables.XVarInteger&gt; tree) {
-<span class="fc" id="L2307">        objective = md.maximize(_recursiveIntentionBuilder(tree));</span>
-<span class="fc" id="L2308">    }</span>
+<span class="fc" id="L2303">        objective = md.maximize(_recursiveIntentionBuilder(tree));</span>
+<span class="fc" id="L2304">    }</span>
 
     @Override
     public void buildObjToMinimize(String id, Types.TypeObjective type, XVariables.XVarInteger[] list) {
-<span class="fc" id="L2312">        addToDV(list);</span>
-<span class="fc" id="L2313">        objective = md.minimize(getExprForTypeObjective(type, $(list)));</span>
-<span class="fc" id="L2314">    }</span>
+<span class="fc" id="L2308">        addToDV(list);</span>
+<span class="fc" id="L2309">        objective = md.minimize(getExprForTypeObjective(type, $(list)));</span>
+<span class="fc" id="L2310">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, Types.TypeObjective type, XVariables.XVarInteger[] list) {
-<span class="fc" id="L2318">        addToDV(list);</span>
-<span class="fc" id="L2319">        objective = md.maximize(getExprForTypeObjective(type, $(list)));</span>
-<span class="fc" id="L2320">    }</span>
+<span class="fc" id="L2314">        addToDV(list);</span>
+<span class="fc" id="L2315">        objective = md.maximize(getExprForTypeObjective(type, $(list)));</span>
+<span class="fc" id="L2316">    }</span>
 
     @Override
     public void buildObjToMinimize(String id, Types.TypeObjective type, XVariables.XVarInteger[] list, int[] coeffs) {
-<span class="fc" id="L2324">        addToDV(list);</span>
-<span class="fc" id="L2325">        objective = md.minimize(getExprForTypeObjective(type, $(list), coeffs));</span>
-<span class="fc" id="L2326">    }</span>
+<span class="fc" id="L2320">        addToDV(list);</span>
+<span class="fc" id="L2321">        objective = md.minimize(getExprForTypeObjective(type, $(list), coeffs));</span>
+<span class="fc" id="L2322">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, Types.TypeObjective type, XVariables.XVarInteger[] list, int[] coeffs) {
-<span class="nc" id="L2330">        addToDV(list);</span>
-<span class="nc" id="L2331">        objective = md.maximize(getExprForTypeObjective(type, $(list), coeffs));</span>
-<span class="nc" id="L2332">    }</span>
+<span class="nc" id="L2326">        addToDV(list);</span>
+<span class="nc" id="L2327">        objective = md.maximize(getExprForTypeObjective(type, $(list), coeffs));</span>
+<span class="nc" id="L2328">    }</span>
 
     @Override
     public void buildObjToMinimize(String id, Types.TypeObjective type, XNode&lt;XVariables.XVarInteger&gt;[] trees) {
-<span class="fc" id="L2336">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
-<span class="fc" id="L2337">        objective = md.minimize(getExprForTypeObjective(type, list));</span>
-<span class="fc" id="L2338">    }</span>
+<span class="fc" id="L2332">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2333">        objective = md.minimize(getExprForTypeObjective(type, list));</span>
+<span class="fc" id="L2334">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, Types.TypeObjective type, XNode&lt;XVariables.XVarInteger&gt;[] trees) {
-<span class="nc" id="L2342">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2343">        objective = md.maximize(getExprForTypeObjective(type, list));</span>
-<span class="nc" id="L2344">    }</span>
+<span class="nc" id="L2338">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2339">        objective = md.maximize(getExprForTypeObjective(type, list));</span>
+<span class="nc" id="L2340">    }</span>
 
     @Override
     public void buildObjToMinimize(String id, Types.TypeObjective type, XNode&lt;XVariables.XVarInteger&gt;[] trees,
             int[] coeffs) {
-<span class="nc" id="L2349">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2350">        objective = md.minimize(getExprForTypeObjective(type, list, coeffs));</span>
-<span class="nc" id="L2351">    }</span>
+<span class="nc" id="L2345">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2346">        objective = md.minimize(getExprForTypeObjective(type, list, coeffs));</span>
+<span class="nc" id="L2347">    }</span>
 
     @Override
     public void buildObjToMaximize(String id, Types.TypeObjective type, XNode&lt;XVariables.XVarInteger&gt;[] trees,
             int[] coeffs) {
-<span class="nc" id="L2356">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
-<span class="nc" id="L2357">        objective = md.maximize(getExprForTypeObjective(type, list, coeffs));</span>
-<span class="nc" id="L2358">    }</span>
+<span class="nc" id="L2352">        IntExpression[] list = Arrays.stream(trees).map(this::_recursiveIntentionBuilder).toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2353">        objective = md.maximize(getExprForTypeObjective(type, list, coeffs));</span>
+<span class="nc" id="L2354">    }</span>
 
     private IntExpression[] $(XVariables.XVarInteger[] list) {
-<span class="fc" id="L2361">        return Arrays.stream(list).map(this::$).toArray(IntExpression[]::new);</span>
+<span class="fc" id="L2357">        return Arrays.stream(list).map(this::$).toArray(IntExpression[]::new);</span>
     }
 
     private IntExpression $(XVariables.XVarInteger v) {
-<span class="fc" id="L2365">        return varHashMap.get(v.id());</span>
+<span class="fc" id="L2361">        return varHashMap.get(v.id());</span>
     }
 
     private IntExpression[] $(IVar[] list) {
-<span class="nc" id="L2369">        return Arrays.stream(list).map(this::$).toArray(IntExpression[]::new);</span>
+<span class="nc" id="L2365">        return Arrays.stream(list).map(this::$).toArray(IntExpression[]::new);</span>
     }
 
     private IntExpression $(IVar v) {
-<span class="fc" id="L2373">        return varHashMap.get(v.id());</span>
+<span class="fc" id="L2369">        return varHashMap.get(v.id());</span>
     }
 
     private void addToDV(XVariables.XVarInteger... v) {
-<span class="fc bfc" id="L2377" title="All 2 branches covered.">        for (XVariables.XVarInteger e : v) {</span>
-<span class="pc bpc" id="L2378" title="2 of 4 branches missed.">            if (e != null &amp;&amp; !e.id().startsWith(reservedArray)) {</span>
-<span class="fc" id="L2379">                decisionVars.add(e.id());</span>
+<span class="fc bfc" id="L2373" title="All 2 branches covered.">        for (XVariables.XVarInteger e : v) {</span>
+<span class="pc bpc" id="L2374" title="2 of 4 branches missed.">            if (e != null &amp;&amp; !e.id().startsWith(reservedArray)) {</span>
+<span class="fc" id="L2375">                decisionVars.add(e.id());</span>
             }
         }
-<span class="fc" id="L2382">    }</span>
+<span class="fc" id="L2378">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
