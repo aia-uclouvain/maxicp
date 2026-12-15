@@ -208,6 +208,26 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testBinPackingConditionIgnoresEmptyBins() throws Exception {
+        // the condition only applies to used bins: 4 bins with load >= 3 is impossible, but unused bins are fine
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 0..3 </array>
+                  </variables>
+                  <constraints>
+                    <binPacking>
+                      <list> x[] </list>
+                      <sizes> 2 3 4 </sizes>
+                      <condition> (ge,3) </condition>
+                    </binPacking>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("binpacking_condition", xml);
+    }
+
+    @Test
     public void testCumulativeVariableLengthsHeightsAndCapacity() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="COP">
