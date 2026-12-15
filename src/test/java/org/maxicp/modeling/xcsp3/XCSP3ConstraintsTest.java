@@ -71,6 +71,25 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testChannelTwoListsWithDifferentStartIndices() throws Exception {
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 0..4 </array>
+                    <array id="y" size="[3]"> 0..4 </array>
+                  </variables>
+                  <constraints>
+                    <channel>
+                      <list startIndex="0"> x[] </list>
+                      <list startIndex="1"> y[] </list>
+                    </channel>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("channel_start_indices", xml);
+    }
+
+    @Test
     public void testNValuesAndPrecedence() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="CSP">
