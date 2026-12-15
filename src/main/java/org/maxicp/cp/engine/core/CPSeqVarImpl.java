@@ -737,7 +737,8 @@ public class CPSeqVarImpl implements CPSeqVar {
         if (!hasInsert(prev, node)) {
             if (isNode(prev, MEMBER) && isNode(node, MEMBER)) {
                 if (!areFollowing(prev, node)) {
-                    throw new IllegalArgumentException("Cannot insert two member nodes that are not consecutive");
+                    // node is already a member placed before prev: this happens during search, e.g. after propagation
+                    throw INCONSISTENCY;
                 }
                 return;
             } else {
