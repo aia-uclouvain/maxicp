@@ -35,7 +35,7 @@ public record MulBinary(IntExpression x, BoolExpression b) implements SymbolicIn
 
     @Override
     public int defaultMax() {
-        return b.max() * x.max();
+        return Math.max(b.min() * x.max(), b.max() * x.max());
     }
 
     @Override
