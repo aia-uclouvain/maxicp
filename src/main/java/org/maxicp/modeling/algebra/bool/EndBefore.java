@@ -27,12 +27,12 @@ public record EndBefore(IntervalVar intervalVar, IntExpression end) implements S
         throw new VariableNotFixedException();
     }
 
-    private boolean isTriviallyTrue() { // end(a) < end
-        return intervalVar.isPresent() && intervalVar.endMax() < end.min();
+    private boolean isTriviallyTrue() { // end(a) <= end
+        return intervalVar.isPresent() && intervalVar.endMax() <= end.min();
     }
 
-    private boolean isTriviallyFalse() { // end(a) >= end
-        return intervalVar.isPresent() && intervalVar.endMin() >= end.max();
+    private boolean isTriviallyFalse() { // end(a) > end
+        return intervalVar.isPresent() && intervalVar.endMin() > end.max();
     }
 
     @Override

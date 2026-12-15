@@ -14,6 +14,7 @@ import org.maxicp.modeling.IntervalVar;
 import org.maxicp.modeling.SeqVar;
 import org.maxicp.modeling.algebra.Expression;
 import org.maxicp.modeling.algebra.VariableNotFixedException;
+import org.maxicp.modeling.algebra.bool.EndBefore;
 import org.maxicp.modeling.algebra.bool.Eq;
 import org.maxicp.modeling.algebra.integer.*;
 import org.maxicp.modeling.algebra.sequence.SeqStatus;
@@ -597,6 +598,15 @@ public class ModelingConstraintsAndExpressionsTest {
             baseModel.add(Factory.or(Factory.startAfter(iv, 5), Factory.startAfter(iv, 100)));
             baseModel.cpInstantiate();
             assertEquals(5, iv.startMin());
+        }
+    }
+
+    @Test
+    public void testEndBeforeIsNonStrictWhenEvaluated() throws Exception {
+        try (ModelDispatcher baseModel = Factory.makeModelDispatcher()) {
+            IntervalVar endsAt6 = baseModel.intervalVar(5, 6, 1, true);
+            assertTrue(new EndBefore(endsAt6, 6).evaluateBool());
+            assertFalse(new EndBefore(endsAt6, 5).evaluateBool());
         }
     }
 }
