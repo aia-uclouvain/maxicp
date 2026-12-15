@@ -65,8 +65,11 @@ public class ConcreteCPModel implements ConcreteModel {
     private void noFixPoint(java.lang.Runnable r) {
         boolean oldVal = disableFixPoint;
         disableFixPoint = true;
-        r.run();
-        disableFixPoint = oldVal;
+        try {
+            r.run();
+        } finally {
+            disableFixPoint = oldVal;
+        }
     }
 
     /**
@@ -166,7 +169,7 @@ public class ConcreteCPModel implements ConcreteModel {
         CPBoolVar newVar = switch (v) {
             case IsNodeRequired bv -> getCPVar(bv.seqVar).getNodeVar(bv.node).isRequired();
             case IntervalStatus s -> getCPVar(s.intervalVar).status();
-            case BoolVarImpl bv -> CPFactory.makeBoolVar(solver, bv.contains(0), bv.contains(1));
+            case BoolVarImpl bv -> CPFactory.makeBoolVar(solver, bv.contains(1), bv.contains(0));
             case Not e -> CPFactory.not(getCPVar(e.a()));
             case Eq e -> CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b()));
             case NotEq e -> CPFactory.not(CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b())));
@@ -228,10 +231,10 @@ public class ConcreteCPModel implements ConcreteModel {
                     }
                 }
                 if (inList.isEmpty()) {
-                    yield CPFactory.makeBoolVar(solver, true, false);
+                    yield CPFactory.makeBoolVar(solver, false, true);
                 }
                 if (outList.isEmpty()) {
-                    yield CPFactory.makeBoolVar(solver, false, true);
+                    yield CPFactory.makeBoolVar(solver, true, false);
                 }
                 CPBoolVar b = CPFactory.makeBoolVar(solver);
                 post(new IsOr(b, inList.toArray(CPBoolVar[]::new)));
@@ -643,10 +646,7 @@ public class ConcreteCPModel implements ConcreteModel {
     @Override
     public void add(Constraint c, boolean enforceFixPoint) {
         if (!enforceFixPoint) {
-            boolean oldVal = disableFixPoint;
-            disableFixPoint = true;
-            instantiateConstraint(c);
-            disableFixPoint = oldVal;
+            noFixPoint(() -> instantiateConstraint(c));
         } else {
             instantiateConstraint(c);
         }
@@ -874,7 +874,7 @@ public class ConcreteCPModel implements ConcreteModel {
             case Sorted sorted -> {
                 CPIntVar[] x = Arrays.stream(sorted.x()).map(this::getCPVar).toArray(CPIntVar[]::new);
                 CPIntVar[] o = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);
-                CPIntVar[] y = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);
+                CPIntVar[] y = Arrays.stream(sorted.y()).map(this::getCPVar).toArray(CPIntVar[]::new);
                 post(new org.maxicp.cp.engine.constraints.Sorted(x, o, y));
             }
             case Table t -> {

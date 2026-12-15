@@ -1,12 +1,20 @@
 package org.maxicp.cp.modeling;
 
+import org.junit.jupiter.api.Test;
+import org.maxicp.ModelDispatcher;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPConstraint;
 import org.maxicp.modeling.Factory;
 import org.maxicp.modeling.CustomConstraint;
+import org.maxicp.modeling.IntVar;
 import org.maxicp.modeling.Model;
+import org.maxicp.modeling.concrete.ConcreteModel;
 import org.maxicp.modeling.concrete.ConcreteModelTest;
 import org.maxicp.state.StateManager;
+import org.maxicp.util.exception.InconsistencyException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ConcreteCPModelTest extends ConcreteModelTest<ConcreteCPModel, CPConstraint> {
 
@@ -26,5 +34,20 @@ public class ConcreteCPModelTest extends ConcreteModelTest<ConcreteCPModel, CPCo
                 };
             }
         };
+    }
+
+    @Test
+    public void testFixPointIsReenabledAfterAFailedAddWithoutFixPoint() throws Exception {
+        try (ModelDispatcher md = Factory.makeModelDispatcher()) {
+            IntVar a = md.intVar(0, 10);
+            IntVar b = md.intVar(0, 10);
+            ConcreteModel cm = md.cpInstantiate();
+            cm.getStateManager().saveState();
+            assertThrows(InconsistencyException.class, () -> md.add(Factory.eq(a, 42), false));
+            cm.getStateManager().restoreState();
+            md.add(Factory.le(Factory.plus(a, b), 3));
+            assertEquals(3, a.max());
+            assertEquals(3, b.max());
+        }
     }
 }

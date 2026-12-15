@@ -18,6 +18,7 @@ import org.maxicp.search.Searches;
 import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -92,6 +93,18 @@ public class NegTableTest extends CPSolverTest {
         DFSearch dfs = CPFactory.makeDfs(cp, Searches.firstFailBinary(x));
         SearchStatistics stats = dfs.solve();
         assertEquals(7, stats.numberOfSolutions());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testLargeCartesianProduct(CPSolver cp) {
+        // 2^32 combinations: the product of the domain sizes does not fit in an int
+        CPIntVar[] x = CPFactory.makeIntVarArray(cp, 32, 2);
+        int[] ones = new int[32];
+        Arrays.fill(ones, 1);
+        cp.post(new NegTableCT(x, new int[][]{ones}));
+        for (CPIntVar xi : x)
+            assertEquals(2, xi.size());
     }
 
     @ParameterizedTest

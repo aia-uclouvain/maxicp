@@ -34,8 +34,8 @@ public record Mul(IntExpression... subexprs) implements SymbolicIntExpression, N
     }
 
     private int[] defaultMinMax(){
-        int min = Integer.MAX_VALUE;
-        int max = Integer.MIN_VALUE;
+        int min = 1;
+        int max = 1;
         for (IntExpression expr : subexprs) {
             int nmin = expr.min();
             int nmax = expr.max();

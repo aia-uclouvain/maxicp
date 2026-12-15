@@ -15,6 +15,7 @@ import org.maxicp.cp.engine.core.CPSolver;
 import org.maxicp.search.DFSearch;
 import org.maxicp.search.SearchStatistics;
 import org.maxicp.search.Searches;
+import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.Random;
 import java.util.Set;
@@ -61,6 +62,17 @@ public class CardinalityMinFWCTest extends CPSolverTest {
         }
     }
 
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testPostFixPointDetectsInfeasibility(CPSolver cp) {
+        // value 0 forces x0 = x1 = 0, leaving no variable for value 1
+        CPIntVar[] x = new CPIntVar[]{
+                CPFactory.makeIntVar(cp, 0, 1),
+                CPFactory.makeIntVar(cp, 0, 1),
+                CPFactory.makeIntVar(cp, 2, 2)};
+        assertThrows(InconsistencyException.class, () -> cp.post(new CardinalityMinFWC(x, new int[]{2, 1, 1})));
+    }
 
     @ParameterizedTest
     @MethodSource("getSolver")

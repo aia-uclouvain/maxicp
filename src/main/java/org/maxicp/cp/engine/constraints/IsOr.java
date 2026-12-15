@@ -50,6 +50,7 @@ public class IsOr extends AbstractCPConstraint { // b <=> x1 or x2 or ... xn
         b.propagateOnFix(this);
         for (CPBoolVar xi : x)
             xi.propagateOnFix(this);
+        propagate();
     }
 
     @Override

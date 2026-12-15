@@ -255,8 +255,8 @@ public final class CPFactory {
      * Creates a boolean variable.
      *
      * @param cp            the solver in which the variable is created
-     * @param containsFalse whether the value false is contained within the domain
      * @param containsTrue  whether the value true is contained within the domain
+     * @param containsFalse whether the value false is contained within the domain
      * @return an uninstantiated boolean variable
      */
     public static CPBoolVar makeBoolVar(CPSolver cp, boolean containsTrue, boolean containsFalse) {
