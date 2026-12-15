@@ -50,40 +50,41 @@ public class IsOr extends AbstractCPConstraint { // b &lt;=&gt; x1 or x2 or ... 
 <span class="fc" id="L50">        b.propagateOnFix(this);</span>
 <span class="fc bfc" id="L51" title="All 2 branches covered.">        for (CPBoolVar xi : x)</span>
 <span class="fc" id="L52">            xi.propagateOnFix(this);</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L53">        propagate();</span>
+<span class="fc" id="L54">    }</span>
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (b.isTrue()) {</span>
-<span class="fc" id="L58">            setActive(false);</span>
-<span class="fc" id="L59">            getSolver().post(or, false);</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (CPBoolVar xi : x)</span>
-<span class="fc" id="L62">                xi.fix(false);</span>
-<span class="fc" id="L63">            setActive(false);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (b.isTrue()) {</span>
+<span class="fc" id="L59">            setActive(false);</span>
+<span class="fc" id="L60">            getSolver().post(or, false);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            for (CPBoolVar xi : x)</span>
+<span class="fc" id="L63">                xi.fix(false);</span>
+<span class="fc" id="L64">            setActive(false);</span>
         } else {
-<span class="fc" id="L65">            int nU = nNotFixed.value();</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int i = nU - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L67">                int idx = notFixed[i];</span>
-<span class="fc" id="L68">                CPBoolVar y = x[idx];</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">                if (y.isFixed()) {</span>
-<span class="fc bfc" id="L70" title="All 2 branches covered.">                    if (y.isTrue()) {</span>
-<span class="fc" id="L71">                        b.fix(true);</span>
-<span class="fc" id="L72">                        setActive(false);</span>
-<span class="fc" id="L73">                        return;</span>
+<span class="fc" id="L66">            int nU = nNotFixed.value();</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (int i = nU - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L68">                int idx = notFixed[i];</span>
+<span class="fc" id="L69">                CPBoolVar y = x[idx];</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                if (y.isFixed()) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                    if (y.isTrue()) {</span>
+<span class="fc" id="L72">                        b.fix(true);</span>
+<span class="fc" id="L73">                        setActive(false);</span>
+<span class="fc" id="L74">                        return;</span>
                     }
                     // Swap the variable
-<span class="fc" id="L76">                    notFixed[i] = notFixed[nU - 1];</span>
-<span class="fc" id="L77">                    notFixed[nU - 1] = idx;</span>
-<span class="fc" id="L78">                    nU--;</span>
+<span class="fc" id="L77">                    notFixed[i] = notFixed[nU - 1];</span>
+<span class="fc" id="L78">                    notFixed[nU - 1] = idx;</span>
+<span class="fc" id="L79">                    nU--;</span>
                 }
             }
-<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (nU == 0) {</span>
-<span class="fc" id="L82">                b.fix(false);</span>
-<span class="fc" id="L83">                setActive(false);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (nU == 0) {</span>
+<span class="fc" id="L83">                b.fix(false);</span>
+<span class="fc" id="L84">                setActive(false);</span>
             }
-<span class="fc" id="L85">            nNotFixed.setValue(nU);</span>
+<span class="fc" id="L86">            nNotFixed.setValue(nU);</span>
         }
-<span class="fc" id="L87">    }</span>
+<span class="fc" id="L88">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
