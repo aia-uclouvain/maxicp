@@ -95,14 +95,13 @@ public class CPSetVarImpl implements CPSetVar {
     }
 
     /**
-     * Returns true if the set variable is fixed.
-     * A set variable is fixed if its cardinality is fixed and the number of
-     * included values is equal to the minimum of the cardinality.
+     * Returns true if the set variable is fixed,
+     * that is if no value is still possible.
      *
      * @return true if the set variable is fixed, false otherwise
      */
     public boolean isFixed() {
-        return card.isFixed() && domain.nIncluded() == card.min();
+        return domain.nPossible() == 0;
     }
 
     protected void scheduleAll(StateStack<CPConstraint> constraints) {
