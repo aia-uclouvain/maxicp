@@ -383,6 +383,28 @@ public class TransitionTimesTest extends CPSolverTest {
         };
     }
 
+    // the post fixes the sequence to 3 -> 4 -> 0 -> 5, whose time windows are violated (t4 >= 11 so t0 >= 14 > 13)
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testInsertionDuringPostIsPropagated(CPSolver cp) {
+        int[][] dist = {
+                {0, 2, 6, 4, 1, 1},
+                {2, 0, 4, 4, 1, 3},
+                {6, 4, 0, 2, 5, 7},
+                {4, 4, 2, 0, 3, 5},
+                {1, 1, 5, 3, 0, 2},
+                {1, 3, 7, 5, 2, 0}};
+        int[] service = {0, 0, 0, 2, 2, 1};
+        int[] twMin = {8, 6, 7, 6, 8, 5};
+        int[] twMax = {19, 8, 7, 18, 20, 14};
+        CPSeqVar seqVar = CPFactory.makeSeqVar(cp, 6, 3, 5);
+        seqVar.require(0);
+        seqVar.require(4);
+        CPIntVar[] time = IntStream.range(0, 6).mapToObj(i -> CPFactory.makeIntVar(cp, twMin[i], twMax[i])).toArray(CPIntVar[]::new);
+        assertThrowsExactly(InconsistencyException.class,
+                () -> cp.post(new TransitionTimes(seqVar, time, dist, service)));
+    }
+
     private static Supplier<Runnable[]> insertEverywhereOrExclude(CPSeqVar seqVar) {
         int[] nodes = new int[seqVar.nNode()];
         int[] preds = new int[seqVar.nNode()];
