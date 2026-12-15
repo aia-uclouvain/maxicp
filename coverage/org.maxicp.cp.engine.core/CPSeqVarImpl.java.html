@@ -737,118 +737,119 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="fc bfc" id="L737" title="All 2 branches covered.">        if (!hasInsert(prev, node)) {</span>
 <span class="fc bfc" id="L738" title="All 4 branches covered.">            if (isNode(prev, MEMBER) &amp;&amp; isNode(node, MEMBER)) {</span>
 <span class="fc bfc" id="L739" title="All 2 branches covered.">                if (!areFollowing(prev, node)) {</span>
-<span class="fc" id="L740">                    throw new IllegalArgumentException(&quot;Cannot insert two member nodes that are not consecutive&quot;);</span>
+                    // node is already a member placed before prev: this happens during search, e.g. after propagation
+<span class="fc" id="L741">                    throw INCONSISTENCY;</span>
                 }
-<span class="fc" id="L742">                return;</span>
+<span class="fc" id="L743">                return;</span>
             } else {
-<span class="fc" id="L744">                throw INCONSISTENCY;</span>
+<span class="fc" id="L745">                throw INCONSISTENCY;</span>
             }
         }
-<span class="fc" id="L747">        int after = memberAfter(prev);</span>
-<span class="fc" id="L748">        nMember.increment();</span>
+<span class="fc" id="L748">        int after = memberAfter(prev);</span>
+<span class="fc" id="L749">        nMember.increment();</span>
         // reconstruct the links with predecessors and successors
-<span class="fc" id="L750">        this.succ[prev].setValue(node);</span>
-<span class="fc" id="L751">        this.succ[node].setValue(after);</span>
-<span class="fc" id="L752">        this.pred[node].setValue(prev);</span>
-<span class="fc" id="L753">        this.pred[after].setValue(node);</span>
+<span class="fc" id="L751">        this.succ[prev].setValue(node);</span>
+<span class="fc" id="L752">        this.succ[node].setValue(after);</span>
+<span class="fc" id="L753">        this.pred[node].setValue(prev);</span>
+<span class="fc" id="L754">        this.pred[after].setValue(node);</span>
         // destroy the links between prev and after
-<span class="fc" id="L755">        removeEdge(prev, after);</span>
+<span class="fc" id="L756">        removeEdge(prev, after);</span>
         // require the node
-<span class="fc" id="L757">        require(node); // does not trigger an insertion</span>
+<span class="fc" id="L758">        require(node); // does not trigger an insertion</span>
         // update the set of insertable nodes
-<span class="fc" id="L759">        insertable.remove(node);</span>
+<span class="fc" id="L760">        insertable.remove(node);</span>
         // update the counter of insertions and remove edges between member nodes that are not consecutive
         //int nInsertable = fillNode(values, NOT_EXCLUDED);
-<span class="fc" id="L762">        int nPred = fillPred(node, values);</span>
-<span class="fc bfc" id="L763" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nPred ; i++) {</span>
-<span class="fc" id="L764">            int pred = values[i];</span>
-<span class="fc bfc" id="L765" title="All 2 branches covered.">            if (isNode(pred, MEMBER)) {</span>
-<span class="fc bfc" id="L766" title="All 2 branches covered.">                if (pred != prev) {</span>
-<span class="fc" id="L767">                    removeEdge(pred, node);</span>
-<span class="fc" id="L768">                    int next = memberAfter(pred);</span>
-<span class="fc" id="L769">                    removeEdge(node, next);</span>
-<span class="fc" id="L770">                }</span>
-<span class="fc bfc" id="L771" title="All 2 branches covered.">            } else if (hasInsert(prev, pred)) {</span>
-<span class="fc" id="L772">                nodes[pred].nInsert.increment();</span>
+<span class="fc" id="L763">        int nPred = fillPred(node, values);</span>
+<span class="fc bfc" id="L764" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nPred ; i++) {</span>
+<span class="fc" id="L765">            int pred = values[i];</span>
+<span class="fc bfc" id="L766" title="All 2 branches covered.">            if (isNode(pred, MEMBER)) {</span>
+<span class="fc bfc" id="L767" title="All 2 branches covered.">                if (pred != prev) {</span>
+<span class="fc" id="L768">                    removeEdge(pred, node);</span>
+<span class="fc" id="L769">                    int next = memberAfter(pred);</span>
+<span class="fc" id="L770">                    removeEdge(node, next);</span>
+<span class="fc" id="L771">                }</span>
+<span class="fc bfc" id="L772" title="All 2 branches covered.">            } else if (hasInsert(prev, pred)) {</span>
+<span class="fc" id="L773">                nodes[pred].nInsert.increment();</span>
             } else {
                 // vertex could not be inserted between prev and after
                 // this prevent vertex from being inserted between those two nodes
-<span class="fc" id="L776">                removeEdge(pred, node);</span>
-<span class="fc" id="L777">                removeEdge(node, pred);</span>
+<span class="fc" id="L777">                removeEdge(pred, node);</span>
+<span class="fc" id="L778">                removeEdge(node, pred);</span>
             }
         }
-<span class="fc" id="L780">        nodes[node].nInsert.setValue(0);</span>
+<span class="fc" id="L781">        nodes[node].nInsert.setValue(0);</span>
         // notify the listeners
-<span class="fc" id="L782">        nodes[node].listener.insert();</span>
-<span class="fc" id="L783">        listener.insert();</span>
-<span class="fc bfc" id="L784" title="All 2 branches covered.">        if (isFixed())</span>
-<span class="fc" id="L785">            listener.fix();</span>
-<span class="fc" id="L786">    }</span>
+<span class="fc" id="L783">        nodes[node].listener.insert();</span>
+<span class="fc" id="L784">        listener.insert();</span>
+<span class="fc bfc" id="L785" title="All 2 branches covered.">        if (isFixed())</span>
+<span class="fc" id="L786">            listener.fix();</span>
+<span class="fc" id="L787">    }</span>
 
     @Override
     public void notBetween(int prev, int node, int succ) {
-<span class="pc bpc" id="L790" title="2 of 4 branches missed.">        if (!isNode(prev, MEMBER) || !isNode(succ, MEMBER)) {</span>
-<span class="nc" id="L791">            throw new IllegalArgumentException(&quot;A notBetween can only be applied always defined between two members nodes&quot;);</span>
+<span class="pc bpc" id="L791" title="2 of 4 branches missed.">        if (!isNode(prev, MEMBER) || !isNode(succ, MEMBER)) {</span>
+<span class="nc" id="L792">            throw new IllegalArgumentException(&quot;A notBetween can only be applied always defined between two members nodes&quot;);</span>
         }
-<span class="pc bpc" id="L793" title="1 of 6 branches missed.">        if (prev == node || node == succ || prev == succ) {</span>
-<span class="fc" id="L794">            return;</span>
+<span class="pc bpc" id="L794" title="1 of 6 branches missed.">        if (prev == node || node == succ || prev == succ) {</span>
+<span class="fc" id="L795">            return;</span>
         }
-<span class="fc bfc" id="L796" title="All 2 branches covered.">        if (!isNode(node, EXCLUDED)) {</span>
+<span class="fc bfc" id="L797" title="All 2 branches covered.">        if (!isNode(node, EXCLUDED)) {</span>
             // most notBetween are done between two consecutive nodes
             // first fast check if prev and succ are consecutive nodes
             boolean areFollowing;
-<span class="fc" id="L800">            int start = start();</span>
-<span class="fc" id="L801">            int after = memberAfter(prev);</span>
-<span class="pc bpc" id="L802" title="2 of 4 branches missed.">            if (prev == end() || succ == start)</span>
-<span class="nc" id="L803">                return;</span>
-<span class="fc bfc" id="L804" title="All 2 branches covered.">            if (after == succ) { // prev is the direct predecessor of succ</span>
-<span class="fc" id="L805">                areFollowing = true;</span>
+<span class="fc" id="L801">            int start = start();</span>
+<span class="fc" id="L802">            int after = memberAfter(prev);</span>
+<span class="pc bpc" id="L803" title="2 of 4 branches missed.">            if (prev == end() || succ == start)</span>
+<span class="nc" id="L804">                return;</span>
+<span class="fc bfc" id="L805" title="All 2 branches covered.">            if (after == succ) { // prev is the direct predecessor of succ</span>
+<span class="fc" id="L806">                areFollowing = true;</span>
             } else {
                 // check if there is a chain prev -&gt; ... -&gt; succ
-<span class="fc" id="L808">                int current = after;</span>
-<span class="fc" id="L809">                areFollowing = false;</span>
-<span class="pc bpc" id="L810" title="1 of 2 branches missed.">                boolean foundNode = current == node;</span>
-<span class="pc bpc" id="L811" title="1 of 4 branches missed.">                while (!areFollowing &amp;&amp; current != start) {</span>
-<span class="fc" id="L812">                    current = memberAfter(current);</span>
-<span class="fc bfc" id="L813" title="All 2 branches covered.">                    areFollowing = current == succ;</span>
-<span class="pc bpc" id="L814" title="2 of 4 branches missed.">                    foundNode = foundNode || current == node;</span>
+<span class="fc" id="L809">                int current = after;</span>
+<span class="fc" id="L810">                areFollowing = false;</span>
+<span class="pc bpc" id="L811" title="1 of 2 branches missed.">                boolean foundNode = current == node;</span>
+<span class="pc bpc" id="L812" title="1 of 4 branches missed.">                while (!areFollowing &amp;&amp; current != start) {</span>
+<span class="fc" id="L813">                    current = memberAfter(current);</span>
+<span class="fc bfc" id="L814" title="All 2 branches covered.">                    areFollowing = current == succ;</span>
+<span class="pc bpc" id="L815" title="2 of 4 branches missed.">                    foundNode = foundNode || current == node;</span>
                 }
-<span class="pc bpc" id="L816" title="2 of 4 branches missed.">                if (areFollowing &amp;&amp; foundNode)</span>
-<span class="nc" id="L817">                    throw INCONSISTENCY;</span>
+<span class="pc bpc" id="L817" title="2 of 4 branches missed.">                if (areFollowing &amp;&amp; foundNode)</span>
+<span class="nc" id="L818">                    throw INCONSISTENCY;</span>
             }
             // only performs the notBetween if the member nodes are following each other
             // if the member nodes are not following each other, no such subsequence can happen anyway
-<span class="pc bpc" id="L821" title="1 of 2 branches missed.">            if (areFollowing) {</span>
-<span class="fc" id="L822">                int nInsert = nodes[node].nInsert.value();</span>
-<span class="fc bfc" id="L823" title="All 2 branches covered.">                for (int endPoint = prev; endPoint != succ ;) {</span>
-<span class="fc bfc" id="L824" title="All 2 branches covered.">                    if (hasInsert(endPoint, node)) {</span>
-<span class="fc" id="L825">                        removeEdge(endPoint, node);</span>
-<span class="fc" id="L826">                        endPoint = memberAfter(endPoint);</span>
-<span class="fc" id="L827">                        removeEdge(node, endPoint);</span>
-<span class="fc" id="L828">                        nInsert -= 1;</span>
-<span class="fc bfc" id="L829" title="All 2 branches covered.">                        if (nInsert == 0) {</span>
-<span class="fc" id="L830">                            exclude(node);</span>
+<span class="pc bpc" id="L822" title="1 of 2 branches missed.">            if (areFollowing) {</span>
+<span class="fc" id="L823">                int nInsert = nodes[node].nInsert.value();</span>
+<span class="fc bfc" id="L824" title="All 2 branches covered.">                for (int endPoint = prev; endPoint != succ ;) {</span>
+<span class="fc bfc" id="L825" title="All 2 branches covered.">                    if (hasInsert(endPoint, node)) {</span>
+<span class="fc" id="L826">                        removeEdge(endPoint, node);</span>
+<span class="fc" id="L827">                        endPoint = memberAfter(endPoint);</span>
+<span class="fc" id="L828">                        removeEdge(node, endPoint);</span>
+<span class="fc" id="L829">                        nInsert -= 1;</span>
+<span class="fc bfc" id="L830" title="All 2 branches covered.">                        if (nInsert == 0) {</span>
+<span class="fc" id="L831">                            exclude(node);</span>
                         }
-<span class="fc" id="L832">                        nodes[node].listener.insertRemoved();</span>
-<span class="fc" id="L833">                        listener.insertRemoved();</span>
+<span class="fc" id="L833">                        nodes[node].listener.insertRemoved();</span>
+<span class="fc" id="L834">                        listener.insertRemoved();</span>
                     } else {
-<span class="fc" id="L835">                        endPoint = memberAfter(endPoint);</span>
+<span class="fc" id="L836">                        endPoint = memberAfter(endPoint);</span>
                     }
                 }
-<span class="fc" id="L838">                nodes[node].nInsert.setValue(nInsert);</span>
-<span class="fc bfc" id="L839" title="All 4 branches covered.">                if (isNode(node, REQUIRED) &amp;&amp; nInsert == 1) {</span>
-<span class="fc" id="L840">                    insertAtOnlyRemainingPlace(node);</span>
+<span class="fc" id="L839">                nodes[node].nInsert.setValue(nInsert);</span>
+<span class="fc bfc" id="L840" title="All 4 branches covered.">                if (isNode(node, REQUIRED) &amp;&amp; nInsert == 1) {</span>
+<span class="fc" id="L841">                    insertAtOnlyRemainingPlace(node);</span>
                 }
             }
         }
-<span class="fc" id="L844">    }</span>
+<span class="fc" id="L845">    }</span>
 
     private void insertAtOnlyRemainingPlace(int node) {
-<span class="fc" id="L847">        int nPred = fillInsert(node, values);</span>
-<span class="pc bpc" id="L848" title="1 of 2 branches missed.">        assert nPred == 1;</span>
-<span class="fc" id="L849">        int pred = values[0];</span>
-<span class="fc" id="L850">        insert(pred, node);</span>
-<span class="fc" id="L851">    }</span>
+<span class="fc" id="L848">        int nPred = fillInsert(node, values);</span>
+<span class="pc bpc" id="L849" title="1 of 2 branches missed.">        assert nPred == 1;</span>
+<span class="fc" id="L850">        int pred = values[0];</span>
+<span class="fc" id="L851">        insert(pred, node);</span>
+<span class="fc" id="L852">    }</span>
 
     /**
      * Remove a directed edge from -&gt; to
@@ -856,79 +857,79 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
      * @param to destination of the edge
      */
     private void removeEdge(int from, int to) {
-<span class="fc" id="L859">        nodes[from].succ.remove(to);</span>
-<span class="fc" id="L860">        nodes[to].pred.remove(from);</span>
-<span class="fc" id="L861">    }</span>
+<span class="fc" id="L860">        nodes[from].succ.remove(to);</span>
+<span class="fc" id="L861">        nodes[to].pred.remove(from);</span>
+<span class="fc" id="L862">    }</span>
 
     @Override
     public void whenFixed(Runnable f) {
-<span class="fc" id="L865">        onFix.push(constraintClosure(f));</span>
-<span class="fc" id="L866">    }</span>
+<span class="fc" id="L866">        onFix.push(constraintClosure(f));</span>
+<span class="fc" id="L867">    }</span>
 
     @Override
     public void whenInsert(Runnable f) {
-<span class="fc" id="L870">        onInsert.push(constraintClosure(f));</span>
-<span class="fc" id="L871">    }</span>
+<span class="fc" id="L871">        onInsert.push(constraintClosure(f));</span>
+<span class="fc" id="L872">    }</span>
 
     @Override
     public void whenInsertRemoved(Runnable f) {
-<span class="nc" id="L875">        onInsertRemoved.push(constraintClosure(f));</span>
-<span class="nc" id="L876">    }</span>
+<span class="nc" id="L876">        onInsertRemoved.push(constraintClosure(f));</span>
+<span class="nc" id="L877">    }</span>
 
     @Override
     public void whenExclude(Runnable f) {
-<span class="fc" id="L880">        onExclude.push(constraintClosure(f));</span>
-<span class="fc" id="L881">    }</span>
+<span class="fc" id="L881">        onExclude.push(constraintClosure(f));</span>
+<span class="fc" id="L882">    }</span>
 
     @Override
     public void whenRequire(Runnable f) {
-<span class="fc" id="L885">        onRequire.push(constraintClosure(f));</span>
-<span class="fc" id="L886">    }</span>
+<span class="fc" id="L886">        onRequire.push(constraintClosure(f));</span>
+<span class="fc" id="L887">    }</span>
 
     @Override
     public void propagateOnFix(CPConstraint c) {
-<span class="fc" id="L890">        onFix.push(c);</span>
-<span class="fc" id="L891">    }</span>
+<span class="fc" id="L891">        onFix.push(c);</span>
+<span class="fc" id="L892">    }</span>
 
     @Override
     public void propagateOnInsertRemoved(CPConstraint c) {
-<span class="fc" id="L895">        onInsertRemoved.push(c);</span>
-<span class="fc" id="L896">    }</span>
+<span class="fc" id="L896">        onInsertRemoved.push(c);</span>
+<span class="fc" id="L897">    }</span>
 
     @Override
     public void propagateOnInsert(CPConstraint c) {
-<span class="fc" id="L900">        onInsert.push(c);</span>
-<span class="fc" id="L901">    }</span>
+<span class="fc" id="L901">        onInsert.push(c);</span>
+<span class="fc" id="L902">    }</span>
 
     @Override
     public void propagateOnExclude(CPConstraint c) {
-<span class="fc" id="L905">        onExclude.push(c);</span>
-<span class="fc" id="L906">    }</span>
+<span class="fc" id="L906">        onExclude.push(c);</span>
+<span class="fc" id="L907">    }</span>
 
     @Override
     public void propagateOnRequire(CPConstraint c) {
-<span class="fc" id="L910">        onRequire.push(c);</span>
-<span class="fc" id="L911">    }</span>
+<span class="fc" id="L911">        onRequire.push(c);</span>
+<span class="fc" id="L912">    }</span>
 
     private CPConstraint constraintClosure(Runnable f) {
-<span class="fc" id="L914">        CPConstraint c = new CPConstraintClosure(cp, f);</span>
-<span class="fc" id="L915">        getSolver().post(c, false);</span>
-<span class="fc" id="L916">        return c;</span>
+<span class="fc" id="L915">        CPConstraint c = new CPConstraintClosure(cp, f);</span>
+<span class="fc" id="L916">        getSolver().post(c, false);</span>
+<span class="fc" id="L917">        return c;</span>
     }
 
     private void scheduleAll(StateStack&lt;CPConstraint&gt; constraints) {
-<span class="fc bfc" id="L920" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++)</span>
-<span class="fc" id="L921">            cp.schedule(constraints.get(i));</span>
-<span class="fc" id="L922">    }</span>
+<span class="fc bfc" id="L921" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++)</span>
+<span class="fc" id="L922">            cp.schedule(constraints.get(i));</span>
+<span class="fc" id="L923">    }</span>
 
     @Override
     public String toString() {
-<span class="fc" id="L926">        return membersOrdered();</span>
+<span class="fc" id="L927">        return membersOrdered();</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L931">        return getSolver().getModelProxy();</span>
+<span class="fc" id="L932">        return getSolver().getModelProxy();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
