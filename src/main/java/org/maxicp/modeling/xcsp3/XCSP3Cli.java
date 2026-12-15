@@ -133,6 +133,7 @@ public final class XCSP3Cli {
             synchronized (outputLock) {
                 if (!outputFinished.getAndSet(true)) {
                     System.out.println("s UNSUPPORTED");
+                    System.out.println("c " + sanitizeForComment(e.getMessage()));
                     System.out.flush();
                 }
             }
