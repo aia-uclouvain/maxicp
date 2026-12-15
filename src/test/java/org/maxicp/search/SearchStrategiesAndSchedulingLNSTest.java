@@ -133,6 +133,18 @@ public class SearchStrategiesAndSchedulingLNSTest extends CPSolverTest {
         assertEquals(9, makeDfs(rawCp, Searches.branchOnStatusThenStarts(rOpts)).solve().numberOfSolutions());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testBranchOnStatusThenStartsSkipsIntervalWithFixedStartAndUnfixedLength(CPSolver cp) {
+        CPIntervalVar iv0 = makeIntervalVar(cp, false, 1, 3);
+        iv0.setStart(0);
+        CPIntervalVar iv1 = makeIntervalVar(cp, false, 2);
+        iv1.setStartMax(2);
+        cp.fixPoint();
+        // iv0 needs no decision, iv1 must still be branched on
+        assertEquals(3, makeDfs(cp, Searches.branchOnStatusThenStarts(iv0, iv1)).solve().numberOfSolutions());
+    }
+
     @Test
     public void testConcurrentDFSearchAndBestFirstSearch() throws Exception {
         try (ModelDispatcher model = Factory.makeModelDispatcher()) {

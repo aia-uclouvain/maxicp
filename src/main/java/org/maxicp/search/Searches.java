@@ -819,7 +819,8 @@ public final class Searches {
         return () -> {
             CPIntervalVar notFixed = null;
             for (int i = 0; i < vars.length; i++) {
-                if (!vars[i].isFixed()) {
+                // the length is not branched on: an interval with a fixed status and start needs no decision
+                if (!vars[i].isAbsent() && (!vars[i].isPresent() || vars[i].startMin() != vars[i].startMax())) {
                     notFixed = vars[i];
                     break;
                 }
