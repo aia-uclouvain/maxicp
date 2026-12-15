@@ -767,68 +767,92 @@ public final class Searches {
 <span class="fc" id="L767">        return new Runnable[]{left, right};</span>
     }
 
+    public static Runnable[] branchOnLengthMin(CPIntervalVar var) {
+<span class="pc bpc" id="L771" title="2 of 4 branches missed.">        if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;</span>
+<span class="fc" id="L772">        int min = var.lengthMin();</span>
+<span class="fc" id="L773">        Runnable left = () -&gt; {</span>
+<span class="fc" id="L774">            var.setLength(min);</span>
+<span class="fc" id="L775">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L776">        };</span>
+<span class="fc" id="L777">        Runnable right = () -&gt; {</span>
+<span class="fc" id="L778">            var.setLengthMin(min + 1);</span>
+<span class="fc" id="L779">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L780">        };</span>
+<span class="fc" id="L781">        return new Runnable[]{left, right};</span>
+    }
+
     public static Runnable[] branchOnStatus(CPIntervalVar var) {
-<span class="pc bpc" id="L771" title="2 of 4 branches missed.">        if (var.isPresent() || var.isAbsent()) return EMPTY;</span>
-<span class="fc" id="L772">        Runnable left = () -&gt; {</span>
-<span class="fc" id="L773">            var.setPresent();</span>
-<span class="fc" id="L774">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L775">        };</span>
-<span class="fc" id="L776">        Runnable right = () -&gt; {</span>
-<span class="fc" id="L777">            var.setAbsent();</span>
-<span class="fc" id="L778">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L779">        };</span>
-<span class="fc" id="L780">        return new Runnable[]{left, right};</span>
+<span class="pc bpc" id="L785" title="2 of 4 branches missed.">        if (var.isPresent() || var.isAbsent()) return EMPTY;</span>
+<span class="fc" id="L786">        Runnable left = () -&gt; {</span>
+<span class="fc" id="L787">            var.setPresent();</span>
+<span class="fc" id="L788">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L789">        };</span>
+<span class="fc" id="L790">        Runnable right = () -&gt; {</span>
+<span class="fc" id="L791">            var.setAbsent();</span>
+<span class="fc" id="L792">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L793">        };</span>
+<span class="fc" id="L794">        return new Runnable[]{left, right};</span>
     }
 
 
     public static Supplier&lt;Runnable[]&gt; branchOnPresentStarts(IntervalVar... vars) {
-<span class="fc" id="L785">        return () -&gt; {</span>
-<span class="fc" id="L786">            IntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L787" title="All 2 branches covered.">            for (IntervalVar var : vars) {</span>
-<span class="fc bfc" id="L788" title="All 4 branches covered.">                if (var.isPresent() &amp;&amp; var.startMin() != var.startMax()) {</span>
-<span class="fc" id="L789">                    notFixed = var;</span>
-<span class="fc" id="L790">                    break;</span>
+<span class="fc" id="L799">        return () -&gt; {</span>
+<span class="fc" id="L800">            IntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L801" title="All 2 branches covered.">            for (IntervalVar var : vars) {</span>
+<span class="fc bfc" id="L802" title="All 4 branches covered.">                if (var.isPresent() &amp;&amp; var.startMin() != var.startMax()) {</span>
+<span class="fc" id="L803">                    notFixed = var;</span>
+<span class="fc" id="L804">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L793" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L794">                return EMPTY;</span>
+<span class="fc bfc" id="L807" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L808">                return EMPTY;</span>
             } else {
-<span class="fc" id="L796">                return branchOnStartMin(notFixed);</span>
+<span class="fc" id="L810">                return branchOnStartMin(notFixed);</span>
             }
         };
     }
 
     public static Supplier&lt;Runnable[]&gt; branchOnStatus(CPIntervalVar... vars) {
-<span class="fc" id="L802">        return () -&gt; {</span>
-<span class="fc" id="L803">            CPIntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L804" title="All 2 branches covered.">            for (CPIntervalVar var : vars) {</span>
-<span class="fc bfc" id="L805" title="All 4 branches covered.">                if (!var.isAbsent() &amp;&amp; !var.isPresent()) {</span>
-<span class="fc" id="L806">                    notFixed = var;</span>
-<span class="fc" id="L807">                    break;</span>
+<span class="fc" id="L816">        return () -&gt; {</span>
+<span class="fc" id="L817">            CPIntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L818" title="All 2 branches covered.">            for (CPIntervalVar var : vars) {</span>
+<span class="fc bfc" id="L819" title="All 4 branches covered.">                if (!var.isAbsent() &amp;&amp; !var.isPresent()) {</span>
+<span class="fc" id="L820">                    notFixed = var;</span>
+<span class="fc" id="L821">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L810" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L811">                return EMPTY;</span>
+<span class="fc bfc" id="L824" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L825">                return EMPTY;</span>
             } else {
-<span class="fc" id="L813">                return branchOnStatus(notFixed);</span>
+<span class="fc" id="L827">                return branchOnStatus(notFixed);</span>
             }
         };
     }
 
-    public static Supplier&lt;Runnable[]&gt; branchOnStatusThenStarts(CPIntervalVar... vars) {
-<span class="fc" id="L819">        return () -&gt; {</span>
-<span class="fc" id="L820">            CPIntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L821" title="All 2 branches covered.">            for (int i = 0; i &lt; vars.length; i++) {</span>
-<span class="fc bfc" id="L822" title="All 2 branches covered.">                if (!vars[i].isFixed()) {</span>
-<span class="fc" id="L823">                    notFixed = vars[i];</span>
-<span class="fc" id="L824">                    break;</span>
+    /**
+     * Branches on the given interval variables until all of them are fixed:
+     * for the first unfixed interval, branches on its status, then its start, then its length.
+     *
+     * @param vars the interval variables to branch on
+     * @return a branching supplier fixing status, start, and length of every interval in {@code vars}
+     */
+    public static Supplier&lt;Runnable[]&gt; branchOnIntervals(CPIntervalVar... vars) {
+<span class="fc" id="L840">        return () -&gt; {</span>
+<span class="fc" id="L841">            CPIntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L842" title="All 2 branches covered.">            for (int i = 0; i &lt; vars.length; i++) {</span>
+<span class="fc bfc" id="L843" title="All 2 branches covered.">                if (!vars[i].isFixed()) {</span>
+<span class="fc" id="L844">                    notFixed = vars[i];</span>
+<span class="fc" id="L845">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L827" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L828">                return EMPTY;</span>
+<span class="fc bfc" id="L848" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L849">                return EMPTY;</span>
+<span class="fc bfc" id="L850" title="All 2 branches covered.">            } else if (!notFixed.isPresent()) {</span>
+<span class="fc" id="L851">                return branchOnStatus(notFixed);</span>
+<span class="fc bfc" id="L852" title="All 2 branches covered.">            } else if (notFixed.startMin() != notFixed.startMax()) {</span>
+<span class="fc" id="L853">                return branchOnStartMin(notFixed);</span>
             } else {
-<span class="fc bfc" id="L830" title="All 2 branches covered.">                if (notFixed.isPresent()) return branchOnStartMin(notFixed);</span>
-<span class="fc" id="L831">                else return branchOnStatus(notFixed);</span>
+<span class="fc" id="L855">                return branchOnLengthMin(notFixed);</span>
             }
         };
     }
