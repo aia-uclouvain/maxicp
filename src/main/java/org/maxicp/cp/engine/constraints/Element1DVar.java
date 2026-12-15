@@ -18,8 +18,9 @@ public class Element1DVar extends AbstractCPConstraint {
     private final CPIntVar z;
 
     private final int[] yValues;
-    private CPIntVar supMin;
-    private CPIntVar supMax;
+    // bounds of the supports of z, stored as values since y.remove may shrink an aliased array variable
+    private int supMin;
+    private int supMax;
     private int zMin;
     private int zMax;
 
@@ -63,8 +64,8 @@ public class Element1DVar extends AbstractCPConstraint {
             if (y.isFixed())
                 equalityPropagate();
             else {
-                z.removeBelow(supMin.min());
-                z.removeAbove(supMax.max());
+                z.removeBelow(supMin);
+                z.removeAbove(supMax);
             }
         }
 
@@ -95,14 +96,14 @@ public class Element1DVar extends AbstractCPConstraint {
             } else {
                 if (tMin < min) {
                     min = tMin;
-                    supMin = tVar;
                 }
                 if (tMax > max) {
                     max = tMax;
-                    supMax = tVar;
                 }
             }
         }
+        supMin = min;
+        supMax = max;
 
     }
 

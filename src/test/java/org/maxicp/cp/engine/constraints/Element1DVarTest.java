@@ -127,4 +127,17 @@ public class Element1DVarTest extends CPSolverTest {
         assertEquals(0, x2.max());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void element1dVarIndexInArray(CPSolver cp) {
+        // [2, v, y][y] = v: solutions are y = 1 with v = 0 or v = 1
+        CPIntVar y = CPFactory.makeIntVar(cp, 0, 2);
+        CPIntVar v = CPFactory.makeIntVar(cp, 0, 1);
+
+        cp.post(new Element1DVar(new CPIntVar[]{CPFactory.makeIntVar(cp, 2, 2), v, y}, y, v));
+
+        assertEquals(0, v.min());
+        assertEquals(2, CPFactory.makeDfs(cp, firstFailBinary(y, v)).solve().numberOfSolutions());
+    }
+
 }
