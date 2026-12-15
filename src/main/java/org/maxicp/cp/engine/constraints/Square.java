@@ -33,15 +33,14 @@ public class Square extends AbstractCPConstraint {
     @Override
     public void post() {
         y.removeBelow(0);
+        // registered first, so that changes made by the first propagate are propagated again
+        x.propagateOnDomainChange(this);
+        y.propagateOnBoundChange(this);
         propagate();
-        if (isActive()) {
-            if (!x.isFixed()) {
-                x.propagateOnDomainChange(this);
-            }
-            if (!y.isFixed()) {
-                y.propagateOnBoundChange(this);
-            }
-        }
+    }
+
+    private static int square(int v) {
+        return (int) Math.min((long) v * v, Integer.MAX_VALUE);
     }
 
     @Override
@@ -49,8 +48,8 @@ public class Square extends AbstractCPConstraint {
         // propagation of y
         int mx = x.min();
         int Mx = x.max();
-        int mx2 = mx * mx;
-        int Mx2 = Mx * Mx;
+        int mx2 = square(mx);
+        int Mx2 = square(Mx);
 
         // propagate y (which is not bound)
         if (mx >= 0) { // x will be positive
@@ -65,16 +64,16 @@ public class Square extends AbstractCPConstraint {
         } else {
             int a = x.before(0);
             int b = x.after(0);
-            int a2 = a * a;
-            int b2 = b * b;
+            int a2 = square(a);
+            int b2 = square(b);
             y.removeBelow(Math.min(a2, b2));
-            y.removeAbove(Math.max(a2, b2));
+            y.removeAbove(Math.max(mx2, Mx2));
         }
         //propagate x (which is not bound)
         int my = y.min();
         int My = y.max();
 
-        int rootm = (int) (Mx <= 0 ? Math.ceil(Math.sqrt(my)) : Math.sqrt(my));
+        int rootm = (int) Math.ceil(Math.sqrt(my));
         int rootM = (int) Math.sqrt(My);
 
         if (mx >= 0) {

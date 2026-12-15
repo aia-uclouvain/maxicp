@@ -31,6 +31,21 @@ public class SubsetTest extends CPSolverTest {
 
     @ParameterizedTest
     @MethodSource("getSolver")
+    public void staysActiveWhileSet2HasPossibleValues(CPSolver cp) {
+        CPSetVar set1 = new CPSetVarImpl(cp, 3);
+        CPSetVar set2 = new CPSetVarImpl(cp, 3);
+        cp.post(new Subset(set1, set2));
+        set2.include(2);
+        set2.card().fix(2);
+        cp.fixPoint();
+        set1.include(0);
+        cp.fixPoint();
+        // set2 = {0, 2}, so 1 cannot be in set1
+        assertTrue(set1.isExcluded(1));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
     public void includeSet1(CPSolver cp) {
         CPSetVar set1 = new CPSetVarImpl(cp, 10);
         CPSetVar set2 = new CPSetVarImpl(cp, 10);

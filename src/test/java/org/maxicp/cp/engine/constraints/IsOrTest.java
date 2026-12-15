@@ -24,6 +24,16 @@ public class IsOrTest extends CPSolverTest {
 
     @ParameterizedTest
     @MethodSource("getSolver")
+    public void isOrChecksVariablesFixedBeforePost(CPSolver cp) {
+        CPBoolVar b = CPFactory.makeBoolVar(cp);
+        CPBoolVar x = CPFactory.makeBoolVar(cp);
+        x.fix(false);
+        cp.post(new IsOr(b, new CPBoolVar[]{x}));
+        assertTrue(b.isFalse());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
     public void isOr1(CPSolver cp) {
         CPBoolVar[] x = IntStream.range(0, 4).mapToObj(i -> CPFactory.makeBoolVar(cp)).toArray(CPBoolVar[]::new);
 

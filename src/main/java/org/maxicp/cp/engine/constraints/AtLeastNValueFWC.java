@@ -99,7 +99,6 @@ public class AtLeastNValueFWC extends AbstractCPConstraint {
             }
         }
         nFixed.setValue(nF);
-        nValue.removeBelow(nValueLB.value());
         nValue.removeAbove(nValueLB.value() + (x.length - nF));
     }
 
