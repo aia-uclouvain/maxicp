@@ -444,4 +444,19 @@ public class GeneralizedCumulativeAlgosTest extends CPSolverTest {
         cp.fixPoint();
         assertEquals(20, el.min());
     }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testAlwaysInOnSingleElementaryFunction(CPSolver cp) {
+        for (Constants.CumulativeAlgo algo : Constants.CumulativeAlgo.values()) {
+            cp.getStateManager().saveState();
+            CPIntervalVar a = makeIntervalVar(cp, false, 2);
+            a.setEndMax(5);
+            cp.post(alwaysIn(pulse(a, 2), 0, 3, algo));
+            cp.post(alwaysIn(stepAtStart(a, 2), 0, 3, 0, 5, algo));
+            DFSearch dfs = makeDfs(cp, Searches.firstFailBinary(start(a)));
+            assertEquals(4, dfs.solve().numberOfSolutions());
+            cp.getStateManager().restoreState();
+        }
+    }
 }
