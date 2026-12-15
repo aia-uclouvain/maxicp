@@ -179,6 +179,23 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testCircuitWithSelfLoop() throws Exception {
+        // XCSP3 circuit allows self-loops: x[0]=0 with a circuit over the other nodes is valid
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[4]"> 0..3 </array>
+                  </variables>
+                  <constraints>
+                    <circuit> x[] </circuit>
+                    <intension> eq(x[0],0) </intension>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("circuit_self_loop", xml);
+    }
+
+    @Test
     public void testMaximumArgMinimumArgAndClause() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="CSP">
