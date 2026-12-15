@@ -263,7 +263,7 @@ import static org.junit.Assert.assertEquals;
     }
 
     private IntExpression buildPowExpr(IntExpression a, IntExpression b) {
-<span class="nc bnc" id="L266" title="All 2 branches missed.">        if (b instanceof Constant c) {</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        if (b instanceof Constant c) {</span>
 <span class="nc" id="L267">            int exp = c.v();</span>
 <span class="nc bnc" id="L268" title="All 2 branches missed.">            if (exp == 0) return md.constant(1);</span>
 <span class="nc bnc" id="L269" title="All 2 branches missed.">            if (exp == 1) return a;</span>
@@ -293,29 +293,29 @@ import static org.junit.Assert.assertEquals;
 <span class="nc" id="L293">                return new Mul(factors);</span>
             }
         }
-<span class="nc bnc" id="L296" title="All 2 branches missed.">        if ((long) a.size() * b.size() &lt;= 20_000L) {</span>
-<span class="nc" id="L297">            int[] domA = new int[a.size()];</span>
-<span class="nc" id="L298">            int szA = a.fillArray(domA);</span>
-<span class="nc" id="L299">            int[] domB = new int[b.size()];</span>
-<span class="nc" id="L300">            int szB = b.fillArray(domB);</span>
-<span class="nc" id="L301">            List&lt;int[]&gt; tupleList = new ArrayList&lt;&gt;(szA * szB);</span>
-<span class="nc" id="L302">            int minP = Integer.MAX_VALUE;</span>
-<span class="nc" id="L303">            int maxP = Integer.MIN_VALUE;</span>
-<span class="nc bnc" id="L304" title="All 2 branches missed.">            for (int i = 0; i &lt; szA; i++) {</span>
-<span class="nc bnc" id="L305" title="All 2 branches missed.">                for (int j = 0; j &lt; szB; j++) {</span>
-<span class="nc bnc" id="L306" title="All 2 branches missed.">                    if (domB[j] &lt; 0) continue;</span>
-<span class="nc" id="L307">                    double pow = Math.pow(domA[i], domB[j]);</span>
-<span class="nc bnc" id="L308" title="All 4 branches missed.">                    if (pow &gt;= Integer.MIN_VALUE &amp;&amp; pow &lt;= Integer.MAX_VALUE) {</span>
-<span class="nc" id="L309">                        int pv = (int) Math.round(pow);</span>
-<span class="nc" id="L310">                        tupleList.add(new int[]{domA[i], domB[j], pv});</span>
-<span class="nc" id="L311">                        minP = Math.min(minP, pv);</span>
-<span class="nc" id="L312">                        maxP = Math.max(maxP, pv);</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        if ((long) a.size() * b.size() &lt;= 20_000L) {</span>
+<span class="fc" id="L297">            int[] domA = new int[a.size()];</span>
+<span class="fc" id="L298">            int szA = a.fillArray(domA);</span>
+<span class="fc" id="L299">            int[] domB = new int[b.size()];</span>
+<span class="fc" id="L300">            int szB = b.fillArray(domB);</span>
+<span class="fc" id="L301">            List&lt;int[]&gt; tupleList = new ArrayList&lt;&gt;(szA * szB);</span>
+<span class="fc" id="L302">            int minP = Integer.MAX_VALUE;</span>
+<span class="fc" id="L303">            int maxP = Integer.MIN_VALUE;</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            for (int i = 0; i &lt; szA; i++) {</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">                for (int j = 0; j &lt; szB; j++) {</span>
+<span class="fc" id="L306">                    double pow = Math.pow(domA[i], domB[j]);</span>
+<span class="pc bpc" id="L307" title="1 of 4 branches missed.">                    if (pow &gt;= Integer.MIN_VALUE &amp;&amp; pow &lt;= Integer.MAX_VALUE) {</span>
+                        // truncation as in the XCSP3 evaluator: pow(2,-1) = 0, pow(-1,-1) = -1
+<span class="fc" id="L309">                        int pv = (int) pow;</span>
+<span class="fc" id="L310">                        tupleList.add(new int[]{domA[i], domB[j], pv});</span>
+<span class="fc" id="L311">                        minP = Math.min(minP, pv);</span>
+<span class="fc" id="L312">                        maxP = Math.max(maxP, pv);</span>
                     }
                 }
             }
-<span class="nc" id="L316">            IntVar pVar = md.intVar(minP, maxP);</span>
-<span class="nc" id="L317">            md.add(new Table(new IntExpression[]{a, b, pVar}, tupleList.toArray(int[][]::new)));</span>
-<span class="nc" id="L318">            return pVar;</span>
+<span class="fc" id="L316">            IntVar pVar = md.intVar(minP, maxP);</span>
+<span class="fc" id="L317">            md.add(new Table(new IntExpression[]{a, b, pVar}, tupleList.toArray(int[][]::new)));</span>
+<span class="fc" id="L318">            return pVar;</span>
         }
 <span class="nc" id="L320">        throw new NotImplementedException(&quot;Unsupported POW expression with large variable exponent&quot;);</span>
     }
@@ -330,14 +330,14 @@ import static org.junit.Assert.assertEquals;
     }
 
     private IntExpression applyBinaryArithmetic(IntExpression x, Types.TypeArithmeticOperator aop, IntExpression y) {
-<span class="pc bpc" id="L333" title="4 of 7 branches missed.">        return switch (aop) {</span>
+<span class="pc bpc" id="L333" title="3 of 7 branches missed.">        return switch (aop) {</span>
 <span class="fc" id="L334">            case DIST -&gt; x.minus(y).abs();</span>
 <span class="fc" id="L335">            case ADD -&gt; x.plus(y);</span>
 <span class="fc" id="L336">            case SUB -&gt; x.minus(y);</span>
 <span class="nc" id="L337">            case MUL -&gt; Factory.mul(x, y);</span>
 <span class="nc" id="L338">            case DIV -&gt; Factory.div(x, y);</span>
 <span class="nc" id="L339">            case MOD -&gt; buildModExpr(x, y);</span>
-<span class="nc" id="L340">            case POW -&gt; buildPowExpr(x, y);</span>
+<span class="fc" id="L340">            case POW -&gt; buildPowExpr(x, y);</span>
         };
     }
 
