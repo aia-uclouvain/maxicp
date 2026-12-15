@@ -112,6 +112,26 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testPowWithNegativeVariableExponent() throws Exception {
+        // XCSP3 evaluates pow with truncation: only pow(-1,-1) = -1, and pow(2,-1) = 0
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <var id="a"> -2..2 </var>
+                    <var id="b"> -2..0 </var>
+                    <var id="c"> 2 </var>
+                    <var id="d"> -1 0 </var>
+                  </variables>
+                  <constraints>
+                    <intension> eq(pow(a,b),-1) </intension>
+                    <intension> eq(pow(c,d),0) </intension>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("pow_negative_exponent", xml);
+    }
+
+    @Test
     public void testMDDAndStretch() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="CSP">
