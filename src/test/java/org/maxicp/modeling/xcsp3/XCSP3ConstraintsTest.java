@@ -215,6 +215,46 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testBinPackingLimitsIndexedFromZero() throws Exception {
+        // bin 0 has limit 0 and is not in the domain: only x = 1,1,2 fits
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 1..2 </array>
+                  </variables>
+                  <constraints>
+                    <binPacking>
+                      <list> x[] </list>
+                      <sizes> 2 3 4 </sizes>
+                      <limits> 0 5 4 </limits>
+                    </binPacking>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("binpacking_limits", xml);
+    }
+
+    @Test
+    public void testBinPackingLoadsIndexedFromZero() throws Exception {
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[3]"> 1..2 </array>
+                    <array id="l" size="[3]"> 0..9 </array>
+                  </variables>
+                  <constraints>
+                    <binPacking>
+                      <list> x[] </list>
+                      <sizes> 2 3 4 </sizes>
+                      <loads> l[] </loads>
+                    </binPacking>
+                  </constraints>
+                </instance>
+                """;
+        solveAndVerifyXml("binpacking_loads", xml);
+    }
+
+    @Test
     public void testMaximumArgMinimumArgAndClause() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="CSP">
