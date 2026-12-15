@@ -551,4 +551,17 @@ public class ModelingConstraintsAndExpressionsTest {
             });
         }
     }
+
+    @Test
+    public void testAllDifferentWithRepeatedExpression() throws Exception {
+        try (ModelDispatcher baseModel = Factory.makeModelDispatcher()) {
+            IntVar x = baseModel.intVar(0, 2);
+            IntVar y = baseModel.intVar(0, 2);
+            baseModel.add(Factory.allDifferent(x, x, y));
+            baseModel.runCP(cp -> {
+                SearchStatistics stats = cp.dfSearch(Searches.firstFailBinary(x, y)).solve();
+                assertEquals(0, stats.numberOfSolutions());
+            });
+        }
+    }
 }
