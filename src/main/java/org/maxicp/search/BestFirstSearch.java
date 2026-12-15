@@ -48,6 +48,8 @@ public class BestFirstSearch<T extends Comparable<T>> extends RunnableSearchMeth
             try {
                 // jumpTo will perform restore operations until it finds the common ancestor
                 modelProxy.getConcreteModel().jumpTo(m);
+                // the node may have been created before the objective was tightened
+                onNodeVisit.run();
             } catch (InconsistencyException e) {
                 sm.restoreState();
                 continue;

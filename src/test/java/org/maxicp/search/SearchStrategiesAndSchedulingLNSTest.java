@@ -25,6 +25,7 @@ import org.maxicp.search.blackbox.BlackBoxSearch;
 import org.maxicp.search.blackbox.SchedulingLNSRunnableSearch;
 import org.maxicp.search.blackbox.SchedulingRunnableSearch;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
@@ -202,6 +203,21 @@ public class SearchStrategiesAndSchedulingLNSTest extends CPSolverTest {
                         () -> model.add(Factory.eq(x[0], 3))
                 );
                 assertEquals(1, bfsOptSubj.numberOfSolutions());
+            });
+        }
+    }
+
+    @Test
+    public void testBestFirstSearchOptimizeOnlyReportsImprovingSolutions() throws Exception {
+        try (ModelDispatcher model = Factory.makeModelDispatcher()) {
+            IntVar x = model.intVar(0, 3);
+            model.runCP(cp -> {
+                // all children are queued before the first solution x = 0 tightens the bound
+                BestFirstSearch<Integer> bfs = cp.bestFirstSearch(Searches.staticOrderNary(x), x::min);
+                List<Integer> sols = new ArrayList<>();
+                bfs.onSolution(() -> sols.add(x.min()));
+                bfs.optimize(cp.minimize(x));
+                assertEquals(List.of(0), sols);
             });
         }
     }
