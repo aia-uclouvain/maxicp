@@ -15,8 +15,6 @@ import org.maxicp.util.algo.DistanceMatrix;
 import java.util.Arrays;
 import java.util.PriorityQueue;
 
-import static org.maxicp.Constants.HORIZON;
-
 /**
  * A global constraint that enforces a permutation (ordering) of interval variables
  * with minimum transition times, using set-variable-based propagation for stronger
@@ -49,18 +47,21 @@ import static org.maxicp.Constants.HORIZON;
  * variables, set variables, or interval bounds, runs a sweep algorithm for each interval {@code i}:
  * <ol>
  *   <li>Collect the mandatory and possible predecessors of {@code i} from {@code befores[i]}.</li>
- *   <li>Compute an <em>earliest completion time profile</em> {@code ect[0..k]} by scheduling
+ *   <li>Compute an <em>earliest completion time profile</em> {@code ect[1..k]} by scheduling
  *       all predecessors using a variant of Jackson's rule (SR-ECT sweep, implemented with
  *       two priority queues). {@code ect[p]} is the earliest time at which the p-th
  *       predecessor can complete.</li>
  *   <li>Compute a <em>latest completion time profile</em> {@code lct[0..k]} symmetrically,
  *       scheduling predecessors backward from their latest end times.</li>
- *   <li>For each candidate position {@code p} of interval {@code i}:
+ *   <li>In both sweeps, each task length is extended by {@code minTransition}, so the
+ *       transitions between tasks can be absorbed by idle time.</li>
+ *   <li>For each candidate position {@code p} of interval {@code i}, with {@code q = k - p}
+ *       candidates after i:
  *     <ul>
- *       <li>Earliest start: {@code est = max(ect[p] + transitionAdjustment, startMin(i))},
- *           where {@code transitionAdjustment} accounts for the minimum transition times
- *           between the p predecessors and between the last predecessor and i.</li>
- *       <li>Latest start: {@code lst = min(lct[p] - transitionAdjustment - lengthMin(i), startMax(i))}.</li>
+ *       <li>Earliest start: {@code est = max(ect[p] - minTransition + minTransToI, startMin(i))}
+ *           if {@code p > 0}, else {@code startMin(i)}.</li>
+ *       <li>Latest start: {@code lst = min(lct[p] + minTransition - minTransFromI - lengthMin(i), startMax(i))}
+ *           if {@code q > 0}, else {@code startMax(i)}.</li>
  *       <li>If {@code est > startMax(i)} or {@code lst < startMin(i)}, position p is removed
  *           from {@code posOfInterval[i]}.</li>
  *       <li>Otherwise, update {@code startMin(i) := min(est)} and {@code startMax(i) := max(lst)}.</li>
@@ -69,9 +70,9 @@ import static org.maxicp.Constants.HORIZON;
  * </ol>
  *
  * <p>The transition time adjustment uses the global minimum transition {@code minTransition}
- * (minimum over all distinct pairs) as a lower bound for inter-predecessor gaps, and
- * {@code minTransToI} (minimum transition from any possible predecessor to i) for the
- * gap between the last predecessor and i. This is a conservative relaxation that never
+ * (minimum over all distinct pairs) as a lower bound for inter-task gaps, and
+ * {@code minTransToI} (resp. {@code minTransFromI}) for the gap between i and the
+ * task just before (resp. after) it. This is a conservative relaxation that never
  * removes feasible solutions while still providing useful pruning.
  *
  * <h2>Complexity</h2>
@@ -155,6 +156,8 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
     private final int minTransition;
     /** {@code minTransTo[i]} = min over j≠i of trans[j][i] (static lower bound). */
     private final int[] minTransTo;
+    /** {@code minTransFrom[i]} = min over j≠i of trans[i][j] (static lower bound). */
+    private final int[] minTransFrom;
 
     /**
      * Creates a global permutation constraint with zero transition times.
@@ -210,15 +213,19 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
         // Compute global minimum transition and per-interval minimum transition to/from
         int minT = Integer.MAX_VALUE;
         this.minTransTo = new int[n];
+        this.minTransFrom = new int[n];
         for (int i = 0; i < n; i++) {
             int minToI = Integer.MAX_VALUE;
+            int minFromI = Integer.MAX_VALUE;
             for (int j = 0; j < n; j++) {
                 if (i != j) {
                     minT = Math.min(minT, minTransition[i][j]);
                     minToI = Math.min(minToI, minTransition[j][i]);
+                    minFromI = Math.min(minFromI, minTransition[i][j]);
                 }
             }
             this.minTransTo[i] = (minToI == Integer.MAX_VALUE) ? 0 : minToI;
+            this.minTransFrom[i] = (minFromI == Integer.MAX_VALUE) ? 0 : minFromI;
         }
         this.minTransition = (minT == Integer.MAX_VALUE) ? 0 : minT;
 
@@ -335,6 +342,8 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
                 }
             }
 
+            int minTransFromI = minTransFrom[i];
+
             // Evaluate each candidate position p for interval i
             int remainingPos = posOfInterval[i].fillArray(positions);
             int minEst = Integer.MAX_VALUE;
@@ -345,17 +354,15 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
 
             for (int j = 0; j < remainingPos; j++) {
                 int p = positions[j];
-                // Earliest start at position p:
-                //   p predecessors scheduled back-to-back, each separated by >= minTransition,
-                //   plus a transition >= minTransToI from the last predecessor to i.
-                int transBefore = (p > 0) ? (p - 1) * minTransition + minTransToI : 0;
-                int est = Math.max(ect[p] + transBefore, startMinI);
+                // Earliest start at position p: the last of the p predecessors ends
+                //   at >= ect[p] - minTransition (lengths extended by minTransition in the
+                //   sweep), then a transition >= minTransToI to i.
+                int est = (p > 0) ? Math.max(ect[p] - minTransition + minTransToI, startMinI) : startMinI;
 
-                // Latest start at position p:
-                //   lct[p] is the latest completion at position p (from the backward sweep).
-                //   Subtract the same transition lower bound for the predecessors.
-                int adjustedLct = lct[p] - transBefore;
-                int lst = Math.min(adjustedLct - lenMinI, startMaxI);
+                // Latest start at position p: the first of the q candidates after i starts
+                //   at <= lct[p] + minTransition, after a transition >= minTransFromI from i.
+                int q = nbBeforeTasks - p;
+                int lst = (q > 0) ? Math.min(lct[p] + minTransition - minTransFromI - lenMinI, startMaxI) : startMaxI;
 
                 if (lst < startMinI || est > startMaxI) {
                     // Position p is infeasible for interval i
@@ -392,7 +399,7 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
 
         for (int j = 0; j < nbBeforeTasks; j++) {
             int id = beforeTasks[j];
-            remainingDur[id] = intervals[id].lengthMin();
+            remainingDur[id] = intervals[id].lengthMin() + minTransition;
             qByStart.add(id);
         }
 
@@ -443,12 +450,12 @@ public class NoOverlapWithPosition extends AbstractCPConstraint {
 
         for (int j = 0; j < nbBeforeTasks; j++) {
             int id = beforeTasks[j];
-            remainingDur[id] = intervals[id].lengthMin();
+            remainingDur[id] = intervals[id].lengthMin() + minTransition;
             qByEnd.add(id);
         }
 
         int p = nbBeforeTasks;
-        lct[p] = HORIZON;
+        lct[p] = Integer.MAX_VALUE;
 
         while (!qByEnd.isEmpty()) {
             int id = qByEnd.poll();

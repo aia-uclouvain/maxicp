@@ -8,6 +8,7 @@ package org.maxicp.cp.engine.constraints.scheduling;
 
 import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPIntervalVar;
+import org.maxicp.cp.engine.core.CPIntervalVarImpl;
 import org.maxicp.cp.engine.core.CPSolver;
 import org.maxicp.Constants;
 import org.maxicp.modeling.IntervalVar;
@@ -26,20 +27,33 @@ public class CPStepAtStartCumulFunction implements CPCumulFunction {
     private final CPIntervalVar dummy;
     public CPIntVar height;
 
+    /**
+     * Creates a step-at-start cumulative function for an interval variable with step height in {@code [hMin, hMax]}.
+     *
+     * @param var  the interval variable at the start of which the step occurs
+     * @param hMin the minimum step height (must be {@code > 0})
+     * @param hMax the maximum step height (must be {@code >= hMin})
+     */
     public CPStepAtStartCumulFunction(CPIntervalVar var, int hMin, int hMax) {
         if (hMin > hMax) throw new IllegalArgumentException("hMin > hMax: " + hMin + " > " + hMax);
         if (hMin <= 0) throw new IllegalArgumentException("hMin <= 0: " + hMin);
 
         CPSolver cp = var.getSolver();
-        dummy = makeIntervalVar(cp);
-        dummy.setEndMin(Constants.HORIZON);
-        dummy.setEndMax(Constants.HORIZON);
+        int sMin = Math.min(0, var.startMin());
+        int horizon = Math.max(Constants.HORIZON, var.endMax());
+        dummy = new CPIntervalVarImpl(cp, sMin, horizon, horizon, horizon, 0, horizon - sMin);
         cp.post(eq(var.status(), dummy.status()));
         cp.post(startAtStart(var,dummy));
         this.var = var;
         height = makeIntVar(var.getSolver(), hMin, hMax);
     }
 
+    /**
+     * Creates a step-at-start cumulative function for an interval variable with fixed step height {@code h}.
+     *
+     * @param var the interval variable at the start of which the step occurs
+     * @param h   the fixed step height (must be {@code > 0})
+     */
     public CPStepAtStartCumulFunction(CPIntervalVar var, int h) {
         this(var, h, h);
     }

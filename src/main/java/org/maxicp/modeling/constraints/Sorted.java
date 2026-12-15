@@ -19,9 +19,13 @@ import java.util.List;
 
 /**
  * Sorted constraint: {@code y} is the sorted version of {@code x} with
- * position permutation {@code o} (i.e. {@code y[i] = x[o[i]]}).
+ * position permutation {@code o} (i.e. {@code x[i] = y[o[i]]}).
  * {@code x} and {@code o} are the input decision variables; {@code y}
  * is the derived sorted output.
+ *
+ * @param x the array of expressions to be sorted
+ * @param o the permutation expressions mapping original indices to sorted positions
+ * @param y the array of sorted expressions in non-decreasing order
  */
 public record Sorted(IntExpression[] x, IntExpression[] o, IntExpression[] y) implements ConstraintFromRecord, CacheScope, DecisionVarsProvider {
 

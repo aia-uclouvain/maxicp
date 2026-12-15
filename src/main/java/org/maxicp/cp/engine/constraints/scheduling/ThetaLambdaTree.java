@@ -101,8 +101,8 @@ public class ThetaLambdaTree {
         //the last size nodes are the leaf nodes so the first one is isize (the number of internal nodes)
         int currPos = isize + activityIndex;
         Node node = nodes[currPos];
-        node.thetaEct = ect;
-        node.thetaSump = dur;
+        node.thetaEct = Integer.MIN_VALUE;
+        node.thetaSump = 0;
         node.thetaLambdaEct = ect;
         node.thetaLambdaSump = dur;
         node.responsibleThetaLambdaEct = activityIndex;

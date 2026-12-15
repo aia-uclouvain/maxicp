@@ -5,11 +5,11 @@
 
 package org.maxicp.cp.engine.core;
 
+import org.maxicp.ModelDispatcher;
 import org.maxicp.cp.CPFactory;
 import org.maxicp.Constants;
 import org.maxicp.cp.modeling.ConcreteCPModel;
 import org.maxicp.modeling.ModelProxy;
-import org.maxicp.modeling.concrete.BasicModelProxy;
 import org.maxicp.modeling.symbolic.SymbolicModel;
 import org.maxicp.search.IntObjective;
 import org.maxicp.state.StateManager;
@@ -29,9 +29,9 @@ public class MaxiCP implements CPSolver {
 
     public MaxiCP(StateManager sm) {
         this.sm = sm;
-        //use a very simple ModelProxy to allow usage of Expression-based searches
-        this.modelProxy = new BasicModelProxy();
-        this.modelProxy.setModel(new ConcreteCPModel(this.modelProxy, this, SymbolicModel.emptyModel(this.modelProxy)));
+        ModelDispatcher md = new ModelDispatcher(true);
+        this.modelProxy = md;
+        md.setModel(new ConcreteCPModel(md, this, SymbolicModel.emptyModel(md)));
     }
 
     public MaxiCP(StateManager sm, ModelProxy modelProxy) {
@@ -68,11 +68,15 @@ public class MaxiCP implements CPSolver {
                 propagate(propagationQueue.poll());
             }
         } catch (InconsistencyException e) {
-            // empty the queue and unset the scheduled status
-            while (!propagationQueue.isEmpty())
-                propagationQueue.poll().setScheduled(false);
+            clearPropagationQueue();
             throw e;
         }
+    }
+
+    // empty the queue and unset the scheduled status
+    private void clearPropagationQueue() {
+        while (!propagationQueue.isEmpty())
+            propagationQueue.poll().setScheduled(false);
     }
 
     private void propagate(CPConstraint c) {
@@ -100,7 +104,13 @@ public class MaxiCP implements CPSolver {
 
     @Override
     public void post(CPConstraint c, boolean enforceFixPoint) {
-        c.post();
+        try {
+            c.post();
+        } catch (InconsistencyException e) {
+            // constraints scheduled by c.post() must not be propagated after the backtrack
+            clearPropagationQueue();
+            throw e;
+        }
         if (enforceFixPoint) fixPoint();
     }
 

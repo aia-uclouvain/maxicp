@@ -10,17 +10,20 @@ import org.maxicp.modeling.IntVar;
 import org.maxicp.modeling.algebra.integer.IntExpression;
 import org.maxicp.modeling.constraints.helpers.CacheScope;
 import org.maxicp.modeling.constraints.helpers.ConstraintFromRecord;
-import org.maxicp.util.ImmutableSet;
 
+import java.util.Arrays;
 import java.util.Collection;
 
-public record AllDifferent(ImmutableSet<IntExpression> x) implements ConstraintFromRecord, CacheScope, DecisionVarsProvider {
-    public AllDifferent(IntExpression... x) {
-        this(ImmutableSet.of(x));
-    }
+/**
+ * AllDifferent constraint ensuring that all expressions in {@code x} take pairwise distinct values.
+ * An expression appearing twice in {@code x} makes the constraint infeasible.
+ *
+ * @param x the integer expressions that must be pairwise distinct
+ */
+public record AllDifferent(IntExpression... x) implements ConstraintFromRecord, CacheScope, DecisionVarsProvider {
 
     @Override
     public Collection<IntExpression> decisionVariables() {
-        return x.stream().filter(IntVar.class::isInstance).toList();
+        return Arrays.stream(x).filter(IntVar.class::isInstance).toList();
     }
 }

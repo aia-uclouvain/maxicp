@@ -155,6 +155,29 @@ class NonOverlapBCTest extends CPSolverTest {
         assertDoesNotThrow(() -> cp.post(noOverlap(intervals)));
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testBothAbsent(CPSolver cp) {
+        var a = makeIntervalVar(cp, 1);
+        var b = makeIntervalVar(cp, 1);
+        a.setAbsent();
+        b.setAbsent();
+        assertDoesNotThrow(() -> cp.post(new NoOverlapBC(a, b)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testLargeStartOptional(CPSolver cp) {
+        var a = makeIntervalVar(cp, 1);
+        var b = makeIntervalVar(cp, 1);
+        a.setStart(1_000_000);
+        b.setStart(1_000_001);
+        assertDoesNotThrow(() -> cp.post(new NoOverlapBC(a, b)));
+
+        DFSearch dfs = CPFactory.makeDfs(cp, branchOnStatus(new CPIntervalVar[]{a, b}));
+        assertEquals(4, dfs.solve().numberOfSolutions());
+    }
+
 
     /**
      * Tests the constraint with intervals that are optional

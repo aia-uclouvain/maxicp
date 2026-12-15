@@ -39,11 +39,23 @@ class AtLeastNValueFWCTest extends CPSolverTest {
             for (CPIntVar X : Xs) {
                 values[X.min()] = 1;
             }
-            assertTrue(values[0] + values[1] + values[2] + values[3] == y.min());
+            assertTrue(values[0] + values[1] + values[2] + values[3] >= y.min());
         });
 
         SearchStatistics stats = dfs.solve();
-        assertTrue(stats.numberOfSolutions() == 84);
+        // 4^4 assignments minus the 4 using a single value
+        assertEquals(252, stats.numberOfSolutions());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testMoreDistinctValuesThanNValueAllowed(CPSolver cp) {
+        CPIntVar[] x = new CPIntVar[] {makeIntVar(cp, 1, 1), makeIntVar(cp, 0, 0)};
+        CPIntVar y = makeIntVar(cp, 0, 2);
+        cp.post(new AtLeastNValueFWC(x, y));
+        // 2 distinct values satisfy #distinct >= y for every y in {0,1,2}
+        assertEquals(0, y.min());
+        assertEquals(3, y.size());
     }
 
 

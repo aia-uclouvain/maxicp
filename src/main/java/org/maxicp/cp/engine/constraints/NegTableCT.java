@@ -57,6 +57,9 @@ public class NegTableCT extends AbstractCPConstraint {
      */
     public NegTableCT(CPIntVar[] x, int[][] table) {
         super(x[0].getSolver());
+        TableCT.DistinctScope scope = TableCT.DistinctScope.of(x, table, false, 0);
+        x = scope.x();
+        table = scope.table();
         assert !hasDuplicates(table) : "your table should not have duplicates";
         this.scpSize = x.length;
         // variables with offset (min dom = 0)
@@ -138,16 +141,17 @@ public class NegTableCT extends AbstractCPConstraint {
         }
 
         //// Step 2: filter the domains to find invalids values
-        int cardinal = 1;
+        // saturated product: once saturated, every threshold exceeds any tuple count
+        long cardinal = 1;
         for (int i = nUnboundValue - 1; i >= 0; i--) {
             int idx = this.unbounded[i];
             CPIntVar var = this.offx[idx];
-            cardinal *= var.size();
+            cardinal = cardinal > Long.MAX_VALUE / var.size() ? Long.MAX_VALUE : cardinal * var.size();
         }
         for (int i = nUnboundValue - 1; i >= 0; i--) {
             int idx = this.unbounded[i];
             CPIntVar var = this.offx[idx];
-            int threshold = cardinal / var.size();
+            long threshold = cardinal / var.size();
             this.filterDomain(var, supports[idx], threshold);
             if (var.isFixed()) {
                 // var is bound, removed from unbounded
@@ -211,16 +215,17 @@ public class NegTableCT extends AbstractCPConstraint {
         }
 
         //// Step 2: filter the domains to find invalids values
-        int cardinal = 1;
+        // saturated product: once saturated, every threshold exceeds any tuple count
+        long cardinal = 1;
         for (int i = nUnboundValue - 1; i >= 0; i--) {
             int idx = this.unbounded[i];
             CPIntVar var = this.offx[idx];
-            cardinal *= var.size();
+            cardinal = cardinal > Long.MAX_VALUE / var.size() ? Long.MAX_VALUE : cardinal * var.size();
         }
         for (int i = nUnboundValue - 1; i >= 0; i--) {
             int idx = this.unbounded[i];
             CPIntVar var = this.offx[idx];
-            int threshold = cardinal / var.size();
+            long threshold = cardinal / var.size();
             if (nChange > 1 || idx != idxChange)
                 // check all unbound left if at least two have changed or this one is not the last one changed
                 this.filterDomain(var, supports[idx], threshold);
@@ -238,7 +243,7 @@ public class NegTableCT extends AbstractCPConstraint {
         this.nUnbound.setValue(nUnboundValue);
     }
 
-    private void filterDomain(CPIntVar var, StateSparseBitSet.SupportBitSet[] supp, int threshold) {
+    private void filterDomain(CPIntVar var, StateSparseBitSet.SupportBitSet[] supp, long threshold) {
         int n = var.fillArray(tempDom);
         collected.clear();
         for (int j = 0; j < n; j++) {

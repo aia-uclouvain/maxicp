@@ -7,6 +7,7 @@ package org.maxicp.search;
 
 
 import org.maxicp.cp.CPFactory;
+import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPIntervalVar;
 import org.maxicp.cp.engine.core.CPSolver;
 import org.maxicp.modeling.*;
@@ -710,7 +711,31 @@ public final class Searches {
         return new FDS(intervals);
     }
 
+    public static Supplier<Runnable[]> fds(CPIntervalVar[][] intervals) {
+        return new FDS(intervals);
+    }
+
+    public static Supplier<Runnable[]> fds(CPIntVar... intVars) {
+        return new FDS(intVars);
+    }
+
+    public static Supplier<Runnable[]> fds(CPIntVar[][] intVars) {
+        return new FDS(intVars);
+    }
+
+    public static Supplier<Runnable[]> fds(CPIntervalVar[] intervals, CPIntVar... intVars) {
+        return new FDS(intervals, intVars);
+    }
+
+    public static Supplier<Runnable[]> fds(CPIntervalVar[][] intervals, CPIntVar... intVars) {
+        return new FDS(intervals, intVars);
+    }
+
     public static Supplier<Runnable[]> fds(IntervalVar[] intervals) {
+        return new FDSModeling(intervals);
+    }
+
+    public static Supplier<Runnable[]> fds(IntervalVar[][] intervals) {
         return new FDSModeling(intervals);
     }
 
@@ -718,17 +743,40 @@ public final class Searches {
         return new FDSModeling(intExpressions);
     }
 
+    public static Supplier<Runnable[]> fds(IntExpression[][] intExpressions) {
+        return new FDSModeling(intExpressions);
+    }
+
     public static Supplier<Runnable[]> fds(IntervalVar[] intervals, IntExpression... intExpressions) {
         return new FDSModeling(intervals, intExpressions);
     }
 
+    public static Supplier<Runnable[]> fds(IntervalVar[][] intervals, IntExpression... intExpressions) {
+        return new FDSModeling(intervals, intExpressions);
+    }
+
     public static Runnable[] branchOnStartMin(IntervalVar var) {
+        if (!var.isPresent() || var.startMin() == var.startMax()) return EMPTY;
         int min = var.startMin();
         Runnable left = () -> {
             var.getModelProxy().add(start(var, min));
         };
         Runnable right = () -> {
             var.getModelProxy().add(startAfter(var, min + 1));
+        };
+        return new Runnable[]{left, right};
+    }
+
+    public static Runnable[] branchOnLengthMin(CPIntervalVar var) {
+        if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;
+        int min = var.lengthMin();
+        Runnable left = () -> {
+            var.setLength(min);
+            var.getSolver().fixPoint();
+        };
+        Runnable right = () -> {
+            var.setLengthMin(min + 1);
+            var.getSolver().fixPoint();
         };
         return new Runnable[]{left, right};
     }
@@ -781,7 +829,14 @@ public final class Searches {
         };
     }
 
-    public static Supplier<Runnable[]> branchOnStatusThenStarts(CPIntervalVar... vars) {
+    /**
+     * Branches on the given interval variables until all of them are fixed:
+     * for the first unfixed interval, branches on its status, then its start, then its length.
+     *
+     * @param vars the interval variables to branch on
+     * @return a branching supplier fixing status, start, and length of every interval in {@code vars}
+     */
+    public static Supplier<Runnable[]> branchOnIntervals(CPIntervalVar... vars) {
         return () -> {
             CPIntervalVar notFixed = null;
             for (int i = 0; i < vars.length; i++) {
@@ -792,9 +847,12 @@ public final class Searches {
             }
             if (notFixed == null) {
                 return EMPTY;
+            } else if (!notFixed.isPresent()) {
+                return branchOnStatus(notFixed);
+            } else if (notFixed.startMin() != notFixed.startMax()) {
+                return branchOnStartMin(notFixed);
             } else {
-                if (notFixed.isPresent()) return branchOnStartMin(notFixed);
-                else return branchOnStatus(notFixed);
+                return branchOnLengthMin(notFixed);
             }
         };
     }

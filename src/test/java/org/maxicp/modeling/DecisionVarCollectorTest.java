@@ -121,5 +121,24 @@ public class DecisionVarCollectorTest {
             assertTrue(dvars.contains(ty));
         }
     }
+
+    @Test
+    public void stepWithPositiveFromAndCustomHorizonModeling() throws Exception {
+        try (ModelDispatcher m = makeModelDispatcher()) {
+            IntervalVar a = m.intervalVar(-20, 200_000_000, 10, true);
+            IntervalVar b = m.intervalVar(10, 30, 5, false);
+            m.add(noOverlap(a, b));
+            m.add(le(sum(step(m, 10, 2), pulse(b, 3)), 5));
+
+            List<IntervalVar> ivars = DecisionVarCollector.collectIntervals(m);
+            assertEquals(2, ivars.size());
+            assertTrue(ivars.contains(a));
+            assertTrue(ivars.contains(b));
+
+            m.cpInstantiate();
+            assertEquals(-20, a.startMin());
+            assertEquals(200_000_000, a.endMax());
+        }
+    }
 }
 

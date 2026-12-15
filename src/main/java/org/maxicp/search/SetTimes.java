@@ -63,6 +63,7 @@ public class SetTimes {
                     return List.of(() -> {
                         cp.post(CPFactory.startAt(start, est));
                         unassigned.remove(taskId);
+                        dominanceCheck();
                     });
                 } else {
                     return List.of(

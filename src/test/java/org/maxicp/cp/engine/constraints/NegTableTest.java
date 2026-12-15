@@ -18,6 +18,7 @@ import org.maxicp.search.Searches;
 import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -96,6 +97,18 @@ public class NegTableTest extends CPSolverTest {
 
     @ParameterizedTest
     @MethodSource("getSolver")
+    public void testLargeCartesianProduct(CPSolver cp) {
+        // 2^32 combinations: the product of the domain sizes does not fit in an int
+        CPIntVar[] x = CPFactory.makeIntVarArray(cp, 32, 2);
+        int[] ones = new int[32];
+        Arrays.fill(ones, 1);
+        cp.post(new NegTableCT(x, new int[][]{ones}));
+        for (CPIntVar xi : x)
+            assertEquals(2, xi.size());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
     public void simpleTest2(CPSolver cp) {
         assertThrowsExactly(AssertionError.class, () -> {
                     CPIntVar[] x = CPFactory.makeIntVarArray(cp, 3, 2);
@@ -129,6 +142,16 @@ public class NegTableTest extends CPSolverTest {
         x[1].fix(0);
         x[2].fix(0);
         assertThrowsExactly(InconsistencyException.class, cp::fixPoint);
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testRepeatedVariable(CPSolver cp) {
+        CPIntVar x = CPFactory.makeIntVar(cp, 1, 2);
+        // scope (x, x): both x = 1 and x = 2 are forbidden
+        int[][] table = new int[][]{{1, 1}, {2, 2}, {2, 1}};
+        assertThrowsExactly(InconsistencyException.class,
+                () -> cp.post(new NegTableCT(new CPIntVar[]{x, x}, table)));
     }
 
     public static Stream<Arguments> getRandomTables(boolean noDuplicates) {

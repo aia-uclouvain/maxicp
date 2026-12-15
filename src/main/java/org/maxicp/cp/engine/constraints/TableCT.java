@@ -12,6 +12,11 @@ import org.maxicp.state.StateInt;
 import org.maxicp.state.datastructures.StateSparseBitSet;
 import org.maxicp.util.exception.InconsistencyException;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
 import static org.maxicp.cp.CPFactory.minus;
 
 /**
@@ -60,6 +65,9 @@ public class TableCT extends AbstractCPConstraint {
      */
     public TableCT(CPIntVar[] x, int[][] table) {
         super(x[0].getSolver());
+        DistinctScope scope = DistinctScope.of(x, table, false, 0);
+        x = scope.x();
+        table = scope.table();
         this.scpSize = x.length;
         // variables with offset (min dom = 0)
         this.offx = new CPIntVar[this.scpSize];
@@ -236,6 +244,53 @@ public class TableCT extends AbstractCPConstraint {
             if (validTuples.hasEmptyIntersection(supp[tempDom[j]])) {
                 var.remove(tempDom[j]);
             }
+        }
+    }
+
+    /**
+     * Scope of a table constraint without repeated variables, with the table projected on it.
+     * The filtering algorithms assume that each variable appears once in the scope.
+     *
+     * @param x     the scope, without repeated variables
+     * @param table the projected tuples; tuples giving two different values to a repeated variable are dropped
+     */
+    record DistinctScope(CPIntVar[] x, int[][] table) {
+
+        // useStar: whether star is the "any value" symbol of a short table
+        static DistinctScope of(CPIntVar[] x, int[][] table, boolean useStar, int star) {
+            Map<CPIntVar, Integer> position = new IdentityHashMap<>();
+            List<CPIntVar> vars = new ArrayList<>();
+            int[] newPos = new int[x.length];
+            for (int j = 0; j < x.length; j++) {
+                newPos[j] = position.computeIfAbsent(x[j], v -> {
+                    vars.add(v);
+                    return vars.size() - 1;
+                });
+            }
+            if (vars.size() == x.length)
+                return new DistinctScope(x, table);
+            List<int[]> tuples = new ArrayList<>();
+            for (int[] tuple : table) {
+                int[] projected = new int[vars.size()];
+                boolean[] assigned = new boolean[vars.size()];
+                boolean consistent = true;
+                for (int j = 0; j < x.length && consistent; j++) {
+                    int k = newPos[j];
+                    if (useStar && tuple[j] == star) continue;
+                    if (!assigned[k]) {
+                        projected[k] = tuple[j];
+                        assigned[k] = true;
+                    } else {
+                        consistent = projected[k] == tuple[j];
+                    }
+                }
+                if (consistent) {
+                    for (int k = 0; k < projected.length; k++)
+                        if (!assigned[k]) projected[k] = star;
+                    tuples.add(projected);
+                }
+            }
+            return new DistinctScope(vars.toArray(new CPIntVar[0]), tuples.toArray(new int[0][]));
         }
     }
 }

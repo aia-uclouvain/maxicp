@@ -65,7 +65,7 @@ class PrecedenceTests extends CPSolverTest {
         cp.post(startAtStart(interval1, interval2, 5));
 
         assertEquals(0, interval1.startMin());
-        assertEquals(Constants.HORIZON - 5, interval2.startMax());
+        assertEquals(Constants.HORIZON, interval2.startMax());
 
         interval1.setPresent();
         cp.fixPoint();
@@ -205,7 +205,7 @@ class PrecedenceTests extends CPSolverTest {
         cp.post(endAtStart(interval1, interval2, 5));
 
         assertEquals(0, interval1.endMin());
-        assertEquals(Constants.HORIZON - 5, interval2.startMax());
+        assertEquals(Constants.HORIZON, interval2.startMax());
 
         interval1.setPresent();
         cp.fixPoint();
@@ -436,5 +436,19 @@ class PrecedenceTests extends CPSolverTest {
         cp.fixPoint();
 
         assertEquals(20, interval1.endMax());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testNegativeDelayDoesNotPruneWhenOptionalAbsent(CPSolver cp) {
+        CPIntervalVar opt = makeIntervalVar(cp, true, 2);
+        CPIntervalVar present = makeIntervalVar(cp, false, 2);
+
+        cp.post(startAtEnd(opt, present, -5));
+        assertEquals(0, present.startMin());
+
+        opt.setAbsent();
+        cp.fixPoint();
+        assertEquals(0, present.startMin());
     }
 }

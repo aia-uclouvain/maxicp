@@ -11,8 +11,12 @@ import org.maxicp.cp.CPSolverTest;
 import org.maxicp.search.DFSearch;
 import org.maxicp.search.SearchStatistics;
 import org.maxicp.cp.CPFactory;
+import org.maxicp.util.exception.InconsistencyException;
+
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.maxicp.search.Searches.*;
 
 
@@ -62,6 +66,23 @@ public class MiniCPTest extends CPSolverTest {
         assertEquals(8,stats.numberOfSolutions());
         assertEquals(0,stats.numberOfFailures());
         assertEquals((8 + 4 + 2),stats.numberOfNodes());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testFailedPostDoesNotLeaveConstraintsScheduled(CPSolver cp) {
+        CPIntVar x = CPFactory.makeIntVar(cp, Set.of(0, 2, 4, 6, 8, 10));
+        CPIntVar y = CPFactory.makeIntVar(cp, Set.of(1, 3, 5, 7, 9));
+        CPIntVar z = CPFactory.makeIntVar(cp, 0, 10);
+        cp.getStateManager().saveState();
+        cp.post(CPFactory.lt(z, x));
+        // Equal.post prunes x (scheduling z < x) before failing
+        assertThrows(InconsistencyException.class, () -> cp.post(CPFactory.eq(x, y)));
+        cp.getStateManager().restoreState();
+        // z < x was posted below the restored level: it must not be propagated anymore
+        cp.fixPoint();
+        assertEquals(0, x.min());
+        assertEquals(10, z.max());
     }
 
 

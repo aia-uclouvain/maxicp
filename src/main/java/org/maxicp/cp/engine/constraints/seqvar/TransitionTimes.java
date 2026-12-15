@@ -106,16 +106,8 @@ public class TransitionTimes extends AbstractCPConstraint {
 
     @Override
     public void post() {
-        // first trivial filtering over insertions, taking an infinite detour length as valid
+        // register the propagation before filtering, so that insertions done while posting are not missed
         int nNodes = seqVar.fillNode(nodes, INSERTABLE);
-        for (int i = 0 ; i < nNodes ; ++i) {
-            int node = nodes[i];
-            filterInsertsAndPossiblyTW(node);
-        }
-        // full filtering
-        propagate();
-        // register the propagation
-        nNodes = seqVar.fillNode(nodes, INSERTABLE);
         for (int i = 0 ; i < nNodes ; ++i) {
             int node = nodes[i];
             new NodeTimeWindow(node).post();
@@ -127,6 +119,14 @@ public class TransitionTimes extends AbstractCPConstraint {
         }
         seqVar.propagateOnInsert(this);
         seqVar.propagateOnFix(this);
+        // first trivial filtering over insertions, taking an infinite detour length as valid
+        nNodes = seqVar.fillNode(nodes, INSERTABLE);
+        for (int i = 0 ; i < nNodes ; ++i) {
+            int node = nodes[i];
+            filterInsertsAndPossiblyTW(node);
+        }
+        // full filtering
+        propagate();
     }
 
     @Override
