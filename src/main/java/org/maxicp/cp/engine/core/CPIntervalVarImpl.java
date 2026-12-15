@@ -7,7 +7,7 @@
 package org.maxicp.cp.engine.core;
 
 import org.maxicp.modeling.ModelProxy;
-import org.maxicp.state.State;
+import org.maxicp.state.StateBoolean;
 import org.maxicp.state.StateInt;
 import org.maxicp.state.datastructures.StateStack;
 import org.maxicp.util.exception.InconsistencyException;
@@ -33,7 +33,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
 
     StateInt startMin, startMax, endMin, endMax, lengthMin, lengthMax;
 
-    State<Boolean> isPresent, isAbsent;
+    StateBoolean isPresent, isAbsent;
 
     CPBoolVar b; // status variable (true if present, false if absent)
 
@@ -69,8 +69,8 @@ public class CPIntervalVarImpl implements CPIntervalVar {
         this.endMax = cp.getStateManager().makeStateInt(eMax);
         this.lengthMin = cp.getStateManager().makeStateInt(lMin);
         this.lengthMax = cp.getStateManager().makeStateInt(lMax);
-        this.isPresent = cp.getStateManager().makeStateRef(Boolean.FALSE);
-        this.isAbsent = cp.getStateManager().makeStateRef(infeasible);
+        this.isPresent = cp.getStateManager().makeStateBoolean(false);
+        this.isAbsent = cp.getStateManager().makeStateBoolean(infeasible);
 
         onChange = new StateStack<>(cp.getStateManager());
 
