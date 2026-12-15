@@ -226,5 +226,20 @@ public class SumTest extends CPSolverTest {
         assertThrowsExactly(IntOverFlowException.class, () -> cp.post(CPFactory.le(CPFactory.sum(x0, x1, x2, x3, x4), 0)));
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void sumPartialSumsBeyondIntRange(CPSolver cp) {
+        CPIntVar[] x = CPFactory.makeIntVarArray(cp, 4, 0, 1_000_000_000);
+        CPIntVar y = CPFactory.makeIntVar(cp, 0, 1_000_000_000);
+        // the partial sums (3e9 for each x[i]) exceed the int range, and nothing can be pruned
+        cp.post(new Sum(x, y));
+        for (CPIntVar xi : x) {
+            assertEquals(0, xi.min());
+            assertEquals(1_000_000_000, xi.max());
+        }
+        assertEquals(0, y.min());
+        assertEquals(1_000_000_000, y.max());
+    }
+
 
 }
