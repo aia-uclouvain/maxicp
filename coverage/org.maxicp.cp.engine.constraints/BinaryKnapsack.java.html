@@ -10,7 +10,7 @@ import org.maxicp.cp.CPFactory;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPBoolVar;
 import org.maxicp.cp.engine.core.CPIntVar;
-import org.maxicp.state.State;
+import org.maxicp.state.StateBoolean;
 import org.maxicp.state.StateInt;
 import org.maxicp.state.datastructures.StateSparseSet;
 import org.maxicp.util.exception.InconsistencyException;
@@ -41,7 +41,7 @@ import java.util.Comparator;
     int [] w;
     CPIntVar c;
 
-    State&lt;Boolean&gt;[]  candidate; //index of unfixed items(we don't know if they are packed)
+    StateBoolean[]  candidate; //index of unfixed items(we don't know if they are packed)
     StateInt rcap;      //required cap: sum of weight of required items with x=1 (packed for sure in the knapsack)
     StateInt   pcap;      //possible cap: sum of weight of possible items (candidate + the ones already packed)
     StateInt   nb;        //number of possible items
@@ -137,9 +137,9 @@ import java.util.Comparator;
 <span class="fc" id="L137">        getSolver().post(new Sum(loadExpr, c));</span>
 
 
-<span class="fc" id="L140">        candidate = new State[x.length];</span>
+<span class="fc" id="L140">        candidate = new StateBoolean[x.length];</span>
 <span class="fc bfc" id="L141" title="All 2 branches covered.">        for (int i = 0; i &lt; candidate.length; i++) {</span>
-<span class="fc" id="L142">            candidate[i] = getSolver().getStateManager().makeStateRef(true);</span>
+<span class="fc" id="L142">            candidate[i] = getSolver().getStateManager().makeStateBoolean(true);</span>
         }
 <span class="fc" id="L144">        int S = Arrays.stream(w).sum();</span>
 <span class="fc" id="L145">        rcap = getSolver().getStateManager().makeStateInt(0);</span>

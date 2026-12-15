@@ -96,10 +96,14 @@ public class DeltaCPIntVarImpl implements DeltaCPIntVar {
     @Override
     public void update() {
 <span class="fc" id="L98">        iteratorTimeStamp++;</span>
-<span class="fc" id="L99">        deltaState.setValue(new DeltaState(x.size(),x.min(),x.max()));</span>
-<span class="fc" id="L100">    }</span>
+<span class="fc" id="L99">        DeltaState ds = deltaState.value();</span>
+<span class="fc" id="L100">        int size = x.size(), min = x.min(), max = x.max();</span>
+        // only store a new state if the domain changed: trailing an equal state would be useless
+<span class="pc bpc" id="L102" title="2 of 8 branches missed.">        if (ds == null || ds.oldSize() != size || ds.oldMin() != min || ds.oldMax() != max)</span>
+<span class="fc" id="L103">            deltaState.setValue(new DeltaState(size, min, max));</span>
+<span class="fc" id="L104">    }</span>
 }
 
-<span class="fc" id="L103">record DeltaState (int oldSize, int oldMin, int oldMax){}</span>
+<span class="fc" id="L107">record DeltaState (int oldSize, int oldMin, int oldMax){}</span>
 
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

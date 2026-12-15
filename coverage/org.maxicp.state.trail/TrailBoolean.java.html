@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrailBoolean.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.state.trail</a> &gt; <span class="el_source">TrailBoolean.java</span></div><h1>TrailBoolean.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c)  2023 UCLouvain
+ */
+
+package org.maxicp.state.trail;
+
+
+import org.maxicp.state.StateBoolean;
+import org.maxicp.state.StateEntry;
+import org.maxicp.state.StateManager;
+
+/**
+ * Implementation of {@link StateBoolean} with trail strategy.
+ * The value is stored as a primitive to avoid boxing.
+ * @see Trailer
+ * @see StateManager#makeStateBoolean(boolean)
+ */
+public class TrailBoolean implements StateBoolean {
+
+    class TrailBooleanStateEntry implements StateEntry {
+        private final boolean v;
+
+<span class="fc" id="L24">        TrailBooleanStateEntry(boolean v) {</span>
+<span class="fc" id="L25">            this.v = v;</span>
+<span class="fc" id="L26">        }</span>
+
+        @Override
+        public void restore() {
+<span class="fc" id="L30">            TrailBoolean.this.v = v;</span>
+<span class="fc" id="L31">        }</span>
+    }
+
+    private final Trailer trail;
+    private boolean v;
+    private long lastMagic;
+
+<span class="fc" id="L38">    protected TrailBoolean(Trailer trail, boolean initial) {</span>
+<span class="fc" id="L39">        this.trail = trail;</span>
+<span class="fc" id="L40">        v = initial;</span>
+<span class="fc" id="L41">        lastMagic = trail.getMagic();</span>
+<span class="fc" id="L42">    }</span>
+
+    private void trail() {
+<span class="fc" id="L45">        long trailMagic = trail.getMagic();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (lastMagic != trailMagic) {</span>
+<span class="fc" id="L47">            lastMagic = trailMagic;</span>
+<span class="fc" id="L48">            trail.pushState(new TrailBooleanStateEntry(v));</span>
+        }
+<span class="fc" id="L50">    }</span>
+
+    @Override
+    public Boolean setValue(Boolean v) {
+<span class="fc" id="L54">        boolean newValue = v;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (newValue != this.v) {</span>
+<span class="fc" id="L56">            trail();</span>
+<span class="fc" id="L57">            this.v = newValue;</span>
+        }
+<span class="fc" id="L59">        return this.v;</span>
+    }
+
+    @Override
+    public Boolean value() {
+<span class="fc" id="L64">        return v;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L69">        return &quot;&quot; + v;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -78,6 +78,14 @@ public interface StateManager {
     StateLong makeStateLong(long initValue);
 
     /**
+     * Creates a Stateful boolean (restorable)
+     *
+     * @param initValue the initial setValue
+     * @return a StateBoolean object wrapping the initValue
+     */
+    StateBoolean makeStateBoolean(boolean initValue);
+
+    /**
      * Creates a Stateful map (restorable)
      *
      * @return a reference to the map.
@@ -90,24 +98,24 @@ public interface StateManager {
      * @param body the first-order function to execute.
      */
     default void withNewState(Runnable body) {
-<span class="fc" id="L93">        final int level = getLevel();</span>
-<span class="fc" id="L94">        saveState();</span>
+<span class="fc" id="L101">        final int level = getLevel();</span>
+<span class="fc" id="L102">        saveState();</span>
         try {
-<span class="fc" id="L96">            body.run();</span>
+<span class="fc" id="L104">            body.run();</span>
         }
         finally {
-<span class="fc" id="L99">            restoreStateUntil(level);</span>
+<span class="fc" id="L107">            restoreStateUntil(level);</span>
         }
-<span class="fc" id="L101">    }</span>
+<span class="fc" id="L109">    }</span>
 
     default &lt;T&gt; T withNewState(Supplier&lt;T&gt; body) {
-<span class="fc" id="L104">        final int level = getLevel();</span>
-<span class="fc" id="L105">        saveState();</span>
+<span class="fc" id="L112">        final int level = getLevel();</span>
+<span class="fc" id="L113">        saveState();</span>
         try {
-<span class="fc" id="L107">            return body.get();</span>
+<span class="fc" id="L115">            return body.get();</span>
         }
         finally {
-<span class="fc" id="L110">            restoreStateUntil(level);</span>
+<span class="fc" id="L118">            restoreStateUntil(level);</span>
         }
     }
 }
