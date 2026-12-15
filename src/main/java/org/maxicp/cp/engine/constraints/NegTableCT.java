@@ -57,6 +57,9 @@ public class NegTableCT extends AbstractCPConstraint {
      */
     public NegTableCT(CPIntVar[] x, int[][] table) {
         super(x[0].getSolver());
+        TableCT.DistinctScope scope = TableCT.DistinctScope.of(x, table, false, 0);
+        x = scope.x();
+        table = scope.table();
         assert !hasDuplicates(table) : "your table should not have duplicates";
         this.scpSize = x.length;
         // variables with offset (min dom = 0)

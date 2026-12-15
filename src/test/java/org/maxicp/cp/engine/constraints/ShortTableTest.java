@@ -12,6 +12,8 @@ import org.maxicp.cp.CPSolverTest;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPSolver;
+import org.maxicp.search.SearchStatistics;
+import org.maxicp.search.Searches;
 import org.maxicp.util.exception.InconsistencyException;
 import org.maxicp.cp.CPFactory;
 
@@ -107,6 +109,17 @@ public class ShortTableTest extends CPSolverTest {
         assertEquals(11, x[1].max());
         assertEquals(2, x[2].min());
         assertEquals(10, x[2].max());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testRepeatedVariable(CPSolver cp) {
+        CPIntVar[] x = CPFactory.makeIntVarArray(cp, 2, 3);
+        // scope (x0, x1, x0): solutions are (0, 0) and (0, 2); (2, *, 0) gives two values to x0
+        int[][] table = new int[][]{{-1, 0, 0}, {2, -1, 0}, {-1, 2, 0}};
+        cp.post(new ShortTableCT(new CPIntVar[]{x[0], x[1], x[0]}, table, -1));
+        SearchStatistics stats = CPFactory.makeDfs(cp, Searches.firstFailBinary(x)).solve();
+        assertEquals(2, stats.numberOfSolutions());
     }
 
     public static Stream<Arguments> getRandomTables() {

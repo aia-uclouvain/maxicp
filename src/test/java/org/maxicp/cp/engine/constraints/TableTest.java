@@ -152,6 +152,17 @@ public class TableTest extends CPSolverTest {
         assertEquals(10, x[2].max());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testRepeatedVariable(CPSolver cp) {
+        CPIntVar[] x = CPFactory.makeIntVarArray(cp, 2, 3);
+        // scope (x0, x1, x0): only (2, 2, 2) gives a single value to x0
+        int[][] table = new int[][]{{1, 1, 2}, {2, 2, 2}, {0, 0, 2}};
+        cp.post(new TableCT(new CPIntVar[]{x[0], x[1], x[0]}, table));
+        SearchStatistics stats = CPFactory.makeDfs(cp, firstFailBinary(x)).solve();
+        assertEquals(1, stats.numberOfSolutions());
+    }
+
     public static Stream<Arguments> getRandomTables() {
         Random rand = new Random(67292);
         return getRepeatedSolverSuppliers(50)
