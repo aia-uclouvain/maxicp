@@ -303,10 +303,10 @@ public class XCSP3 extends XCallbacksDecomp {
             int maxP = Integer.MIN_VALUE;
             for (int i = 0; i < szA; i++) {
                 for (int j = 0; j < szB; j++) {
-                    if (domB[j] < 0) continue;
                     double pow = Math.pow(domA[i], domB[j]);
                     if (pow >= Integer.MIN_VALUE && pow <= Integer.MAX_VALUE) {
-                        int pv = (int) Math.round(pow);
+                        // truncation as in the XCSP3 evaluator: pow(2,-1) = 0, pow(-1,-1) = -1
+                        int pv = (int) pow;
                         tupleList.add(new int[]{domA[i], domB[j], pv});
                         minP = Math.min(minP, pv);
                         maxP = Math.max(maxP, pv);
