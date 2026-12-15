@@ -138,117 +138,119 @@ import static org.maxicp.cp.CPFactory.minus;
         }
 
         //// Step 2: filter the domains to find invalids values
-<span class="fc" id="L141">        int cardinal = 1;</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L143">            int idx = this.unbounded[i];</span>
-<span class="fc" id="L144">            CPIntVar var = this.offx[idx];</span>
-<span class="fc" id="L145">            cardinal *= var.size();</span>
+        // saturated product: once saturated, every threshold exceeds any tuple count
+<span class="fc" id="L142">        long cardinal = 1;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L144">            int idx = this.unbounded[i];</span>
+<span class="fc" id="L145">            CPIntVar var = this.offx[idx];</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            cardinal = cardinal &gt; Long.MAX_VALUE / var.size() ? Long.MAX_VALUE : cardinal * var.size();</span>
         }
-<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L148">            int idx = this.unbounded[i];</span>
-<span class="fc" id="L149">            CPIntVar var = this.offx[idx];</span>
-<span class="fc" id="L150">            int threshold = cardinal / var.size();</span>
-<span class="fc" id="L151">            this.filterDomain(var, supports[idx], threshold);</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (var.isFixed()) {</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L149">            int idx = this.unbounded[i];</span>
+<span class="fc" id="L150">            CPIntVar var = this.offx[idx];</span>
+<span class="fc" id="L151">            long threshold = cardinal / var.size();</span>
+<span class="fc" id="L152">            this.filterDomain(var, supports[idx], threshold);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (var.isFixed()) {</span>
                 // var is bound, removed from unbounded
-<span class="fc" id="L154">                nUnboundValue--;</span>
-<span class="fc" id="L155">                this.unbounded[i] = this.unbounded[nUnboundValue];</span>
-<span class="fc" id="L156">                this.unbounded[nUnboundValue] = idx;</span>
+<span class="fc" id="L155">                nUnboundValue--;</span>
+<span class="fc" id="L156">                this.unbounded[i] = this.unbounded[nUnboundValue];</span>
+<span class="fc" id="L157">                this.unbounded[nUnboundValue] = idx;</span>
             }
-<span class="fc" id="L158">            cardinal = threshold * var.size();</span>
+<span class="fc" id="L159">            cardinal = threshold * var.size();</span>
         }
-<span class="fc" id="L160">        this.nUnbound.setValue(nUnboundValue);</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (int i = 0; i &lt; this.scpSize; i++)</span>
-<span class="fc" id="L162">            this.offx[i].propagateOnDomainChange(this);</span>
-<span class="fc" id="L163">    }</span>
+<span class="fc" id="L161">        this.nUnbound.setValue(nUnboundValue);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int i = 0; i &lt; this.scpSize; i++)</span>
+<span class="fc" id="L163">            this.offx[i].propagateOnDomainChange(this);</span>
+<span class="fc" id="L164">    }</span>
 
     @Override
     public void propagate() {
 
-<span class="fc" id="L168">        int nChange = 0;</span>
-<span class="fc" id="L169">        int idxChange = -1;</span>
+<span class="fc" id="L169">        int nChange = 0;</span>
+<span class="fc" id="L170">        int idxChange = -1;</span>
 
         //// Step 1: update validTuples to find invalid tuples
 
-<span class="fc" id="L173">        int nUnboundValue = this.nUnbound.value();</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L174">        int nUnboundValue = this.nUnbound.value();</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
             // only previously unbounded vars can trigger modification
 
             // get the delta of the unbounded var
-<span class="fc" id="L178">            int idx = this.unbounded[i];</span>
-<span class="fc" id="L179">            DeltaCPIntVar dvar = this.delta[idx];</span>
+<span class="fc" id="L179">            int idx = this.unbounded[i];</span>
+<span class="fc" id="L180">            DeltaCPIntVar dvar = this.delta[idx];</span>
 
-<span class="fc bfc" id="L181" title="All 2 branches covered.">            if (dvar.changed()) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (dvar.changed()) {</span>
                 // list of valid tuples only modified for modified vars
-<span class="fc" id="L183">                nChange++;</span>
-<span class="fc" id="L184">                idxChange = idx;</span>
+<span class="fc" id="L184">                nChange++;</span>
+<span class="fc" id="L185">                idxChange = idx;</span>
 
-<span class="fc" id="L186">                CPIntVar var = this.offx[idx];</span>
+<span class="fc" id="L187">                CPIntVar var = this.offx[idx];</span>
 
-<span class="fc bfc" id="L188" title="All 2 branches covered.">                if (var.isFixed()) {</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                if (var.isFixed()) {</span>
                     // var has been bound, direct intersection with support
-<span class="fc" id="L190">                    validTuples.intersect(supports[idx][var.min()]);</span>
+<span class="fc" id="L191">                    validTuples.intersect(supports[idx][var.min()]);</span>
                 } else {
                     // clear temp var collecting
-<span class="fc" id="L193">                    collected.clear();</span>
-<span class="fc bfc" id="L194" title="All 2 branches covered.">                    if (dvar.size() &lt; var.size()) {</span>
+<span class="fc" id="L194">                    collected.clear();</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                    if (dvar.size() &lt; var.size()) {</span>
                         // less values removed
-<span class="fc" id="L196">                        int n = dvar.fillArray(tempDom);</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">                        for (int j = 0; j &lt; n; j++) {</span>
-<span class="fc" id="L198">                            collected.union(supports[idx][tempDom[j]]);</span>
+<span class="fc" id="L197">                        int n = dvar.fillArray(tempDom);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">                        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L199">                            collected.union(supports[idx][tempDom[j]]);</span>
                         }
-<span class="fc" id="L200">                        collected.invert();</span>
-<span class="fc" id="L201">                    } else {</span>
+<span class="fc" id="L201">                        collected.invert();</span>
+<span class="fc" id="L202">                    } else {</span>
                         // less values remaining
-<span class="fc" id="L203">                        int n = var.fillArray(tempDom);</span>
-<span class="fc bfc" id="L204" title="All 2 branches covered.">                        for (int j = 0; j &lt; n; j++) {</span>
-<span class="fc" id="L205">                            collected.union(supports[idx][tempDom[j]]);</span>
+<span class="fc" id="L204">                        int n = var.fillArray(tempDom);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">                        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L206">                            collected.union(supports[idx][tempDom[j]]);</span>
                         }
                     }
-<span class="fc" id="L208">                    validTuples.intersect(collected);</span>
+<span class="fc" id="L209">                    validTuples.intersect(collected);</span>
                 }
             }
         }
 
         //// Step 2: filter the domains to find invalids values
-<span class="fc" id="L214">        int cardinal = 1;</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L216">            int idx = this.unbounded[i];</span>
-<span class="fc" id="L217">            CPIntVar var = this.offx[idx];</span>
-<span class="fc" id="L218">            cardinal *= var.size();</span>
+        // saturated product: once saturated, every threshold exceeds any tuple count
+<span class="fc" id="L216">        long cardinal = 1;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L218">            int idx = this.unbounded[i];</span>
+<span class="fc" id="L219">            CPIntVar var = this.offx[idx];</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">            cardinal = cardinal &gt; Long.MAX_VALUE / var.size() ? Long.MAX_VALUE : cardinal * var.size();</span>
         }
-<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L221">            int idx = this.unbounded[i];</span>
-<span class="fc" id="L222">            CPIntVar var = this.offx[idx];</span>
-<span class="fc" id="L223">            int threshold = cardinal / var.size();</span>
-<span class="fc bfc" id="L224" title="All 4 branches covered.">            if (nChange &gt; 1 || idx != idxChange)</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (int i = nUnboundValue - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L223">            int idx = this.unbounded[i];</span>
+<span class="fc" id="L224">            CPIntVar var = this.offx[idx];</span>
+<span class="fc" id="L225">            long threshold = cardinal / var.size();</span>
+<span class="fc bfc" id="L226" title="All 4 branches covered.">            if (nChange &gt; 1 || idx != idxChange)</span>
                 // check all unbound left if at least two have changed or this one is not the last one changed
-<span class="fc" id="L226">                this.filterDomain(var, supports[idx], threshold);</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (var.isFixed()) {</span>
+<span class="fc" id="L228">                this.filterDomain(var, supports[idx], threshold);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            if (var.isFixed()) {</span>
                 // var is bound, removed from unbounded
-<span class="fc" id="L229">                nUnboundValue--;</span>
-<span class="fc" id="L230">                this.unbounded[i] = this.unbounded[nUnboundValue];</span>
-<span class="fc" id="L231">                this.unbounded[nUnboundValue] = idx;</span>
+<span class="fc" id="L231">                nUnboundValue--;</span>
+<span class="fc" id="L232">                this.unbounded[i] = this.unbounded[nUnboundValue];</span>
+<span class="fc" id="L233">                this.unbounded[nUnboundValue] = idx;</span>
             }
 
 
 
-<span class="fc" id="L236">            cardinal = threshold * var.size();</span>
+<span class="fc" id="L238">            cardinal = threshold * var.size();</span>
         }
-<span class="fc" id="L238">        this.nUnbound.setValue(nUnboundValue);</span>
-<span class="fc" id="L239">    }</span>
+<span class="fc" id="L240">        this.nUnbound.setValue(nUnboundValue);</span>
+<span class="fc" id="L241">    }</span>
 
-    private void filterDomain(CPIntVar var, StateSparseBitSet.SupportBitSet[] supp, int threshold) {
-<span class="fc" id="L242">        int n = var.fillArray(tempDom);</span>
-<span class="fc" id="L243">        collected.clear();</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (threshold == validTuples.countIntersection(supp[tempDom[j]])) {</span>
-<span class="fc" id="L246">                var.remove(tempDom[j]);</span>
-<span class="fc" id="L247">                collected.union(supp[tempDom[j]]);</span>
+    private void filterDomain(CPIntVar var, StateSparseBitSet.SupportBitSet[] supp, long threshold) {
+<span class="fc" id="L244">        int n = var.fillArray(tempDom);</span>
+<span class="fc" id="L245">        collected.clear();</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">            if (threshold == validTuples.countIntersection(supp[tempDom[j]])) {</span>
+<span class="fc" id="L248">                var.remove(tempDom[j]);</span>
+<span class="fc" id="L249">                collected.union(supp[tempDom[j]]);</span>
             }
         }
-<span class="fc" id="L250">        collected.invert();</span>
-<span class="fc" id="L251">        validTuples.intersect(collected);</span>
-<span class="fc" id="L252">    }</span>
+<span class="fc" id="L252">        collected.invert();</span>
+<span class="fc" id="L253">        validTuples.intersect(collected);</span>
+<span class="fc" id="L254">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
