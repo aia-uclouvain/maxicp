@@ -551,4 +551,26 @@ public class ModelingConstraintsAndExpressionsTest {
             });
         }
     }
+
+    @Test
+    public void testSortedInstantiation() throws Exception {
+        try (ModelDispatcher baseModel = Factory.makeModelDispatcher()) {
+            int[] values = {2, 0, 1};
+            IntVar[] x = new IntVar[3], o = new IntVar[3], y = new IntVar[3];
+            for (int i = 0; i < 3; i++) {
+                x[i] = baseModel.intVar(values[i], values[i]);
+                o[i] = baseModel.intVar(0, 2);
+                y[i] = baseModel.intVar(0, 2);
+            }
+            baseModel.add(new Sorted(x, o, y));
+            baseModel.cpInstantiate();
+            for (int i = 0; i < 3; i++) {
+                assertTrue(y[i].isFixed());
+                assertEquals(i, y[i].min());
+                // x[i] = y[o[i]]
+                assertTrue(o[i].isFixed());
+                assertEquals(values[i], o[i].min());
+            }
+        }
+    }
 }
