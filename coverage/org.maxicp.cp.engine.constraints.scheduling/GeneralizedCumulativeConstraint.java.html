@@ -16,8 +16,6 @@ import org.maxicp.util.exception.InconsistencyException;
 import java.util.Arrays;
 import java.util.Comparator;
 
-import static org.maxicp.Constants.HORIZON;
-
 /**
  * Generalized Cumulative Constraint using Timetabling
  * TODO Refer paper once published
@@ -69,33 +67,34 @@ public class GeneralizedCumulativeConstraint extends AbstractCPConstraint {
      * @param maxCapacity maximum capacity
      */
     public GeneralizedCumulativeConstraint(Activity[] activities, int minCapacity, int maxCapacity) {
-<span class="fc" id="L72">        super(activities[0].interval().getSolver());</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (minCapacity &gt; maxCapacity)</span>
-<span class="fc" id="L74">            throw new IllegalArgumentException(&quot;The minimum capacity provided is &gt; max capacity&quot;);</span>
-<span class="fc" id="L75">        this.activities = activities.clone();</span>
-<span class="fc" id="L76">        this.maxCapacity = maxCapacity;</span>
-<span class="fc" id="L77">        this.minCapacity = minCapacity;</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        hasMinCapa = minCapacity &gt; Integer.MIN_VALUE;</span>
+<span class="fc" id="L70">        super(activities[0].interval().getSolver());</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (minCapacity &gt; maxCapacity)</span>
+<span class="fc" id="L72">            throw new IllegalArgumentException(&quot;The minimum capacity provided is &gt; max capacity&quot;);</span>
+<span class="fc" id="L73">        this.activities = activities.clone();</span>
+<span class="fc" id="L74">        this.maxCapacity = maxCapacity;</span>
+<span class="fc" id="L75">        this.minCapacity = minCapacity;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        hasMinCapa = minCapacity &gt; Integer.MIN_VALUE;</span>
 
-<span class="fc" id="L80">        StateManager sm = activities[0].interval().getSolver().getStateManager();</span>
-<span class="fc" id="L81">        activeSet = new StateSparseSet(sm, nMax(), 0);</span>
-<span class="fc" id="L82">        active = new int[nMax()];</span>
-<span class="fc" id="L83">        minStart = sm.makeStateInt(0);</span>
-<span class="fc" id="L84">        maxEnd = sm.makeStateInt(HORIZON);</span>
+<span class="fc" id="L78">        StateManager sm = activities[0].interval().getSolver().getStateManager();</span>
+<span class="fc" id="L79">        activeSet = new StateSparseSet(sm, nMax(), 0);</span>
+<span class="fc" id="L80">        active = new int[nMax()];</span>
+        // no bound before the first propagation: activities may lie outside [0, HORIZON]
+<span class="fc" id="L82">        minStart = sm.makeStateInt(Integer.MIN_VALUE);</span>
+<span class="fc" id="L83">        maxEnd = sm.makeStateInt(Integer.MAX_VALUE);</span>
 
-<span class="fc" id="L86">        events = new Event[nMax() * 4];</span>
-<span class="fc" id="L87">        actToStartMinTp = new int[nMax()];</span>
-<span class="fc" id="L88">        actToEndMaxTp = new int[nMax()];</span>
+<span class="fc" id="L85">        events = new Event[nMax() * 4];</span>
+<span class="fc" id="L86">        actToStartMinTp = new int[nMax()];</span>
+<span class="fc" id="L87">        actToEndMaxTp = new int[nMax()];</span>
 
-<span class="fc" id="L90">        time = new int[nMax() * 4 + 1];</span>
-<span class="fc" id="L91">        profileMin = new int[nMax() * 4 + 1];</span>
-<span class="fc" id="L92">        profileMax = new int[nMax() * 4 + 1];</span>
-<span class="fc" id="L93">        nOverlap = new int[nMax() * 4 + 1];</span>
+<span class="fc" id="L89">        time = new int[nMax() * 4 + 1];</span>
+<span class="fc" id="L90">        profileMin = new int[nMax() * 4 + 1];</span>
+<span class="fc" id="L91">        profileMax = new int[nMax() * 4 + 1];</span>
+<span class="fc" id="L92">        nOverlap = new int[nMax() * 4 + 1];</span>
 
-<span class="fc" id="L95">        isPresentInProfile = new boolean[nMax()];</span>
-<span class="fc" id="L96">        startMaxInProfile = new int[nMax()];</span>
-<span class="fc" id="L97">        endMinInProfile = new int[nMax()];</span>
-<span class="fc" id="L98">    }</span>
+<span class="fc" id="L94">        isPresentInProfile = new boolean[nMax()];</span>
+<span class="fc" id="L95">        startMaxInProfile = new int[nMax()];</span>
+<span class="fc" id="L96">        endMinInProfile = new int[nMax()];</span>
+<span class="fc" id="L97">    }</span>
 
     /**
      * Creates an new Generalized Cumulative Constraint with only a maximum capacity
@@ -104,326 +103,326 @@ public class GeneralizedCumulativeConstraint extends AbstractCPConstraint {
      * @param maxCapacity maximum capacity
      */
     public GeneralizedCumulativeConstraint(Activity[] activities, int maxCapacity) {
-<span class="fc" id="L107">        this(activities, Integer.MIN_VALUE, maxCapacity);</span>
-<span class="fc" id="L108">    }</span>
+<span class="fc" id="L106">        this(activities, Integer.MIN_VALUE, maxCapacity);</span>
+<span class="fc" id="L107">    }</span>
 
     public int nMax() {
-<span class="fc" id="L111">        return activities.length;</span>
+<span class="fc" id="L110">        return activities.length;</span>
     }
 
     @Override
     public void post() {
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (Activity act : activities) {</span>
-<span class="fc" id="L117">            act.interval().propagateOnChange(this);</span>
-<span class="fc" id="L118">            act.height().propagateOnBoundChange(this);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (Activity act : activities) {</span>
+<span class="fc" id="L116">            act.interval().propagateOnChange(this);</span>
+<span class="fc" id="L117">            act.height().propagateOnBoundChange(this);</span>
         }
-<span class="fc" id="L120">        propagate();</span>
-<span class="fc" id="L121">    }</span>
+<span class="fc" id="L119">        propagate();</span>
+<span class="fc" id="L120">    }</span>
 
     @Override
     public int priority() {
-<span class="fc" id="L125">        return Constants.PIORITY_MEDIUM;</span>
+<span class="fc" id="L124">        return Constants.PIORITY_MEDIUM;</span>
     }
 
     @Override
     public void propagate() {
         // Checking active activities:
-<span class="fc" id="L131">        int nActive = activeSet.fillArray(active);</span>
-<span class="fc" id="L132">        int minS = Integer.MAX_VALUE;</span>
-<span class="fc" id="L133">        int maxE = Integer.MIN_VALUE;</span>
-<span class="fc" id="L134">        int j = 0;</span>
-<span class="fc bfc" id="L135" title="All 2 branches covered.">        while (j &lt; nActive) {</span>
-<span class="fc" id="L136">            int a = active[j];</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (activities[a].isAbsent()) {</span>
-<span class="fc" id="L138">                activeSet.remove(a);</span>
-<span class="fc" id="L139">                active[j] = active[nActive - 1];</span>
-<span class="fc" id="L140">                nActive--;</span>
+<span class="fc" id="L130">        int nActive = activeSet.fillArray(active);</span>
+<span class="fc" id="L131">        int minS = Integer.MAX_VALUE;</span>
+<span class="fc" id="L132">        int maxE = Integer.MIN_VALUE;</span>
+<span class="fc" id="L133">        int j = 0;</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        while (j &lt; nActive) {</span>
+<span class="fc" id="L135">            int a = active[j];</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (activities[a].isAbsent()) {</span>
+<span class="fc" id="L137">                activeSet.remove(a);</span>
+<span class="fc" id="L138">                active[j] = active[nActive - 1];</span>
+<span class="fc" id="L139">                nActive--;</span>
             } else {
-<span class="fc bfc" id="L142" title="All 2 branches covered.">                if (!activities[a].isFixed()) {</span>
-<span class="fc" id="L143">                    minS = Math.min(minS, activities[a].getStartMin());</span>
-<span class="fc" id="L144">                    maxE = Math.max(maxE, activities[a].getEndMax());</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (!activities[a].isFixed()) {</span>
+<span class="fc" id="L142">                    minS = Math.min(minS, activities[a].getStartMin());</span>
+<span class="fc" id="L143">                    maxE = Math.max(maxE, activities[a].getEndMax());</span>
                 }
-<span class="fc" id="L146">                j++;</span>
+<span class="fc" id="L145">                j++;</span>
             }
-<span class="fc" id="L148">        }</span>
+<span class="fc" id="L147">        }</span>
 
         // Preparing data:
-<span class="fc" id="L151">        allHeightFixed = true;</span>
-<span class="fc" id="L152">        allLengthFixed = true;</span>
-<span class="fc" id="L153">        allPositive = true;</span>
-<span class="fc" id="L154">        allNegative = true;</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (int i = 0; i &lt; nActive; i++) {</span>
-<span class="fc" id="L156">            int a = active[i];</span>
-<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (activeSet.contains(a)) {</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">                if (!activities[a].height().isFixed())</span>
-<span class="fc" id="L159">                    allHeightFixed = false;</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">                if (!activities[a].isLengthFixed())</span>
-<span class="fc" id="L161">                    allLengthFixed = false;</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (activities[a].getHeightMin() &lt; 0)</span>
-<span class="fc" id="L163">                    allPositive = false;</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (activities[a].getHeightMax() &gt; 0)</span>
-<span class="fc" id="L165">                    allNegative = false;</span>
-<span class="fc" id="L166">                isPresentInProfile[a] = activities[a].isPresent();</span>
-<span class="fc" id="L167">                startMaxInProfile[a] = activities[a].getStartMax();</span>
-<span class="fc" id="L168">                endMinInProfile[a] = activities[a].getEndMin();</span>
+<span class="fc" id="L150">        allHeightFixed = true;</span>
+<span class="fc" id="L151">        allLengthFixed = true;</span>
+<span class="fc" id="L152">        allPositive = true;</span>
+<span class="fc" id="L153">        allNegative = true;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        for (int i = 0; i &lt; nActive; i++) {</span>
+<span class="fc" id="L155">            int a = active[i];</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (activeSet.contains(a)) {</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (!activities[a].height().isFixed())</span>
+<span class="fc" id="L158">                    allHeightFixed = false;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                if (!activities[a].isLengthFixed())</span>
+<span class="fc" id="L160">                    allLengthFixed = false;</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                if (activities[a].getHeightMin() &lt; 0)</span>
+<span class="fc" id="L162">                    allPositive = false;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">                if (activities[a].getHeightMax() &gt; 0)</span>
+<span class="fc" id="L164">                    allNegative = false;</span>
+<span class="fc" id="L165">                isPresentInProfile[a] = activities[a].isPresent();</span>
+<span class="fc" id="L166">                startMaxInProfile[a] = activities[a].getStartMax();</span>
+<span class="fc" id="L167">                endMinInProfile[a] = activities[a].getEndMin();</span>
             }
         }
-<span class="pc bpc" id="L171" title="1 of 6 branches missed.">        mandatoryActive = (!allPositive &amp;&amp; !allNegative) || hasMinCapa;</span>
-<span class="fc bfc" id="L172" title="All 6 branches covered.">        simpleCumulative = !mandatoryActive &amp;&amp; allHeightFixed &amp;&amp; allLengthFixed;</span>
+<span class="pc bpc" id="L170" title="1 of 6 branches missed.">        mandatoryActive = (!allPositive &amp;&amp; !allNegative) || hasMinCapa;</span>
+<span class="fc bfc" id="L171" title="All 6 branches covered.">        simpleCumulative = !mandatoryActive &amp;&amp; allHeightFixed &amp;&amp; allLengthFixed;</span>
 
         // Propagation:
-<span class="pc bpc" id="L175" title="1 of 6 branches missed.">        if (nActive &gt; 0 &amp;&amp; (minCapacity &gt; Integer.MIN_VALUE || maxCapacity &lt; Integer.MAX_VALUE)) {</span>
-<span class="fc" id="L176">            initializeTimeline(nActive);</span>
-<span class="fc" id="L177">            timeTabling(nActive);</span>
+<span class="pc bpc" id="L174" title="1 of 6 branches missed.">        if (nActive &gt; 0 &amp;&amp; (minCapacity &gt; Integer.MIN_VALUE || maxCapacity &lt; Integer.MAX_VALUE)) {</span>
+<span class="fc" id="L175">            initializeTimeline(nActive);</span>
+<span class="fc" id="L176">            timeTabling(nActive);</span>
         }
 
         // Removing inactive activities:
-<span class="fc" id="L181">        minStart.setValue(minS);</span>
-<span class="fc" id="L182">        maxEnd.setValue(maxE);</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (int i = 0; i &lt; nActive; i++) {</span>
-<span class="fc" id="L184">            int a = active[i];</span>
-<span class="pc bpc" id="L185" title="1 of 6 branches missed.">            if (activeSet.contains(a) &amp;&amp; (activities[a].getEndMax() &lt;= minS || activities[a].getStartMin() &gt;= maxE))</span>
-<span class="fc" id="L186">                activeSet.remove(a);</span>
+<span class="fc" id="L180">        minStart.setValue(minS);</span>
+<span class="fc" id="L181">        maxEnd.setValue(maxE);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (int i = 0; i &lt; nActive; i++) {</span>
+<span class="fc" id="L183">            int a = active[i];</span>
+<span class="pc bpc" id="L184" title="1 of 6 branches missed.">            if (activeSet.contains(a) &amp;&amp; (activities[a].getEndMax() &lt;= minS || activities[a].getStartMin() &gt;= maxE))</span>
+<span class="fc" id="L185">                activeSet.remove(a);</span>
         }
-<span class="fc" id="L188">    }</span>
+<span class="fc" id="L187">    }</span>
 
     // Creates timeline structure:
     public void initializeTimeline(int n) {
         // Resetting events:
-<span class="fc" id="L193">        int nEvents = 0;</span>
-<span class="fc bfc" id="L194" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc bfc" id="L195" title="All 2 branches covered.">            if (events[nEvents] == null)</span>
-<span class="fc" id="L196">                events[nEvents] = new Event(active[i], eventType.START_MIN);</span>
+<span class="fc" id="L192">        int nEvents = 0;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            if (events[nEvents] == null)</span>
+<span class="fc" id="L195">                events[nEvents] = new Event(active[i], eventType.START_MIN);</span>
             else
-<span class="fc" id="L198">                events[nEvents].reset(active[i], eventType.START_MIN);</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">            if (events[nEvents + 1] == null)</span>
-<span class="fc" id="L200">                events[nEvents + 1] = new Event(active[i], eventType.END_MAX);</span>
+<span class="fc" id="L197">                events[nEvents].reset(active[i], eventType.START_MIN);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            if (events[nEvents + 1] == null)</span>
+<span class="fc" id="L199">                events[nEvents + 1] = new Event(active[i], eventType.END_MAX);</span>
             else
-<span class="fc" id="L202">                events[nEvents + 1].reset(active[i], eventType.END_MAX);</span>
-<span class="fc" id="L203">            nEvents += 2;</span>
-<span class="fc bfc" id="L204" title="All 4 branches covered.">            if (activities[active[i]].isPresent() &amp;&amp; activities[active[i]].hasFixedPart()) {</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">                if (events[nEvents] == null)</span>
-<span class="fc" id="L206">                    events[nEvents] = new Event(active[i], eventType.START_MAX);</span>
+<span class="fc" id="L201">                events[nEvents + 1].reset(active[i], eventType.END_MAX);</span>
+<span class="fc" id="L202">            nEvents += 2;</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">            if (activities[active[i]].isPresent() &amp;&amp; activities[active[i]].hasFixedPart()) {</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                if (events[nEvents] == null)</span>
+<span class="fc" id="L205">                    events[nEvents] = new Event(active[i], eventType.START_MAX);</span>
                 else
-<span class="fc" id="L208">                    events[nEvents].reset(active[i], eventType.START_MAX);</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (events[nEvents + 1] == null)</span>
-<span class="fc" id="L210">                    events[nEvents + 1] = new Event(active[i], eventType.END_MIN);</span>
+<span class="fc" id="L207">                    events[nEvents].reset(active[i], eventType.START_MAX);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                if (events[nEvents + 1] == null)</span>
+<span class="fc" id="L209">                    events[nEvents + 1] = new Event(active[i], eventType.END_MIN);</span>
                 else
-<span class="fc" id="L212">                    events[nEvents + 1].reset(active[i], eventType.END_MIN);</span>
-<span class="fc" id="L213">                nEvents += 2;</span>
+<span class="fc" id="L211">                    events[nEvents + 1].reset(active[i], eventType.END_MIN);</span>
+<span class="fc" id="L212">                nEvents += 2;</span>
             }
         }
-<span class="fc" id="L216">        Arrays.sort(events, 0, nEvents, Comparator.comparing(Event::getTime)); // Sorting events by time</span>
+<span class="fc" id="L215">        Arrays.sort(events, 0, nEvents, Comparator.comparing(Event::getTime)); // Sorting events by time</span>
 
-<span class="fc" id="L218">        lastTP = 0;</span>
-<span class="fc" id="L219">        resetTP(lastTP, minStart.value(), 0, 0, 0);</span>
+<span class="fc" id="L217">        lastTP = 0;</span>
+<span class="fc" id="L218">        resetTP(lastTP, minStart.value(), 0, 0, 0);</span>
 
         // Iterating over events to create time points:
-<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (int i = 0; i &lt; nEvents; i++) {</span>
-<span class="fc" id="L223">            Event event = events[i];</span>
-<span class="fc" id="L224">            int t = event.getTime();</span>
-<span class="fc" id="L225">            Activity act = event.getActivity();</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int i = 0; i &lt; nEvents; i++) {</span>
+<span class="fc" id="L222">            Event event = events[i];</span>
+<span class="fc" id="L223">            int t = event.getTime();</span>
+<span class="fc" id="L224">            Activity act = event.getActivity();</span>
 
             // If the current time is higher than the last Time Point: moving to new time
             // point:
-<span class="fc bfc" id="L229" title="All 4 branches covered.">            if (t &gt; time[lastTP] &amp;&amp; t &lt;= maxEnd.value()) {</span>
+<span class="fc bfc" id="L228" title="All 4 branches covered.">            if (t &gt; time[lastTP] &amp;&amp; t &lt;= maxEnd.value()) {</span>
                 // If the required consumption overloads the maximum capacity and the available
                 // production: failure
-<span class="fc bfc" id="L232" title="All 6 branches covered.">                if (nOverlap[lastTP] &gt; 0 &amp;&amp; (maxCapacity &lt; profileMin[lastTP] || profileMax[lastTP] &lt; minCapacity))</span>
-<span class="fc" id="L233">                    throw new InconsistencyException();</span>
-<span class="fc" id="L234">                lastTP++;</span>
-<span class="fc" id="L235">                resetTP(lastTP, t, profileMin[lastTP - 1], profileMax[lastTP - 1], nOverlap[lastTP - 1]);</span>
+<span class="fc bfc" id="L231" title="All 6 branches covered.">                if (nOverlap[lastTP] &gt; 0 &amp;&amp; (maxCapacity &lt; profileMin[lastTP] || profileMax[lastTP] &lt; minCapacity))</span>
+<span class="fc" id="L232">                    throw new InconsistencyException();</span>
+<span class="fc" id="L233">                lastTP++;</span>
+<span class="fc" id="L234">                resetTP(lastTP, t, profileMin[lastTP - 1], profileMax[lastTP - 1], nOverlap[lastTP - 1]);</span>
             }
 
-<span class="pc bpc" id="L238" title="1 of 5 branches missed.">            switch (event.getType()) {</span>
+<span class="pc bpc" id="L237" title="1 of 5 branches missed.">            switch (event.getType()) {</span>
                 case START_MIN -&gt; {
-<span class="fc" id="L240">                    profileMin[lastTP] += Math.min(act.getHeightMin(), 0);</span>
-<span class="fc" id="L241">                    profileMax[lastTP] += Math.max(act.getHeightMax(), 0);</span>
-<span class="fc" id="L242">                    actToStartMinTp[event.getActIdx()] = lastTP;</span>
-<span class="fc" id="L243">                }</span>
+<span class="fc" id="L239">                    profileMin[lastTP] += Math.min(act.getHeightMin(), 0);</span>
+<span class="fc" id="L240">                    profileMax[lastTP] += Math.max(act.getHeightMax(), 0);</span>
+<span class="fc" id="L241">                    actToStartMinTp[event.getActIdx()] = lastTP;</span>
+<span class="fc" id="L242">                }</span>
                 case END_MAX -&gt; {
-<span class="fc" id="L245">                    profileMin[lastTP] -= Math.min(act.getHeightMin(), 0);</span>
-<span class="fc" id="L246">                    profileMax[lastTP] -= Math.max(act.getHeightMax(), 0);</span>
-<span class="fc" id="L247">                    actToEndMaxTp[event.getActIdx()] = lastTP;</span>
-<span class="fc" id="L248">                }</span>
+<span class="fc" id="L244">                    profileMin[lastTP] -= Math.min(act.getHeightMin(), 0);</span>
+<span class="fc" id="L245">                    profileMax[lastTP] -= Math.max(act.getHeightMax(), 0);</span>
+<span class="fc" id="L246">                    actToEndMaxTp[event.getActIdx()] = lastTP;</span>
+<span class="fc" id="L247">                }</span>
                 case START_MAX -&gt; {
-<span class="fc" id="L250">                    profileMin[lastTP] += Math.max(act.getHeightMin(), 0);</span>
-<span class="fc" id="L251">                    profileMax[lastTP] += Math.min(act.getHeightMax(), 0);</span>
-<span class="fc" id="L252">                    nOverlap[lastTP]++;</span>
-<span class="fc" id="L253">                }</span>
+<span class="fc" id="L249">                    profileMin[lastTP] += Math.max(act.getHeightMin(), 0);</span>
+<span class="fc" id="L250">                    profileMax[lastTP] += Math.min(act.getHeightMax(), 0);</span>
+<span class="fc" id="L251">                    nOverlap[lastTP]++;</span>
+<span class="fc" id="L252">                }</span>
                 case END_MIN -&gt; {
-<span class="fc" id="L255">                    profileMin[lastTP] -= Math.max(act.getHeightMin(), 0);</span>
-<span class="fc" id="L256">                    profileMax[lastTP] -= Math.min(act.getHeightMax(), 0);</span>
-<span class="fc" id="L257">                    nOverlap[lastTP]--;</span>
+<span class="fc" id="L254">                    profileMin[lastTP] -= Math.max(act.getHeightMin(), 0);</span>
+<span class="fc" id="L255">                    profileMax[lastTP] -= Math.min(act.getHeightMax(), 0);</span>
+<span class="fc" id="L256">                    nOverlap[lastTP]--;</span>
                 }
             }
         }
-<span class="fc" id="L261">    }</span>
+<span class="fc" id="L260">    }</span>
 
     // Timetabling filtering:
     protected void timeTabling(int n) {
-<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L266">            int actIdx = active[i];</span>
-<span class="fc" id="L267">            Activity act = activities[actIdx];</span>
-<span class="fc bfc" id="L268" title="All 4 branches covered.">            if (!act.isFixed() &amp;&amp; act.interval().lengthMax() &gt; 0) {</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L265">            int actIdx = active[i];</span>
+<span class="fc" id="L266">            Activity act = activities[actIdx];</span>
+<span class="fc bfc" id="L267" title="All 4 branches covered.">            if (!act.isFixed() &amp;&amp; act.interval().lengthMax() &gt; 0) {</span>
                 //Forward check until fixed part or end min of activity:
-<span class="fc" id="L270">                int tpForward = actToStartMinTp[actIdx];</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">                while (time[tpForward] &lt; Math.min(act.getStartMax(), act.getEndMin())) {</span>
+<span class="fc" id="L269">                int tpForward = actToStartMinTp[actIdx];</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                while (time[tpForward] &lt; Math.min(act.getStartMax(), act.getEndMin())) {</span>
                     // if by forcing the task, the profile does not intersect the capacity range
                     // then the task is pushed to the next time point:
-<span class="fc bfc" id="L274" title="All 2 branches covered.">                    if ((profileMin[tpForward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
-<span class="fc bfc" id="L275" title="All 2 branches covered.">                            (profileMax[tpForward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">                    if ((profileMin[tpForward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                            (profileMax[tpForward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
                     ) {
-<span class="fc" id="L277">                        act.setStartMin(getEnd(tpForward));</span>
+<span class="fc" id="L276">                        act.setStartMin(getEnd(tpForward));</span>
                     } else {
-<span class="fc bfc" id="L279" title="All 2 branches covered.">                        if (mandatoryActive) checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                        if (mandatoryActive) checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
                     }
-<span class="fc" id="L281">                    tpForward++;</span>
+<span class="fc" id="L280">                    tpForward++;</span>
                 }
 
                 //Backward check until fixed part or start max of activity:
-<span class="fc" id="L285">                int tpBackward = actToEndMaxTp[actIdx] - 1;</span>
-<span class="fc bfc" id="L286" title="All 4 branches covered.">                while (tpBackward &gt;= 0 &amp;&amp; getEnd(tpBackward) &gt; Math.max(act.getEndMin(), act.getStartMax())) {</span>
+<span class="fc" id="L284">                int tpBackward = actToEndMaxTp[actIdx] - 1;</span>
+<span class="fc bfc" id="L285" title="All 4 branches covered.">                while (tpBackward &gt;= 0 &amp;&amp; getEnd(tpBackward) &gt; Math.max(act.getEndMin(), act.getStartMax())) {</span>
                     // if by forcing the task, the profile does not intersect the capacity range
                     // then the task is pushed to the previous time point:
-<span class="fc bfc" id="L289" title="All 2 branches covered.">                    if ((profileMin[tpBackward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
-<span class="fc bfc" id="L290" title="All 2 branches covered.">                            (profileMax[tpBackward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                    if ((profileMin[tpBackward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">                            (profileMax[tpBackward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
                     ) {
-<span class="fc" id="L292">                        act.setEndMax(time[tpBackward]);</span>
+<span class="fc" id="L291">                        act.setEndMax(time[tpBackward]);</span>
                     } else {
-<span class="fc bfc" id="L294" title="All 2 branches covered.">                        if (mandatoryActive) checkIfMandatory(actIdx, tpBackward); //Checking if activity is mandatory</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                        if (mandatoryActive) checkIfMandatory(actIdx, tpBackward); //Checking if activity is mandatory</span>
                     }
-<span class="fc" id="L296">                    tpBackward--;</span>
+<span class="fc" id="L295">                    tpBackward--;</span>
                 }
 
-<span class="fc bfc" id="L299" title="All 2 branches covered.">                if (!simpleCumulative) {</span>
-<span class="fc bfc" id="L300" title="All 2 branches covered.">                    if (act.hasFixedPart()) {</span>
-<span class="fc" id="L301">                        int cmax = act.getHeightMax(); int cmin = act.getHeightMin();</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                if (!simpleCumulative) {</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                    if (act.hasFixedPart()) {</span>
+<span class="fc" id="L300">                        int cmax = act.getHeightMax(); int cmin = act.getHeightMin();</span>
                         //Checking fixed part of activity:
-<span class="pc bpc" id="L303" title="1 of 4 branches missed.">                        while (!act.isAbsent() &amp;&amp; time[tpForward] &lt; act.getEndMin()) {</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">                            if (mandatoryActive) {</span>
-<span class="fc bfc" id="L305" title="All 2 branches covered.">                                if (act.isOptional())</span>
-<span class="fc" id="L306">                                    checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
+<span class="pc bpc" id="L302" title="1 of 4 branches missed.">                        while (!act.isAbsent() &amp;&amp; time[tpForward] &lt; act.getEndMin()) {</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">                            if (mandatoryActive) {</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">                                if (act.isOptional())</span>
+<span class="fc" id="L305">                                    checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
                             }
                             // Adjusting height:
-<span class="fc" id="L309">                            adjustHeightOnFixedPart(actIdx, tpForward, cmin, cmax);</span>
-<span class="fc" id="L310">                            tpForward++;</span>
+<span class="fc" id="L308">                            adjustHeightOnFixedPart(actIdx, tpForward, cmin, cmax);</span>
+<span class="fc" id="L309">                            tpForward++;</span>
                         }
-<span class="fc" id="L312">                    } else {</span>
-<span class="fc" id="L313">                        long maxH = Long.MIN_VALUE; //Current maximum available height</span>
-<span class="fc" id="L314">                        long minH = Long.MAX_VALUE; //Current minimum available height</span>
-<span class="fc bfc" id="L315" title="All 2 branches covered.">                        if (act.getLengthMin() &gt;= 1) {</span>
+<span class="fc" id="L311">                    } else {</span>
+<span class="fc" id="L312">                        long maxH = Long.MIN_VALUE; //Current maximum available height</span>
+<span class="fc" id="L313">                        long minH = Long.MAX_VALUE; //Current minimum available height</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                        if (act.getLengthMin() &gt;= 1) {</span>
                             //Checking max and min height at previous timePoint (start of MOI):
-<span class="pc bpc" id="L317" title="1 of 2 branches missed.">                            maxH = tpForward &gt; 0 ? maxCapacity - ((long) profileMin[tpForward - 1] - Math.min(act.getHeightMin(), 0L)) : Long.MIN_VALUE;</span>
-<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                            minH = tpForward &gt; 0 ? minCapacity - ((long) profileMax[tpForward - 1] - Math.max(act.getHeightMax(), 0L)) : Long.MAX_VALUE;</span>
+<span class="pc bpc" id="L316" title="1 of 2 branches missed.">                            maxH = tpForward &gt; 0 ? maxCapacity - ((long) profileMin[tpForward - 1] - Math.min(act.getHeightMin(), 0L)) : Long.MIN_VALUE;</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">                            minH = tpForward &gt; 0 ? minCapacity - ((long) profileMax[tpForward - 1] - Math.max(act.getHeightMax(), 0L)) : Long.MAX_VALUE;</span>
                         }
 
                         // Last time at which the act can start and span until now without obstruction:
                         // (used to compute max length)
-<span class="fc" id="L323">                        int currentStart = act.getStartMin();</span>
-<span class="fc" id="L324">                        int maxL = 0; //Current maximum length</span>
+<span class="fc" id="L322">                        int currentStart = act.getStartMin();</span>
+<span class="fc" id="L323">                        int maxL = 0; //Current maximum length</span>
 
                         //Checking free part of activity:
-<span class="pc bpc" id="L327" title="1 of 4 branches missed.">                        while (!act.isAbsent() &amp;&amp; time[tpForward] &lt; act.getStartMax()) {</span>
-<span class="fc" id="L328">                            maxL = Math.max(maxL, time[tpForward] - currentStart); //Updating max length</span>
+<span class="pc bpc" id="L326" title="1 of 4 branches missed.">                        while (!act.isAbsent() &amp;&amp; time[tpForward] &lt; act.getStartMax()) {</span>
+<span class="fc" id="L327">                            maxL = Math.max(maxL, time[tpForward] - currentStart); //Updating max length</span>
                             //If obstruction, moving current start to next time point:
-<span class="fc bfc" id="L330" title="All 2 branches covered.">                            if ((profileMin[tpForward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
-<span class="fc bfc" id="L331" title="All 2 branches covered.">                                    (profileMax[tpForward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
-<span class="fc" id="L332">                            ) currentStart = getEnd(tpForward);</span>
-<span class="fc bfc" id="L333" title="All 2 branches covered.">                            else if (mandatoryActive)</span>
-<span class="fc" id="L334">                                checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
-<span class="fc bfc" id="L335" title="All 2 branches covered.">                            if (act.getLengthMin() &gt;= 1) {</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">                            if ((profileMin[tpForward] + Math.max(act.getHeightMin(), 0) &gt; maxCapacity) ||</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">                                    (profileMax[tpForward] + Math.min(act.getHeightMax(), 0) &lt; minCapacity)</span>
+<span class="fc" id="L331">                            ) currentStart = getEnd(tpForward);</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">                            else if (mandatoryActive)</span>
+<span class="fc" id="L333">                                checkIfMandatory(actIdx, tpForward); //Checking if activity is mandatory</span>
+<span class="fc bfc" id="L334" title="All 2 branches covered.">                            if (act.getLengthMin() &gt;= 1) {</span>
                                 //Updating min &amp; max available heights:
-<span class="fc" id="L337">                                maxH = Math.max(maxH, maxCapacity - ((long) profileMin[tpForward] - Math.min(act.getHeightMin(), 0L)));</span>
-<span class="fc" id="L338">                                minH = Math.min(minH, minCapacity - ((long) profileMax[tpForward] - Math.max(act.getHeightMax(), 0L)));</span>
+<span class="fc" id="L336">                                maxH = Math.max(maxH, maxCapacity - ((long) profileMin[tpForward] - Math.min(act.getHeightMin(), 0L)));</span>
+<span class="fc" id="L337">                                minH = Math.min(minH, minCapacity - ((long) profileMax[tpForward] - Math.max(act.getHeightMax(), 0L)));</span>
                             }
-<span class="fc" id="L340">                            tpForward++;</span>
+<span class="fc" id="L339">                            tpForward++;</span>
                         }
 
                         //Updating min &amp; max available heights at next timepoint if necessary:
-<span class="fc bfc" id="L344" title="All 4 branches covered.">                        if(time[tpForward] == act.getStartMax() &amp;&amp; act.getLengthMin() &gt;= 1) {</span>
-<span class="fc" id="L345">                            maxH = Math.max(maxH, maxCapacity - ((long) profileMin[tpForward] - Math.min(act.getHeightMin(), 0L)));</span>
-<span class="fc" id="L346">                            minH = Math.min(minH, minCapacity - ((long) profileMax[tpForward] - Math.max(act.getHeightMax(), 0L)));</span>
+<span class="fc bfc" id="L343" title="All 4 branches covered.">                        if(time[tpForward] == act.getStartMax() &amp;&amp; act.getLengthMin() &gt;= 1) {</span>
+<span class="fc" id="L344">                            maxH = Math.max(maxH, maxCapacity - ((long) profileMin[tpForward] - Math.min(act.getHeightMin(), 0L)));</span>
+<span class="fc" id="L345">                            minH = Math.min(minH, minCapacity - ((long) profileMax[tpForward] - Math.max(act.getHeightMax(), 0L)));</span>
                         }
 
-<span class="fc bfc" id="L349" title="All 2 branches covered.">                        if (act.getLengthMin() &gt;= 1) {</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">                        if (act.getLengthMin() &gt;= 1) {</span>
                             // Adjusting height:
                             // (Necessary even if height is fixed as height adjustment will remove task if not possible)
-<span class="fc" id="L352">                            act.setHeightMax((int) Math.min(act.getHeightMax(), maxH));</span>
-<span class="fc" id="L353">                            act.setHeightMin((int) Math.max(act.getHeightMin(), minH));</span>
+<span class="fc" id="L351">                            act.setHeightMax((int) Math.min(act.getHeightMax(), maxH));</span>
+<span class="fc" id="L352">                            act.setHeightMin((int) Math.max(act.getHeightMin(), minH));</span>
                         }
 
                         //Adjusting maximum length:
-<span class="fc" id="L357">                        maxL = Math.max(maxL, act.getEndMax() - currentStart);</span>
-<span class="fc" id="L358">                        act.setLengthMax(Math.min(act.getLengthMax(), maxL));</span>
+<span class="fc" id="L356">                        maxL = Math.max(maxL, act.getEndMax() - currentStart);</span>
+<span class="fc" id="L357">                        act.setLengthMax(Math.min(act.getLengthMax(), maxL));</span>
                     }
                 }
             }
         }
-<span class="fc" id="L363">    }</span>
+<span class="fc" id="L362">    }</span>
 
     // Checks if the activity is mandatory:
     // if by not scheduling the task, the profile does not intersect the capacity range
     // then the task is forced to span the time point
     protected void checkIfMandatory(int actIdx, int tp) {
-<span class="fc" id="L369">        Activity act = activities[actIdx];</span>
-<span class="fc" id="L370">        long minCapaDeficit = minCapacity - ((long) profileMax[tp] - Math.max(act.getHeightMax(), 0L));</span>
-<span class="fc" id="L371">        long maxCapaOverload = maxCapacity - ((long) profileMin[tp] - Math.min(act.getHeightMin(), 0L));</span>
+<span class="fc" id="L368">        Activity act = activities[actIdx];</span>
+<span class="fc" id="L369">        long minCapaDeficit = minCapacity - ((long) profileMax[tp] - Math.max(act.getHeightMax(), 0L));</span>
+<span class="fc" id="L370">        long maxCapaOverload = maxCapacity - ((long) profileMin[tp] - Math.min(act.getHeightMin(), 0L));</span>
 
 
 
 
         // If the task is detected mandatory:
-<span class="fc bfc" id="L377" title="All 6 branches covered.">        if (nOverlap[tp] &gt; 0 &amp;&amp; (minCapaDeficit &gt; 0 || maxCapaOverload &lt; 0)) {</span>
+<span class="fc bfc" id="L376" title="All 6 branches covered.">        if (nOverlap[tp] &gt; 0 &amp;&amp; (minCapaDeficit &gt; 0 || maxCapaOverload &lt; 0)) {</span>
             // Ensure it is run during the current time point:
-<span class="fc" id="L379">            act.setPresent();</span>
-<span class="fc" id="L380">            act.setStartMax(time[tp]);</span>
-<span class="fc" id="L381">            act.setEndMin(getEnd(tp));</span>
+<span class="fc" id="L378">            act.setPresent();</span>
+<span class="fc" id="L379">            act.setStartMax(time[tp]);</span>
+<span class="fc" id="L380">            act.setEndMin(getEnd(tp));</span>
             // (length min, start min and end max are also updated when setting start max and end min).
 
             // Ensure the minimum or maximum height of the task covers the profile deficit or overload:
-<span class="fc bfc" id="L385" title="All 2 branches covered.">            if (minCapaDeficit &gt; 0) act.setHeightMin((int) Math.max(minCapaDeficit, act.getHeightMin()));</span>
-<span class="fc bfc" id="L386" title="All 2 branches covered.">            if (maxCapaOverload &lt; 0) act.setHeightMax((int) Math.min(maxCapaOverload, act.getHeightMax()));</span>
+<span class="fc bfc" id="L384" title="All 2 branches covered.">            if (minCapaDeficit &gt; 0) act.setHeightMin((int) Math.max(minCapaDeficit, act.getHeightMin()));</span>
+<span class="fc bfc" id="L385" title="All 2 branches covered.">            if (maxCapaOverload &lt; 0) act.setHeightMax((int) Math.min(maxCapaOverload, act.getHeightMax()));</span>
         }
-<span class="fc" id="L388">    }</span>
+<span class="fc" id="L387">    }</span>
 
     // if profileMax &gt; maxCapacity and we are on a fixed-part of the task, we can reduce its height
     // perform computation on longs to avoid overflow
     protected void adjustHeightOnFixedPart(int actIdx, int tp, int cmin, int cmax) {
-<span class="fc" id="L393">        Activity act = activities[actIdx];</span>
-<span class="fc bfc" id="L394" title="All 2 branches covered.">        if (act.hasFixedPartAt(time[tp])) {</span>
-<span class="fc bfc" id="L395" title="All 2 branches covered.">            long minH = minCapacity - ((long) profileMax[tp] - Math.max(cmax, 0L) - (isIncludedInProfileAt(actIdx, time[tp]) ? Math.min(cmax, 0L) : 0L));</span>
-<span class="fc bfc" id="L396" title="All 2 branches covered.">            long maxH = maxCapacity - ((long) profileMin[tp] - Math.min(cmin, 0L) - (isIncludedInProfileAt(actIdx, time[tp]) ? Math.max(cmin, 0L) : 0L));</span>
+<span class="fc" id="L392">        Activity act = activities[actIdx];</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        if (act.hasFixedPartAt(time[tp])) {</span>
+<span class="fc bfc" id="L394" title="All 2 branches covered.">            long minH = minCapacity - ((long) profileMax[tp] - Math.max(cmax, 0L) - (isIncludedInProfileAt(actIdx, time[tp]) ? Math.min(cmax, 0L) : 0L));</span>
+<span class="fc bfc" id="L395" title="All 2 branches covered.">            long maxH = maxCapacity - ((long) profileMin[tp] - Math.min(cmin, 0L) - (isIncludedInProfileAt(actIdx, time[tp]) ? Math.max(cmin, 0L) : 0L));</span>
 
 
-<span class="fc" id="L399">            act.setHeightMin((int) Math.max(minH, act.getHeightMin()));</span>
-<span class="fc" id="L400">            act.setHeightMax((int) Math.min(maxH, act.getHeightMax()));</span>
+<span class="fc" id="L398">            act.setHeightMin((int) Math.max(minH, act.getHeightMin()));</span>
+<span class="fc" id="L399">            act.setHeightMax((int) Math.min(maxH, act.getHeightMax()));</span>
         }
-<span class="fc" id="L402">    }</span>
+<span class="fc" id="L401">    }</span>
 
     //Returns end time of time point:
     public int getEnd(int idx) {
-<span class="pc bpc" id="L406" title="1 of 2 branches missed.">        return idx &lt; lastTP ? time[idx + 1] : time[idx];</span>
+<span class="pc bpc" id="L405" title="1 of 2 branches missed.">        return idx &lt; lastTP ? time[idx + 1] : time[idx];</span>
     }
 
     // Resets time point at given index with provided values
     public void resetTP(int idx, int time, int profileMin, int profileMax, int nOverlap) {
-<span class="fc" id="L411">        this.time[idx] = time;</span>
-<span class="fc" id="L412">        this.profileMin[idx] = profileMin;</span>
-<span class="fc" id="L413">        this.profileMax[idx] = profileMax;</span>
-<span class="fc" id="L414">        this.nOverlap[idx] = nOverlap;</span>
-<span class="fc" id="L415">    }</span>
+<span class="fc" id="L410">        this.time[idx] = time;</span>
+<span class="fc" id="L411">        this.profileMin[idx] = profileMin;</span>
+<span class="fc" id="L412">        this.profileMax[idx] = profileMax;</span>
+<span class="fc" id="L413">        this.nOverlap[idx] = nOverlap;</span>
+<span class="fc" id="L414">    }</span>
 
     //Checks if a task fixed part is included in the profile at given time
     public boolean isIncludedInProfileAt(int tsk, int time) {
-<span class="fc bfc" id="L419" title="All 6 branches covered.">        return isPresentInProfile[tsk] &amp;&amp; startMaxInProfile[tsk] &lt;= time &amp;&amp; endMinInProfile[tsk] &gt; time;</span>
+<span class="fc bfc" id="L418" title="All 6 branches covered.">        return isPresentInProfile[tsk] &amp;&amp; startMaxInProfile[tsk] &lt;= time &amp;&amp; endMinInProfile[tsk] &gt; time;</span>
     }
 
-<span class="fc" id="L422">    public enum eventType {</span>
-<span class="fc" id="L423">        START_MIN,</span>
-<span class="fc" id="L424">        START_MAX,</span>
-<span class="fc" id="L425">        END_MIN,</span>
-<span class="fc" id="L426">        END_MAX</span>
+<span class="fc" id="L421">    public enum eventType {</span>
+<span class="fc" id="L422">        START_MIN,</span>
+<span class="fc" id="L423">        START_MAX,</span>
+<span class="fc" id="L424">        END_MIN,</span>
+<span class="fc" id="L425">        END_MAX</span>
     }
 
     /**
@@ -433,48 +432,48 @@ public class GeneralizedCumulativeConstraint extends AbstractCPConstraint {
         private int act;
         private eventType type;
 
-<span class="fc" id="L436">        public Event(int act, eventType type) {</span>
-<span class="fc" id="L437">            this.act = act;</span>
-<span class="fc" id="L438">            this.type = type;</span>
-<span class="fc" id="L439">        }</span>
+<span class="fc" id="L435">        public Event(int act, eventType type) {</span>
+<span class="fc" id="L436">            this.act = act;</span>
+<span class="fc" id="L437">            this.type = type;</span>
+<span class="fc" id="L438">        }</span>
 
         public int getActIdx() {
-<span class="fc" id="L442">            return act;</span>
+<span class="fc" id="L441">            return act;</span>
         }
 
         public Activity getActivity() {
-<span class="fc" id="L446">            return activities[act];</span>
+<span class="fc" id="L445">            return activities[act];</span>
         }
 
         public eventType getType() {
-<span class="fc" id="L450">            return type;</span>
+<span class="fc" id="L449">            return type;</span>
         }
 
         public int getTime() {
-<span class="fc" id="L454">            Activity tsk = getActivity();</span>
-<span class="fc bfc" id="L455" title="All 4 branches covered.">            switch (type) {</span>
+<span class="fc" id="L453">            Activity tsk = getActivity();</span>
+<span class="fc bfc" id="L454" title="All 4 branches covered.">            switch (type) {</span>
                 case START_MAX -&gt; {
-<span class="fc" id="L457">                    return tsk.getStartMax();</span>
+<span class="fc" id="L456">                    return tsk.getStartMax();</span>
                 }
                 case END_MIN -&gt; {
-<span class="fc" id="L460">                    return tsk.getEndMin();</span>
+<span class="fc" id="L459">                    return tsk.getEndMin();</span>
                 }
                 case END_MAX -&gt; {
-<span class="fc" id="L463">                    return tsk.getEndMax();</span>
+<span class="fc" id="L462">                    return tsk.getEndMax();</span>
                 }
                 default -&gt; {
-<span class="fc" id="L466">                    return tsk.getStartMin();</span>
+<span class="fc" id="L465">                    return tsk.getStartMin();</span>
                 }
             }
         }
 
         public void reset(int act, eventType type) {
-<span class="fc" id="L472">            this.act = act;</span>
-<span class="fc" id="L473">            this.type = type;</span>
-<span class="fc" id="L474">        }</span>
+<span class="fc" id="L471">            this.act = act;</span>
+<span class="fc" id="L472">            this.type = type;</span>
+<span class="fc" id="L473">        }</span>
 
         public String toString() {
-<span class="nc" id="L477">            return &quot;(Time : &quot; + this.getTime() + &quot; Type : &quot; + this.type + &quot;)&quot;;</span>
+<span class="nc" id="L476">            return &quot;(Time : &quot; + this.getTime() + &quot; Type : &quot; + this.type + &quot;)&quot;;</span>
         }
     }
 }
