@@ -1725,6 +1725,19 @@ public class CPSeqVarTest extends CPSolverTest {
         assertThrowsExactly(InconsistencyException.class, () -> seqVar.notBetween(seqVar.start(), 2, seqVar.end()));
     }
 
+    @ParameterizedTest
+    @MethodSource("getSeqVar")
+    public void testNotBetweenOnStartOrEndIsNoOp(CPSeqVar seqVar) {
+        seqVar.insert(seqVar.start(), 0);
+        seqVar.insert(0, 1);
+        // start and end are never between two other members
+        seqVar.notBetween(0, seqVar.start(), 1);
+        seqVar.notBetween(0, seqVar.end(), 1);
+        assertEquals(4, seqVar.nNode(MEMBER));
+        assertEquals(8, seqVar.nNode(INSERTABLE));
+        assertTrue(seqVar.hasInsert(0, 2));
+    }
+
 
     private static int fact(int i) {
         if (i <= 1)

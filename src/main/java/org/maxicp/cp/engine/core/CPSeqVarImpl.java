@@ -818,7 +818,8 @@ public class CPSeqVarImpl implements CPSeqVar {
             }
             // only performs the notBetween if the member nodes are following each other
             // if the member nodes are not following each other, no such subsequence can happen anyway
-            if (areFollowing) {
+            // a member node outside the subsequence has nothing to remove (start and end keep a stale nInsert)
+            if (areFollowing && !isNode(node, MEMBER)) {
                 int nInsert = nodes[node].nInsert.value();
                 for (int endPoint = prev; endPoint != succ ;) {
                     if (hasInsert(endPoint, node)) {
