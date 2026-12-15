@@ -95,85 +95,84 @@ public class CPSetVarImpl implements CPSetVar {
 <span class="fc" id="L95">    }</span>
 
     /**
-     * Returns true if the set variable is fixed.
-     * A set variable is fixed if its cardinality is fixed and the number of
-     * included values is equal to the minimum of the cardinality.
+     * Returns true if the set variable is fixed,
+     * that is if no value is still possible.
      *
      * @return true if the set variable is fixed, false otherwise
      */
     public boolean isFixed() {
-<span class="fc bfc" id="L105" title="All 4 branches covered.">        return card.isFixed() &amp;&amp; domain.nIncluded() == card.min();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        return domain.nPossible() == 0;</span>
     }
 
     protected void scheduleAll(StateStack&lt;CPConstraint&gt; constraints) {
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++) {</span>
-<span class="fc" id="L110">            cp.schedule(constraints.get(i));</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++) {</span>
+<span class="fc" id="L109">            cp.schedule(constraints.get(i));</span>
         }
-<span class="fc" id="L112">    }</span>
+<span class="fc" id="L111">    }</span>
 
     public void propagateOnDomainChange(CPConstraint c) {
-<span class="fc" id="L115">        onDomain.push(c);</span>
-<span class="fc" id="L116">    }</span>
+<span class="fc" id="L114">        onDomain.push(c);</span>
+<span class="fc" id="L115">    }</span>
 
     public CPSolver getSolver() {
-<span class="fc" id="L119">        return cp;</span>
+<span class="fc" id="L118">        return cp;</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="nc" id="L124">        return getSolver().getModelProxy();</span>
+<span class="nc" id="L123">        return getSolver().getModelProxy();</span>
     }
 
     public int nIncluded() {
-<span class="fc" id="L128">        return domain.nIncluded();</span>
+<span class="fc" id="L127">        return domain.nIncluded();</span>
     }
 
     public int nPossible() {
-<span class="fc" id="L132">        return domain.nPossible();</span>
+<span class="fc" id="L131">        return domain.nPossible();</span>
     }
 
     public int nExcluded() {
-<span class="fc" id="L136">        return domain.nExcluded();</span>
+<span class="fc" id="L135">        return domain.nExcluded();</span>
     }
 
     public void includeAll() {
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (domain.nPossible() &gt; 0) {</span>
-<span class="fc" id="L141">            domain.includeAllPossible();</span>
-<span class="fc" id="L142">            card.fix(domain.nIncluded());</span>
-<span class="fc" id="L143">            scheduleAll(onDomain);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (domain.nPossible() &gt; 0) {</span>
+<span class="fc" id="L140">            domain.includeAllPossible();</span>
+<span class="fc" id="L141">            card.fix(domain.nIncluded());</span>
+<span class="fc" id="L142">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L145">    }</span>
+<span class="fc" id="L144">    }</span>
 
     public void excludeAll() {
-<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (domain.nPossible() &gt; 0) {</span>
-<span class="fc" id="L149">            domain.excludeAllPossible();</span>
-<span class="fc" id="L150">            card.fix(domain.nIncluded());</span>
-<span class="fc" id="L151">            scheduleAll(onDomain);</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (domain.nPossible() &gt; 0) {</span>
+<span class="fc" id="L148">            domain.excludeAllPossible();</span>
+<span class="fc" id="L149">            card.fix(domain.nIncluded());</span>
+<span class="fc" id="L150">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L153">    }</span>
+<span class="fc" id="L152">    }</span>
 
     public int fillPossible(int[] dest) {
-<span class="fc" id="L156">        return domain.fillPossible(dest);</span>
+<span class="fc" id="L155">        return domain.fillPossible(dest);</span>
     }
 
     public int fillIncluded(int[] dest) {
-<span class="fc" id="L160">        return domain.fillIncluded(dest);</span>
+<span class="fc" id="L159">        return domain.fillIncluded(dest);</span>
     }
 
     public int fillExcluded(int[] dest) {
-<span class="fc" id="L164">        return domain.fillExcluded(dest);</span>
+<span class="fc" id="L163">        return domain.fillExcluded(dest);</span>
     }
 
     public boolean isPossible(int v) {
-<span class="fc" id="L168">        return domain.isPossible(v);</span>
+<span class="fc" id="L167">        return domain.isPossible(v);</span>
     }
 
     public boolean isIncluded(int v) {
-<span class="fc" id="L172">        return domain.isIncluded(v);</span>
+<span class="fc" id="L171">        return domain.isIncluded(v);</span>
     }
 
     public boolean isExcluded(int v) {
-<span class="fc" id="L176">        return domain.isExcluded(v);</span>
+<span class="fc" id="L175">        return domain.isExcluded(v);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
