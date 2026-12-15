@@ -68,61 +68,71 @@ public class MaxiCP implements CPSolver {
 <span class="fc" id="L68">                propagate(propagationQueue.poll());</span>
             }
 <span class="fc" id="L70">        } catch (InconsistencyException e) {</span>
-            // empty the queue and unset the scheduled status
-<span class="fc bfc" id="L72" title="All 2 branches covered.">            while (!propagationQueue.isEmpty())</span>
-<span class="fc" id="L73">                propagationQueue.poll().setScheduled(false);</span>
-<span class="fc" id="L74">            throw e;</span>
-<span class="fc" id="L75">        }</span>
-<span class="fc" id="L76">    }</span>
+<span class="fc" id="L71">            clearPropagationQueue();</span>
+<span class="fc" id="L72">            throw e;</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">    }</span>
+
+    // empty the queue and unset the scheduled status
+    private void clearPropagationQueue() {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        while (!propagationQueue.isEmpty())</span>
+<span class="fc" id="L79">            propagationQueue.poll().setScheduled(false);</span>
+<span class="fc" id="L80">    }</span>
 
     private void propagate(CPConstraint c) {
-<span class="fc" id="L79">        c.setScheduled(false);</span>
-<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (c.isActive()) {</span>
-<span class="fc" id="L81">            c.propagate();</span>
-<span class="fc" id="L82">            c.updateDeltas();</span>
+<span class="fc" id="L83">        c.setScheduled(false);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (c.isActive()) {</span>
+<span class="fc" id="L85">            c.propagate();</span>
+<span class="fc" id="L86">            c.updateDeltas();</span>
         }
-<span class="fc" id="L84">    }</span>
+<span class="fc" id="L88">    }</span>
 
     @Override
     public IntObjective minimize(CPIntVar x) {
-<span class="fc" id="L88">        return new Minimize(x);</span>
+<span class="fc" id="L92">        return new Minimize(x);</span>
     }
 
     @Override
     public IntObjective maximize(CPIntVar x) {
-<span class="fc" id="L93">        return minimize(CPFactory.minus(x));</span>
+<span class="fc" id="L97">        return minimize(CPFactory.minus(x));</span>
     }
 
     @Override
     public void post(CPConstraint c) {
-<span class="fc" id="L98">        post(c, true);</span>
-<span class="fc" id="L99">    }</span>
+<span class="fc" id="L102">        post(c, true);</span>
+<span class="fc" id="L103">    }</span>
 
     @Override
     public void post(CPConstraint c, boolean enforceFixPoint) {
-<span class="fc" id="L103">        c.post();</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (enforceFixPoint) fixPoint();</span>
-<span class="fc" id="L105">    }</span>
+        try {
+<span class="fc" id="L108">            c.post();</span>
+<span class="fc" id="L109">        } catch (InconsistencyException e) {</span>
+            // constraints scheduled by c.post() must not be propagated after the backtrack
+<span class="fc" id="L111">            clearPropagationQueue();</span>
+<span class="fc" id="L112">            throw e;</span>
+<span class="fc" id="L113">        }</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (enforceFixPoint) fixPoint();</span>
+<span class="fc" id="L115">    }</span>
 
     @Override
     public void post(CPBoolVar b) {
-<span class="nc" id="L109">        post(b, true);</span>
-<span class="nc" id="L110">    }</span>
+<span class="nc" id="L119">        post(b, true);</span>
+<span class="nc" id="L120">    }</span>
 
     @Override
     public void post(CPBoolVar b, boolean enforceFixPoint) {
-<span class="fc" id="L114">        b.fix(true);</span>
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        if (enforceFixPoint) fixPoint();</span>
-<span class="fc" id="L116">    }</span>
+<span class="fc" id="L124">        b.fix(true);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (enforceFixPoint) fixPoint();</span>
+<span class="fc" id="L126">    }</span>
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L120">        return modelProxy;</span>
+<span class="fc" id="L130">        return modelProxy;</span>
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L125">        return String.format(&quot;MaxiCP(%s)&quot;, sm);</span>
+<span class="fc" id="L135">        return String.format(&quot;MaxiCP(%s)&quot;, sm);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
