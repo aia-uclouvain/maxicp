@@ -369,6 +369,20 @@ public class ModelingBlackBoxTest {
     }
 
     @Test
+    public void blackBoxDoesNotProveOptimalityFromSetTimesOnNonRegularObjective() {
+        // SetTimes only explores left-shifted schedules: maximizing the makespan is not regular
+        ModelDispatcher model = Factory.makeModelDispatcher();
+        IntervalVar[] tasks = new IntervalVar[]{model.intervalVar(0, 10, 2, true), model.intervalVar(0, 10, 2, true)};
+        model.add(Factory.noOverlap(tasks));
+        IntExpression makespan = Factory.max(Arrays.stream(tasks).map(t -> Factory.endOr(t, 0)).toArray(IntExpression[]::new));
+        Objective obj = model.maximize(makespan);
+
+        ModelingBlackBox.Result res = ModelingBlackBox.optimize(model, obj, 2);
+        assertEquals(10, res.objectiveValue().orElseThrow());
+        assertEquals(SearchStatus.PROVEN_OPTIMAL, res.status());
+    }
+
+    @Test
     public void blackBoxSolvesFlexibleJobShopWithOptionalIntervalsAndAlternative() {
         // 2 jobs, each with 2 operations; 2 machines
         ModelDispatcher model = Factory.makeModelDispatcher();
