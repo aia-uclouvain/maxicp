@@ -874,7 +874,7 @@ public class ConcreteCPModel implements ConcreteModel {
             case Sorted sorted -> {
                 CPIntVar[] x = Arrays.stream(sorted.x()).map(this::getCPVar).toArray(CPIntVar[]::new);
                 CPIntVar[] o = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);
-                CPIntVar[] y = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);
+                CPIntVar[] y = Arrays.stream(sorted.y()).map(this::getCPVar).toArray(CPIntVar[]::new);
                 post(new org.maxicp.cp.engine.constraints.Sorted(x, o, y));
             }
             case Table t -> {
