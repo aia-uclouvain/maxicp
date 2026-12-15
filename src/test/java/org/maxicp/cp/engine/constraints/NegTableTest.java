@@ -144,6 +144,16 @@ public class NegTableTest extends CPSolverTest {
         assertThrowsExactly(InconsistencyException.class, cp::fixPoint);
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testRepeatedVariable(CPSolver cp) {
+        CPIntVar x = CPFactory.makeIntVar(cp, 1, 2);
+        // scope (x, x): both x = 1 and x = 2 are forbidden
+        int[][] table = new int[][]{{1, 1}, {2, 2}, {2, 1}};
+        assertThrowsExactly(InconsistencyException.class,
+                () -> cp.post(new NegTableCT(new CPIntVar[]{x, x}, table)));
+    }
+
     public static Stream<Arguments> getRandomTables(boolean noDuplicates) {
         Random rand = new Random(67292);
         return getRepeatedSolverSuppliers(10)
