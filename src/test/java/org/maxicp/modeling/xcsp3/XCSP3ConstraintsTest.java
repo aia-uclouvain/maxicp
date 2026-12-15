@@ -195,6 +195,30 @@ public class XCSP3ConstraintsTest {
     }
 
     @Test
+    public void testNegativeExtensionWithOnlyStarsIsUnsat() throws Exception {
+        // the conflict (*,*) forbids every assignment
+        String xml = """
+                <instance format="XCSP3" type="CSP">
+                  <variables>
+                    <array id="x" size="[2]"> 0..2 </array>
+                  </variables>
+                  <constraints>
+                    <extension>
+                      <list> x[] </list>
+                      <conflicts> (*,*) </conflicts>
+                    </extension>
+                  </constraints>
+                </instance>
+                """;
+        Path xmlFile = tempDir.resolve("ext_neg_all_stars.xml");
+        Files.writeString(xmlFile, xml);
+        try (XCSP3.XCSP3LoadedInstance instance = XCSP3.load(xmlFile.toString())) {
+            ModelingBlackBox.Result outcome = ModelingBlackBox.solve(instance.md(), instance.decisionVars(), 2);
+            assertTrue(outcome.solution().isEmpty(), "Unexpected solution " + outcome.solution());
+        }
+    }
+
+    @Test
     public void testElement2DAndKnapsack() throws Exception {
         String xml = """
                 <instance format="XCSP3" type="COP">

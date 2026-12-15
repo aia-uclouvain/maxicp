@@ -1392,6 +1392,9 @@ public class XCSP3 extends XCallbacksDecomp {
                     }
                     if (!neqs.isEmpty()) {
                         md.add(Factory.or(neqs.toArray(BoolExpression[]::new)));
+                    } else {
+                        // a tuple made only of stars forbids every assignment
+                        md.add(new InSet(vars[0], ImmutableSet.of(new int[0])));
                     }
                 }
             } else {
