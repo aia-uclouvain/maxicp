@@ -75,6 +75,45 @@ public class SearchStrategiesAndSchedulingLNSTest extends CPSolverTest {
         assertTrue(stats2.numberOfSolutions() >= 1);
     }
 
+    // after postponing t0, the single branch on t1 leaves only postponed tasks: it must fail
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testRawSetTimesDominanceAfterSingleBranch(CPSolver cp) {
+        CPIntervalVar t0 = makeIntervalVar(cp, 0, 10, false, 2);
+        CPIntervalVar t1 = makeIntervalVar(cp, 0, 2, false, 1);
+        DFSearch dfs = makeDfs(cp, SetTimes.setTimes(new CPIntervalVar[]{t0, t1}, i -> i));
+        assertEquals(1, dfs.solve().numberOfSolutions());
+    }
+
+    @Test
+    public void testSetTimesModelingDominanceAfterSingleBranch() throws Exception {
+        try (ModelDispatcher model = Factory.makeModelDispatcher()) {
+            IntervalVar t0 = model.intervalVar(0, 10, 2, true);
+            IntervalVar t1 = model.intervalVar(0, 2, 1, true);
+            model.runCP(cp -> {
+                DFSearch dfs = cp.dfSearch(Searches.setTimes(new IntervalVar[]{t0, t1}));
+                dfs.onSolution(() -> assertTrue(t0.isFixed() && t1.isFixed()));
+                assertEquals(1, dfs.solve().numberOfSolutions());
+            });
+        }
+    }
+
+    @Test
+    public void testSetTimesModelingDominanceWhenLastSelectableTaskIsFixedByPropagation() throws Exception {
+        try (ModelDispatcher model = Factory.makeModelDispatcher()) {
+            IntervalVar b = model.intervalVar(0, 10, 2, true);
+            IntervalVar c = model.intervalVar(0, 10, 1, true);
+            IntervalVar t = model.intervalVar(0, 10, 2, true);
+            // fixing c fixes t, leaving only the postponed task b
+            model.add(Factory.eq(Factory.startOr(t, 0), Factory.plus(Factory.startOr(c, 0), 3)));
+            model.runCP(cp -> {
+                DFSearch dfs = cp.dfSearch(Searches.setTimes(new IntervalVar[]{b, c, t}));
+                dfs.onSolution(() -> assertTrue(b.isFixed() && c.isFixed() && t.isFixed()));
+                assertEquals(1, dfs.solve().numberOfSolutions());
+            });
+        }
+    }
+
     @Test
     public void testRankModelingAndSearchesIntervalBranching() throws Exception {
         try (ModelDispatcher model = Factory.makeModelDispatcher()) {

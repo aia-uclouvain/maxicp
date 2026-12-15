@@ -57,6 +57,9 @@ public class ShortTableCT extends AbstractCPConstraint {
      */
     public ShortTableCT(CPIntVar[] x, int[][] table, int star) {
         super(x[0].getSolver());
+        TableCT.DistinctScope scope = TableCT.DistinctScope.of(x, table, true, star);
+        x = scope.x();
+        table = scope.table();
         this.scpSize = x.length;
         // variables with offset (min dom = 0)
         this.offx = new CPIntVar[this.scpSize];

@@ -107,6 +107,15 @@ public class GeneralizedCumulativeAlgosTest extends CPSolverTest {
 
     @ParameterizedTest
     @MethodSource("getSolver")
+    public void testBaseLineOverloadAtNegativeTimes(CPSolver cp) {
+        Activity a1 = new Activity(makeIntervalVar(cp, -5, -5, -4, -4, 1, 1, false), makeIntVar(cp, 2, 2));
+        Activity a2 = new Activity(makeIntervalVar(cp, -5, -5, -4, -4, 1, 1, false), makeIntVar(cp, 2, 2));
+        assertThrows(InconsistencyException.class,
+                () -> cp.post(new GeneralizedCumulativeConstraintBaseLine(new Activity[]{a1, a2}, 3)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
     public void testBaseLineForwardAndBackwardPushing(CPSolver cp) {
         Activity fixedLeft = new Activity(makeIntervalVar(cp, false, 3), makeIntVar(cp, 2, 2));
         fixedLeft.interval().setStart(0);

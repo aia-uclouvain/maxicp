@@ -47,6 +47,8 @@ public class SetTimesModeling implements Supplier<Runnable[]> {
         // select task with minimum est
         OptionalInt taskCandidate = validTaskWithMinEst();
         if (taskCandidate.isEmpty()) { // no task suitable for selection
+            if (!selectableTasks.isEmpty()) // only postponed unfixed tasks remain: dominated
+                throw InconsistencyException.INCONSISTENCY;
             return EMPTY;
         }
         int task = taskCandidate.getAsInt();
@@ -63,6 +65,7 @@ public class SetTimesModeling implements Supplier<Runnable[]> {
                 return branch(() -> {
                     model.add(start(taskInterval, est));
                     selectableTasks.remove(task);
+                    dominanceCheck();
                 });
             } else {
                 return branch(() -> {

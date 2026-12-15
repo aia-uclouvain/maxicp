@@ -456,4 +456,40 @@ class NoOverlapWithPositionTest extends CPSolverTest {
         SearchStatistics stats = dfs.solve();
         assertEquals(24, stats.numberOfSolutions());
     }
+
+    /**
+     * Helper: create present intervals fixed at the given starts and lengths.
+     */
+    private CPIntervalVar[] makeFixedIntervals(CPSolver cp, int[] start, int[] length) {
+        CPIntervalVar[] intervals = new CPIntervalVar[start.length];
+        for (int i = 0; i < start.length; i++) {
+            int end = start[i] + length[i];
+            intervals[i] = makeIntervalVar(cp, start[i], start[i], end, end, length[i], length[i], false);
+        }
+        return intervals;
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testTransitionsAbsorbedByIdleTime(CPSolver cp) {
+        // [0,1), [10,11), [16,17) with transitions 5: the gaps (9 and 5) absorb the transitions
+        int[][] trans = {{0, 5, 5}, {5, 0, 5}, {5, 5, 0}};
+        CPIntervalVar[] intervals = makeFixedIntervals(cp, new int[]{0, 10, 16}, new int[]{1, 1, 1});
+        CPIntVar[] posOfInterval = CPFactory.makeIntVarArray(cp, 3, 3);
+        CPIntVar[] intervalInPos = CPFactory.makeIntVarArray(cp, 3, 3);
+        cp.post(new NoOverlapWithPosition(intervals, posOfInterval, intervalInPos, trans));
+        for (int i = 0; i < 3; i++)
+            assertEquals(i, posOfInterval[i].min());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testNegativeTimes(CPSolver cp) {
+        CPIntervalVar[] intervals = makeFixedIntervals(cp, new int[]{-5, -3}, new int[]{1, 1});
+        CPIntVar[] posOfInterval = CPFactory.makeIntVarArray(cp, 2, 2);
+        CPIntVar[] intervalInPos = CPFactory.makeIntVarArray(cp, 2, 2);
+        cp.post(new NoOverlapWithPosition(intervals, posOfInterval, intervalInPos));
+        for (int i = 0; i < 2; i++)
+            assertEquals(i, posOfInterval[i].min());
+    }
 }

@@ -241,9 +241,8 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
      *
      * @param prev member after which the node will be inserted.
      * @param node node inserted in the sequence.
-     * @throws InconsistencyException if the insertion is invalid ({@code !hasInsert(prev, node)}).
-     * @throws IllegalArgumentException if prev and node are two member nodes that are not consecutive
-     *      ({@code isNode(prev, MEMBER) && isNode(node, MEMBER) && memberAfter(prev) != node})
+     * @throws InconsistencyException if the insertion is invalid ({@code !hasInsert(prev, node)}),
+     *      unless prev and node are two member nodes with node visited after prev (then nothing is done)
      */
     void insert(int prev, int node);
 
