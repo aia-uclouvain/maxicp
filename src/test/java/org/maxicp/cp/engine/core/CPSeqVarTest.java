@@ -1214,7 +1214,7 @@ public class CPSeqVarTest extends CPSolverTest {
     public void throwInconsistencyDoubleInsert(CPSeqVar seqVar) {
         seqVar.insert(start, 4);
         seqVar.insert(start, 8); // sequence: start -> 8 -> 4 -> end
-        assertThrowsExactly(IllegalArgumentException.class, () -> seqVar.insert(4, 8));
+        assertThrowsExactly(InconsistencyException.class, () -> seqVar.insert(4, 8));
     }
 
     @ParameterizedTest
