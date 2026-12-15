@@ -2100,15 +2100,13 @@ public class XCSP3 extends XCallbacksDecomp {
     public void buildCtrBinPacking(String id, XVariables.XVarInteger[] list, int[] sizes, int[] capacities,
             boolean load) {
         addToDV(list);
+        // limits are indexed from 0: the value of x[i] is the bin index
         IntExpression[] x = $(list);
-        int minBin = Arrays.stream(x).mapToInt(IntExpression::min).min().orElse(0);
-        IntExpression[] shifted = minBin == 0 ? x
-                : Arrays.stream(x).map(v -> Factory.minus(v, minBin)).toArray(IntExpression[]::new);
         IntExpression[] loads = new IntExpression[capacities.length];
         for (int b = 0; b < capacities.length; b++) {
             loads[b] = load ? md.intVar(capacities[b], capacities[b]) : md.intVar(0, capacities[b]);
         }
-        md.add(new BinPacking(shifted, sizes, loads));
+        md.add(new BinPacking(x, sizes, loads));
     }
 
     @Override
@@ -2116,13 +2114,11 @@ public class XCSP3 extends XCallbacksDecomp {
             XVariables.XVarInteger[] loads, boolean load) {
         addToDV(list);
         addToDV(loads);
+        // loads are indexed from 0: the value of x[i] is the bin index
         IntExpression[] x = $(list);
-        int minBin = Arrays.stream(x).mapToInt(IntExpression::min).min().orElse(0);
-        IntExpression[] shifted = minBin == 0 ? x
-                : Arrays.stream(x).map(v -> Factory.minus(v, minBin)).toArray(IntExpression[]::new);
         IntExpression[] $loads = $(loads);
         if (load) {
-            md.add(new BinPacking(shifted, sizes, $loads));
+            md.add(new BinPacking(x, sizes, $loads));
         } else {
             int maxLoad = Arrays.stream(sizes).sum();
             IntExpression[] actualLoads = new IntExpression[$loads.length];
@@ -2130,7 +2126,7 @@ public class XCSP3 extends XCallbacksDecomp {
                 actualLoads[b] = md.intVar(0, maxLoad);
                 md.add(Factory.le(actualLoads[b], $loads[b]));
             }
-            md.add(new BinPacking(shifted, sizes, actualLoads));
+            md.add(new BinPacking(x, sizes, actualLoads));
         }
     }
 
