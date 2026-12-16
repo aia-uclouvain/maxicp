@@ -61,10 +61,11 @@ public class Distance extends AbstractCPConstraint {
 
     @Override
     public void post() {
-        propagate();
+        // register before filtering, so that a sequence fixed while posting is propagated
         seqVar.propagateOnInsert(this);
         seqVar.propagateOnFix(this);
         totalDist.propagateOnBoundChange(this);
+        propagate();
     }
 
     @Override
