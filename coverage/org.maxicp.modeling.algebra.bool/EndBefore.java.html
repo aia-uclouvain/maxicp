@@ -15,24 +15,24 @@ import java.util.function.Function;
 <span class="fc" id="L15">public record EndBefore(IntervalVar intervalVar, IntExpression end) implements SymbolicBoolExpression, NonLeafExpressionNode {</span>
 
     public EndBefore(IntervalVar intervalVar, int end) {
-<span class="nc" id="L18">        this(intervalVar, new Constant(intervalVar.getModelProxy(), end));</span>
-<span class="nc" id="L19">    }</span>
+<span class="fc" id="L18">        this(intervalVar, new Constant(intervalVar.getModelProxy(), end));</span>
+<span class="fc" id="L19">    }</span>
     
     @Override
     public boolean defaultEvaluateBool() throws VariableNotFixedException {
-<span class="nc bnc" id="L23" title="All 2 branches missed.">        if (isTriviallyTrue())</span>
-<span class="nc" id="L24">            return true;</span>
-<span class="nc bnc" id="L25" title="All 2 branches missed.">        if (isTriviallyFalse())</span>
-<span class="nc" id="L26">            return false;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (isTriviallyTrue())</span>
+<span class="fc" id="L24">            return true;</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (isTriviallyFalse())</span>
+<span class="fc" id="L26">            return false;</span>
 <span class="nc" id="L27">        throw new VariableNotFixedException();</span>
     }
 
-    private boolean isTriviallyTrue() { // end(a) &lt; end
-<span class="nc bnc" id="L31" title="All 4 branches missed.">        return intervalVar.isPresent() &amp;&amp; intervalVar.endMax() &lt; end.min();</span>
+    private boolean isTriviallyTrue() { // end(a) &lt;= end
+<span class="pc bpc" id="L31" title="1 of 4 branches missed.">        return intervalVar.isPresent() &amp;&amp; intervalVar.endMax() &lt;= end.min();</span>
     }
 
-    private boolean isTriviallyFalse() { // end(a) &gt;= end
-<span class="nc bnc" id="L35" title="All 4 branches missed.">        return intervalVar.isPresent() &amp;&amp; intervalVar.endMin() &gt;= end.max();</span>
+    private boolean isTriviallyFalse() { // end(a) &gt; end
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        return intervalVar.isPresent() &amp;&amp; intervalVar.endMin() &gt; end.max();</span>
     }
 
     @Override
@@ -46,7 +46,7 @@ import java.util.function.Function;
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="nc" id="L49">        return List.of(intervalVar, end);</span>
+<span class="fc" id="L49">        return List.of(intervalVar, end);</span>
     }
 
     @Override
