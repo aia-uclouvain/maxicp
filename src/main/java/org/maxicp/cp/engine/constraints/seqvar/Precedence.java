@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 /**
  * Precedence constraint on a sequence variable ({@link CPSeqVar}), ensuring that a given list of nodes
@@ -123,7 +123,7 @@ public class Precedence extends AbstractCPConstraint {
                 if (idx == nMember) {
                     // all member nodes have been evaluated without encountering the node 'visit'
                     // this means that the order is not respected here
-                    throw INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
                 if (nCommon == order.length) {
                     setActive(false);

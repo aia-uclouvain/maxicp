@@ -710,7 +710,7 @@ public final class Searches {
             }
             if (bestValue == null) {
                 // all values of x appear to be inconsistent
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
             return bestValue;
         };

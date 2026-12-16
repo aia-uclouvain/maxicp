@@ -54,7 +54,7 @@ public class SetTimes {
             CPIntervalVar start = intervals[taskId];
             int est = start.startMin();
             if (existsPostponedForever(est)) {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             } else {
                 int lct = intervals[taskId].endMax();
                 // select the minimum ect of a task that is not taskId and has an ect greater than lct,
@@ -158,7 +158,7 @@ public class SetTimes {
                 failed = oldEst[taskId].value() >= intervals[taskId].startMin() /*&& durations[taskId].max() != 0*/;
             }
             if (failed) {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
         }
     }

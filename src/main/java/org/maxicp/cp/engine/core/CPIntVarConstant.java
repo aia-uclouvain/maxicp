@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.function.Consumer;
 
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 public class CPIntVarConstant implements CPIntVar{
 
@@ -98,25 +98,25 @@ public class CPIntVarConstant implements CPIntVar{
     @Override
     public void remove(int v) {
         if (v == value)
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
     }
 
     @Override
     public void fix(int v) {
         if (v != value)
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
     }
 
     @Override
     public void removeBelow(int v) {
         if (v > value)
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
     }
 
     @Override
     public void removeAbove(int v) {
         if (v < value)
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
     }
 
     @Override

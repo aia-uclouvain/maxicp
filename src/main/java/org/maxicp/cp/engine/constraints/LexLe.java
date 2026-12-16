@@ -79,7 +79,7 @@ public class LexLe extends AbstractCPConstraint {
 
             if (a == n) {
                 if (strict) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
                 setActive(false);
                 return;

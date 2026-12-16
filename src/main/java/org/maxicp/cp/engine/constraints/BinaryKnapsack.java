@@ -218,7 +218,7 @@ public class BinaryKnapsack extends AbstractCPConstraint {
         if (nb.value() <= 2)
             return;
         if (noSumPossible(c.min() - rcap.value(), c.max() - rcap.value()))
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
 
         if (pruneMore) {
             int lastsize = -1;

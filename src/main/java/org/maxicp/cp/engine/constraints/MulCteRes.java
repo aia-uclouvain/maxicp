@@ -86,7 +86,7 @@ public class MulCteRes extends AbstractCPConstraint {
                 }
             }
             else {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
         }
         else { // c != 0

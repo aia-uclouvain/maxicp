@@ -10,7 +10,7 @@ import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPBoolVar;
 import org.maxicp.state.StateInt;
 
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 /**
  * Logical or constraint {@code  x1 or x2 or ... xn}
@@ -66,7 +66,7 @@ public class Or extends AbstractCPConstraint { // x1 or x2 or ... xn
         wR.setValue(i);
 
         if (wL.value() > wR.value()) {
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
         } else if (wL.value() == wR.value()) { // only one unassigned var
             x[wL.value()].fix(true);
             setActive(false);

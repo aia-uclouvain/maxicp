@@ -100,7 +100,7 @@ public class Circuit extends AbstractCPConstraint {
         if (!deactivateSCC) {
             int nSCC = findSCCCount();
             if (nSCC > 1) {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
         }
     }

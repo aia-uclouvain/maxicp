@@ -156,7 +156,7 @@ public class NoOverlapSequence extends AbstractCPConstraint {
                 }
                 NoOverlapLeftToRight.Outcome oc = globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
                 if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
                     for (int i = 0; i < nAct; i++) {
                         int node = actNodes[i];
@@ -182,7 +182,7 @@ public class NoOverlapSequence extends AbstractCPConstraint {
                 }
                 oc = globalFilter.filter(startMinArr, durationArr, endMaxArr, nAct);
                 if (oc == NoOverlapLeftToRight.Outcome.INCONSISTENCY) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 } else if (oc == NoOverlapLeftToRight.Outcome.CHANGE) {
                     for (int i = 0; i < nAct; i++) {
                         int node = actNodes[i];

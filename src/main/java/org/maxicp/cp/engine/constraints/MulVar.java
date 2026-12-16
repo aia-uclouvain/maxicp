@@ -124,7 +124,7 @@ public class MulVar extends AbstractCPConstraint {
             //assert(!z.isFixed());
 
             // z excludes 0, so w = {0} is infeasible (z may have lost 0 during this propagation through aliasing)
-            if (w.isFixed()) throw InconsistencyException.INCONSISTENCY;
+            if (w.isFixed()) throw new InconsistencyException();
 
             int after0 = w.after(0);
             int before0 = w.before(0);

@@ -78,7 +78,7 @@ public class CardinalityMinFWC extends AbstractCPConstraint {
             }
             for (int v = 0; v < nValues; v++) {
                 if (possibleVars[v].size() < lower[v]) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
                 if (possibleVars[v].size() == lower[v] && fixPossibles(possibleVars[v],v)) {
                     fixed = false;

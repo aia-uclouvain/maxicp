@@ -132,7 +132,7 @@ class NoOverlapBCGlobal extends AbstractCPConstraint {
         }
         NoOverlapBCLeftToRight.Outcome oc = globalFilter.filter(startMin, duration, endMax, n);
         if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
         } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {
             for (int i = 0; i < n; i++) {
                 CPIntervalVar interval = intervals[iterator[i]];
@@ -162,7 +162,7 @@ class NoOverlapBCGlobal extends AbstractCPConstraint {
         }
         oc = globalFilter.filter(startMin, duration, endMax, n);
         if (oc == NoOverlapBCLeftToRight.Outcome.INCONSISTENCY) {
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
         } else if (oc == NoOverlapBCLeftToRight.Outcome.CHANGE) {
             for (int i = 0; i < n; i++) {
                 CPIntervalVar interval = intervals[iterator[i]];

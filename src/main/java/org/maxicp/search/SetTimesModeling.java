@@ -54,13 +54,13 @@ public class SetTimesModeling implements Supplier<Runnable[]> {
         OptionalInt taskCandidate = validTaskWithMinEst();
         if (taskCandidate.isEmpty()) { // no task suitable for selection
             if (!selectableTasks.isEmpty()) // only postponed unfixed tasks remain: dominated
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             return EMPTY;
         }
         int task = taskCandidate.getAsInt();
         int est = intervals[task].startMin();
         if (existsPostponedForever(est)) {
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
         } else {
             IntervalVar taskInterval = intervals[task];
             int lct = taskInterval.endMax();
@@ -98,7 +98,7 @@ public class SetTimesModeling implements Supplier<Runnable[]> {
                 failed = isPostponed(task) /*&& durations[taskId].max() != 0*/;
             }
             if (failed) {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
         }
     }

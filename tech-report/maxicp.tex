@@ -518,7 +518,9 @@ In this case, the constraint is re-scheduled whenever the upper bound of $x$ or 
 The \texttt{propagate()} method then prunes the domains.
 Whenever a domain becomes empty, through the call to \texttt{removeAbove} or \texttt{removeBelow},
 an \texttt{InconsistencyException} is thrown, which signals the search engine to backtrack.
-For some constraint, it may be necessary to explicitly throw an \texttt{InconsistencyException} when a failure is detected.
+For some constraints, it may be necessary to explicitly throw a new \texttt{InconsistencyException} when a failure is detected.
+Because inconsistencies are part of normal backtracking control flow, \texttt{InconsistencyException} disables JVM stack-trace capture by default for performance.
+When debugging, full stack traces can be enabled on demand by passing the JVM system property \texttt{-Dmaxicp.inconsistency.stacktrace=true} (or setting the environment variable \texttt{MAXICP\_INCONSISTENCY\_STACKTRACE=true}).
 
 \subsection{Implementing a Custom Constraint with Delta}
 

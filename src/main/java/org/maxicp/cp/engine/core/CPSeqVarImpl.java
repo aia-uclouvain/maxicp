@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 public class CPSeqVarImpl implements CPSeqVar {
 
@@ -338,7 +338,7 @@ public class CPSeqVarImpl implements CPSeqVar {
                     } else if (v == 1) {
                         require(me);
                     } else {
-                        throw INCONSISTENCY;
+                        throw new InconsistencyException();
                     }
                 }
 
@@ -348,7 +348,7 @@ public class CPSeqVarImpl implements CPSeqVar {
                         if (v == 1) {
                             require(me);
                         } else {
-                            throw INCONSISTENCY;
+                            throw new InconsistencyException();
                         }
                     }
                 }
@@ -359,7 +359,7 @@ public class CPSeqVarImpl implements CPSeqVar {
                         if (v == 0) {
                             exclude(me);
                         } else {
-                            throw INCONSISTENCY;
+                            throw new InconsistencyException();
                         }
                     }
                 }
@@ -676,7 +676,7 @@ public class CPSeqVarImpl implements CPSeqVar {
     @Override
     public void exclude(int node) {
         if (domain.isIncluded(node)) {
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
         }
         if (domain.isPossible(node)) {
             domain.exclude(node);
@@ -702,7 +702,7 @@ public class CPSeqVarImpl implements CPSeqVar {
     @Override
     public void require(int node) {
         if (domain.isExcluded(node)) {
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
         }
         if (domain.isPossible(node)) {
             domain.include(node);
@@ -746,11 +746,11 @@ public class CPSeqVarImpl implements CPSeqVar {
             if (isNode(prev, MEMBER) && isNode(node, MEMBER)) {
                 if (!areFollowing(prev, node)) {
                     // node is already a member placed before prev: this happens during search, e.g. after propagation
-                    throw INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
                 return;
             } else {
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             }
         }
         int after = memberAfter(prev);
@@ -823,7 +823,7 @@ public class CPSeqVarImpl implements CPSeqVar {
                     foundNode = foundNode || current == node;
                 }
                 if (areFollowing && foundNode)
-                    throw INCONSISTENCY;
+                    throw new InconsistencyException();
             }
             // Only performs the notBetween if the member nodes are following each other.
             // If the member nodes are not following each other, no such subsequence can happen anyway.

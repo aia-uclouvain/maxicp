@@ -16,7 +16,6 @@ import java.util.*;
 import java.util.stream.IntStream;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 
 /**
  * Cumulative constraint on a sequence variable ({@link CPSeqVar}), ensuring that the total resource consumption
@@ -83,7 +82,7 @@ public class Cumulative extends AbstractCPConstraint {
         public void incrementLoadAtBy(int node, int load) {
             load += loadAt(node);
             if (load < 0 || load > maxCapacity)
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             maxLoad = Math.max(maxLoad, load);
             loadAt[node] = load;
         }
@@ -98,7 +97,7 @@ public class Cumulative extends AbstractCPConstraint {
         public void incrementLoadAfterBy(int node, int load) {
             load += loadAfter(node);
             if (load < 0 || load > maxCapacity)
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             maxLoad = Math.max(maxLoad, load);
             loadAfter[node] = load;
         }
@@ -113,7 +112,7 @@ public class Cumulative extends AbstractCPConstraint {
         public void incrementLoadBeforeBy(int node, int load) {
             load += loadBefore(node);
             if (load < 0 || load > maxCapacity)
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             maxLoad = Math.max(maxLoad, load);
             loadBefore[node] = load;
         }
@@ -229,7 +228,7 @@ public class Cumulative extends AbstractCPConstraint {
             profile.incrementLoadAfterBy(node, load);
             node = seqVar.memberAfter(node);
             if (node == seqVar.start())
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             profile.incrementLoadBeforeBy(node, load);
         }
     }
@@ -241,7 +240,7 @@ public class Cumulative extends AbstractCPConstraint {
             profile.incrementLoadAfterBy(node, load);
             node = seqVar.memberAfter(node);
             if (node == seqVar.start())
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
             profile.incrementLoadBeforeBy(node, load);
             profile.incrementLoadAtBy(node, load);
         }
@@ -257,7 +256,7 @@ public class Cumulative extends AbstractCPConstraint {
             profile.incrementLoadBeforeBy(node, load);
             node = seqVar.memberBefore(node);
             if (node == seqVar.end())
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
         }
         closestNodeToCheck[activity] = node;
     }

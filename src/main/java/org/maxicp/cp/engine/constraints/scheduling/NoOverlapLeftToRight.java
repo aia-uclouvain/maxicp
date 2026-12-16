@@ -256,14 +256,14 @@ public class NoOverlapLeftToRight {
         int actj = permLct[j];
         while (j < n - 1) {
             if (thetaLambdaTree.getThetaEct() > endMax[actj]) {
-                throw InconsistencyException.INCONSISTENCY;
+                throw new InconsistencyException();
             }
             thetaLambdaTree.moveFromThetaToLambda(rankEst[actj]);
             actj = permLct[++j];
             while (thetaLambdaTree.getThetaLambdaEct() > endMax[actj]) {
                 int i = thetaLambdaTree.getResponsibleForThetaLambdaEct();
                 if (i == ThetaLambdaTree.UNDEF) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
                 int acti = permEst[i];
                 int oldStartMin = startMin[acti];

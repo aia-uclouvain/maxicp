@@ -128,7 +128,7 @@ public class ShortTableCT extends AbstractCPConstraint {
                     collected.union(supports[idx][var.min()]);
                 validTuples.intersect(collected);
                 if (validTuples.isEmpty())
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 // var is bound, removed from unbounded
                 nUnboundValue--;
                 this.unbounded[i] = this.unbounded[nUnboundValue];
@@ -146,7 +146,7 @@ public class ShortTableCT extends AbstractCPConstraint {
 
                 validTuples.intersect(collected);
                 if (validTuples.isEmpty()) {
-                    throw InconsistencyException.INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
 
             }
@@ -201,7 +201,7 @@ public class ShortTableCT extends AbstractCPConstraint {
                         collected.union(supports[idx][var.min()]);
                     validTuples.intersect(collected);
                     if (validTuples.isEmpty())
-                        throw InconsistencyException.INCONSISTENCY;
+                        throw new InconsistencyException();
                     // var is bound, removed from unbounded
                     nUnboundValue--;
                     this.unbounded[i] = this.unbounded[nUnboundValue];
@@ -228,7 +228,7 @@ public class ShortTableCT extends AbstractCPConstraint {
                     }
                     validTuples.intersect(collected);
                     if (validTuples.isEmpty()) {
-                        throw InconsistencyException.INCONSISTENCY;
+                        throw new InconsistencyException();
                     }
                 }
             }

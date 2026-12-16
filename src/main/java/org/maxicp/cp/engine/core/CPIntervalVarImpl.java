@@ -15,7 +15,6 @@ import org.maxicp.util.exception.InconsistencyException;
 import java.util.function.Consumer;
 
 import static org.maxicp.Constants.HORIZON;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 
 
 /**
@@ -174,7 +173,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
                 } else if (v == 1) {
                     setPresent();
                 } else {
-                    throw INCONSISTENCY;
+                    throw new InconsistencyException();
                 }
             }
 
@@ -184,7 +183,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
                     if (v == 1) {
                         setPresent();
                     } else {
-                        throw INCONSISTENCY;
+                        throw new InconsistencyException();
                     }
                 }
             }
@@ -195,7 +194,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
                     if (v == 0) {
                         setAbsent();
                     } else {
-                        throw INCONSISTENCY;
+                        throw new InconsistencyException();
                     }
                 }
             }
@@ -416,7 +415,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
     @Override
     public void setPresent() {
         if (isAbsent.value()) {
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
         }
         if (!isPresent.value()) {
             isPresent.setValue(true);
@@ -428,7 +427,7 @@ public class CPIntervalVarImpl implements CPIntervalVar {
     @Override
     public void setAbsent() {
         if (isPresent.value()) {
-            throw INCONSISTENCY;
+            throw new InconsistencyException();
         }
         if (!isAbsent.value()) {
             isPresent.setValue(false);

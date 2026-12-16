@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.maxicp.cp.CPFactory.implies;
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 /**
  * Links two {@link CPSeqVar}, ensuring a subsequence appears within a super sequence
@@ -89,7 +89,7 @@ public class SubSequence extends AbstractCPConstraint {
                 idx++;
             }
             if (idx == nMemberMain - 1 && node != nodes[nMemberMain-1])
-                throw INCONSISTENCY;
+                throw new InconsistencyException();
         }
     }
 

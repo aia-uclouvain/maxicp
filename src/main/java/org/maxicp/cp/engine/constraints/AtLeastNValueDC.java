@@ -101,7 +101,7 @@ public class AtLeastNValueDC extends AbstractCPConstraint {
         nValueVar.removeAbove(sizeMatching);
 
         if (nValueVar.min() > sizeMatching) {
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
         }
 
         allocateSCC();
@@ -152,7 +152,7 @@ public class AtLeastNValueDC extends AbstractCPConstraint {
         int maxMatching = findMaximalMatching();
         nValueVar.removeAbove(maxMatching);
         if (nValueVar.min() > maxMatching) {
-            throw InconsistencyException.INCONSISTENCY;
+            throw new InconsistencyException();
         }
         else if (nValueVar.min() == maxMatching) {
             prune(maxMatching);

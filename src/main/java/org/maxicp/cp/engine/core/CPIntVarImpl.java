@@ -30,7 +30,6 @@ public class CPIntVarImpl implements CPIntVar {
         @Override
         public void empty() {
             throw new InconsistencyException();
-            // throw InconsistencyException.INCONSISTENCY; // Integer Vars cannot be empty
         }
 
         @Override
