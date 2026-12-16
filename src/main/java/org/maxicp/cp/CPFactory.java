@@ -27,6 +27,7 @@ import org.maxicp.util.NumberUtils;
 import org.maxicp.util.exception.InconsistencyException;
 import org.maxicp.util.exception.IntOverFlowException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -2275,7 +2276,8 @@ public final class CPFactory {
      * @return a constraint which enforces the cumulative function fun to stay within the range [minValue..maxValue]
      */
     public static CPConstraint alwaysIn(CPCumulFunction fun, int minValue, int maxValue, Constants.CumulativeAlgo algo) {
-        List<Activity> activities = fun.flatten(true);
+        // copy: flatten may return an immutable list and post() adds a dummy activity
+        List<Activity> activities = new ArrayList<>(fun.flatten(true));
 
         if (activities.isEmpty() && minValue > 0) {
             throw new InconsistencyException();
@@ -2341,7 +2343,8 @@ public final class CPFactory {
      * @return a constraint which enforces the cumulative function fun to stay within the range [minValue..maxValue]
      */
     public static CPConstraint alwaysIn(CPCumulFunction fun, int minValue, int maxValue, int from, int to, Constants.CumulativeAlgo algo) {
-        List<Activity> activities = fun.flatten(true);
+        // copy: flatten may return an immutable list and post() adds a dummy activity
+        List<Activity> activities = new ArrayList<>(fun.flatten(true));
 
         if (activities.isEmpty() && minValue > 0) {
             throw new InconsistencyException();
