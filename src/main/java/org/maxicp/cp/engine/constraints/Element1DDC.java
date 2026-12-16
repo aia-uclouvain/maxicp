@@ -61,9 +61,7 @@ public class Element1DDC
         y.propagateOnDomainChange(this);
         z.propagateOnDomainChange(this);
 
-        yDelta = y.delta(this);
         yValues = new int[y.size()];
-        zDelta = z.delta(this);
         zValues = new int[z.size()];
 
         // if a value t[i] not present in D(z), i must be removed from D(y)
@@ -75,10 +73,10 @@ public class Element1DDC
             }
         }
 
-        // init supports of z values
-        this.supportCounter = new StateInt[z.size()];
+        // init supports of z values, indexed by value - offZ
         offZ = z.min();
-        for (int i = 0; i < z.size(); i++) {
+        this.supportCounter = new StateInt[z.max() - offZ + 1];
+        for (int i = 0; i < supportCounter.length; i++) {
             supportCounter[i] = this.getSolver().getStateManager().makeStateInt(0);
         }
 
@@ -98,6 +96,9 @@ public class Element1DDC
             }
         }
 
+        // deltas are created after the initial filtering, already reflected in supportCounter
+        yDelta = y.delta(this);
+        zDelta = z.delta(this);
         this.propagate();
     }
 

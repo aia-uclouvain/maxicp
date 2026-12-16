@@ -15,9 +15,12 @@ import org.maxicp.search.DFSearch;
 import org.maxicp.search.SearchStatistics;
 import org.maxicp.cp.CPFactory;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.maxicp.search.Searches.*;
@@ -170,6 +173,30 @@ public class Element1DDCTest extends CPSolverTest {
         assertEquals(stats.numberOfSolutions(), T.length);
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void element1dWithHolesInZ(CPSolver cp) {
+        CPIntVar y = CPFactory.makeIntVar(cp, -1, 3);
+        CPIntVar z = CPFactory.makeIntVar(cp, Set.of(1, 5, 7));
+        int[] T = new int[]{0, 5, 1, 7};
 
+        cp.post(new Element1DDC(T, y, z));
+        assertEquals(Set.of(1, 2, 3), domain(y));
+        assertEquals(Set.of(1, 5, 7), domain(z));
+
+        z.remove(5);
+        cp.fixPoint();
+        assertEquals(Set.of(2, 3), domain(y));
+
+        y.remove(3);
+        cp.fixPoint();
+        assertEquals(Set.of(1), domain(z));
+    }
+
+    private static Set<Integer> domain(CPIntVar x) {
+        int[] values = new int[x.size()];
+        x.fillArray(values);
+        return Arrays.stream(values).boxed().collect(Collectors.toSet());
+    }
 
 }
