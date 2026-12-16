@@ -166,10 +166,10 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="fc bfc" id="L166" title="All 2 branches covered.">        if (cached != null)</span>
 <span class="fc" id="L167">            return cached;</span>
 
-<span class="pc bpc" id="L169" title="6 of 18 branches missed.">        CPBoolVar newVar = switch (v) {</span>
+<span class="pc bpc" id="L169" title="7 of 18 branches missed.">        CPBoolVar newVar = switch (v) {</span>
 <span class="fc" id="L170">            case IsNodeRequired bv -&gt; getCPVar(bv.seqVar).getNodeVar(bv.node).isRequired();</span>
 <span class="fc" id="L171">            case IntervalStatus s -&gt; getCPVar(s.intervalVar).status();</span>
-<span class="fc" id="L172">            case BoolVarImpl bv -&gt; CPFactory.makeBoolVar(solver, bv.defaultContains(1), bv.defaultContains(0));</span>
+<span class="nc" id="L172">            case BoolVarImpl bv -&gt; CPFactory.makeBoolVar(solver, bv.contains(1), bv.contains(0));</span>
 <span class="fc" id="L173">            case Not e -&gt; CPFactory.not(getCPVar(e.a()));</span>
 <span class="fc" id="L174">            case Eq e -&gt; CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b()));</span>
 <span class="fc" id="L175">            case NotEq e -&gt; CPFactory.not(CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b())));</span>
@@ -322,10 +322,10 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="fc" id="L322">            case IntervalLength i -&gt; CPFactory.length(getCPVar(i.interval()));</span>
 <span class="fc" id="L323">            case Mul ie -&gt; CPFactory.mul(Arrays.stream(ie.subexprs()).map(this::getCPVar).toArray(CPIntVar[]::new));</span>
 <span class="fc" id="L324">            case MulBinary ie -&gt; {</span>
-<span class="fc bfc" id="L325" title="All 2 branches covered.">                if (ie.b().min() == 1) // x * 1 ==&gt; x</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">                if (ie.b().min() == 1) // x * 1 ==&gt; x</span>
 <span class="fc" id="L326">                    yield getCPVar(ie.x());</span>
                 else
-<span class="fc" id="L328">                    yield CPFactory.mul(getCPVar(ie.x()), getCPVar(ie.b()));</span>
+<span class="nc" id="L328">                    yield CPFactory.mul(getCPVar(ie.x()), getCPVar(ie.b()));</span>
             }
 <span class="fc" id="L330">            case Div div -&gt; {</span>
 <span class="fc" id="L331">                CPIntVar x = getCPVar(div.x());</span>
