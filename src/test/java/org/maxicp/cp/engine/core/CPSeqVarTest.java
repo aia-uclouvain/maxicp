@@ -6,7 +6,6 @@
 
 package org.maxicp.cp.engine.core;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -1303,7 +1302,6 @@ public class CPSeqVarTest extends CPSolverTest {
         assertThrowsExactly(InconsistencyException.class, () -> seqVar.require(8));
     }
 
-    @Disabled // no longer valid per last changes
     @ParameterizedTest
     @MethodSource("getSeqVar")
     public void removeDirectSuccessor(CPSeqVar seqVar) {
@@ -1724,6 +1722,23 @@ public class CPSeqVarTest extends CPSolverTest {
         seqVar.insert(seqVar.start(), 1);
         seqVar.require(2);
         assertThrowsExactly(InconsistencyException.class, () -> seqVar.notBetween(seqVar.start(), 2, seqVar.end()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSeqVar")
+    public void testNotBetweenOnStartOrEndIsNoOp(CPSeqVar seqVar) {
+        seqVar.insert(seqVar.start(), 0);
+        seqVar.insert(0, 1);
+        // start and end are never between two other members
+        seqVar.notBetween(0, seqVar.start(), 1);
+        seqVar.notBetween(0, seqVar.end(), 1);
+        assertEquals(4, seqVar.nNode(MEMBER));
+        assertEquals(8, seqVar.nNode(INSERTABLE));
+        assertTrue(seqVar.hasInsert(0, 2));
+        int[] member = new int[]{start, 0, 1, end};
+        int[] possible = new int[]{2, 3, 4, 5, 6, 7, 8, 9};
+        int[] excluded = new int[]{};
+        assertSeqVar(seqVar, member, possible, excluded);
     }
 
 

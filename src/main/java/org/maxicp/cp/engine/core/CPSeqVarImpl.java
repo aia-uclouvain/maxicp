@@ -77,6 +77,8 @@ public class CPSeqVarImpl implements CPSeqVar {
         // start and end nodes initialization
         nodes[start].pred.removeAll();
         nodes[end].succ.removeAll();
+        nodes[start].nInsert.setValue(0);
+        nodes[end].nInsert.setValue(0);
 
         onInsert = new StateStack<>(cp.getStateManager());
         onFix = new StateStack<>(cp.getStateManager());
@@ -795,7 +797,7 @@ public class CPSeqVarImpl implements CPSeqVar {
     @Override
     public void notBetween(int prev, int node, int succ) {
         if (!isNode(prev, MEMBER) || !isNode(succ, MEMBER)) {
-            throw new IllegalArgumentException("A notBetween can only be applied always defined between two members nodes");
+            throw new IllegalArgumentException("A notBetween can only be applied between two member nodes");
         }
         if (prev == node || node == succ || prev == succ) {
             return;
@@ -823,9 +825,10 @@ public class CPSeqVarImpl implements CPSeqVar {
                 if (areFollowing && foundNode)
                     throw INCONSISTENCY;
             }
-            // only performs the notBetween if the member nodes are following each other
-            // if the member nodes are not following each other, no such subsequence can happen anyway
-            if (areFollowing) {
+            // Only performs the notBetween if the member nodes are following each other.
+            // If the member nodes are not following each other, no such subsequence can happen anyway.
+            // If `node` is a member node, its filtering was already covered by the previous step
+            if (areFollowing && !isNode(node, MEMBER)) {
                 int nInsert = nodes[node].nInsert.value();
                 for (int endPoint = prev; endPoint != succ ;) {
                     if (hasInsert(endPoint, node)) {
