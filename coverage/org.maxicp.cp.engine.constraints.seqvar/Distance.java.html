@@ -61,50 +61,51 @@ public class Distance extends AbstractCPConstraint {
 
     @Override
     public void post() {
-<span class="fc" id="L64">        propagate();</span>
+        // register before filtering, so that a sequence fixed while posting is propagated
 <span class="fc" id="L65">        seqVar.propagateOnInsert(this);</span>
 <span class="fc" id="L66">        seqVar.propagateOnFix(this);</span>
 <span class="fc" id="L67">        totalDist.propagateOnBoundChange(this);</span>
-<span class="fc" id="L68">    }</span>
+<span class="fc" id="L68">        propagate();</span>
+<span class="fc" id="L69">    }</span>
 
     @Override
     public void propagate() {
         // update the current distance
-<span class="fc" id="L73">        int nMember = seqVar.fillNode(nodes, MEMBER_ORDERED);</span>
-<span class="fc" id="L74">        int d = 0;</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nMember-1 ; ++i) {</span>
-<span class="fc" id="L76">            d += dist[nodes[i]][nodes[i+1]];</span>
+<span class="fc" id="L74">        int nMember = seqVar.fillNode(nodes, MEMBER_ORDERED);</span>
+<span class="fc" id="L75">        int d = 0;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nMember-1 ; ++i) {</span>
+<span class="fc" id="L77">            d += dist[nodes[i]][nodes[i+1]];</span>
         }
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (seqVar.isFixed()) {</span>
-<span class="fc" id="L79">            totalDist.fix(d);</span>
-<span class="fc" id="L80">            setActive(false);</span>
-<span class="fc" id="L81">            return;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (seqVar.isFixed()) {</span>
+<span class="fc" id="L80">            totalDist.fix(d);</span>
+<span class="fc" id="L81">            setActive(false);</span>
+<span class="fc" id="L82">            return;</span>
         } else {
-<span class="fc" id="L83">            totalDist.removeBelow(d);</span>
+<span class="fc" id="L84">            totalDist.removeBelow(d);</span>
             // TODO add estimate of upper bound on the total distance
         }
-<span class="fc" id="L86">        int maxDetour = totalDist.max() - d;</span>
+<span class="fc" id="L87">        int maxDetour = totalDist.max() - d;</span>
         // filter invalid insertions
-<span class="fc" id="L88">        int nInsertable = seqVar.fillNode(nodes, INSERTABLE);</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nInsertable ; i++) {</span>
-<span class="fc" id="L90">            int node = nodes[i];</span>
-<span class="fc" id="L91">            int nPreds = seqVar.fillInsert(node, inserts);</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (int p = 0 ; p &lt; nPreds ; p++) {</span>
-<span class="fc" id="L93">                int pred = inserts[p];</span>
-<span class="fc" id="L94">                filterEdge(pred, node, maxDetour);</span>
+<span class="fc" id="L89">        int nInsertable = seqVar.fillNode(nodes, INSERTABLE);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = 0 ; i &lt; nInsertable ; i++) {</span>
+<span class="fc" id="L91">            int node = nodes[i];</span>
+<span class="fc" id="L92">            int nPreds = seqVar.fillInsert(node, inserts);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (int p = 0 ; p &lt; nPreds ; p++) {</span>
+<span class="fc" id="L94">                int pred = inserts[p];</span>
+<span class="fc" id="L95">                filterEdge(pred, node, maxDetour);</span>
             }
         }
-<span class="fc" id="L97">    }</span>
+<span class="fc" id="L98">    }</span>
 
     private void filterEdge(int pred, int node, int maxDetour) {
-<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (seqVar.isNode(pred, MEMBER)) {</span>
-<span class="fc" id="L101">            int succ = seqVar.memberAfter(pred);</span>
-<span class="fc" id="L102">            int detour = dist[pred][node] + dist[node][succ] - dist[pred][succ];</span>
-<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (detour &gt; maxDetour) { // detour is too long</span>
-<span class="fc" id="L104">                seqVar.notBetween(pred, node, succ);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (seqVar.isNode(pred, MEMBER)) {</span>
+<span class="fc" id="L102">            int succ = seqVar.memberAfter(pred);</span>
+<span class="fc" id="L103">            int detour = dist[pred][node] + dist[node][succ] - dist[pred][succ];</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (detour &gt; maxDetour) { // detour is too long</span>
+<span class="fc" id="L105">                seqVar.notBetween(pred, node, succ);</span>
             }
         }
-<span class="fc" id="L107">    }</span>
+<span class="fc" id="L108">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
