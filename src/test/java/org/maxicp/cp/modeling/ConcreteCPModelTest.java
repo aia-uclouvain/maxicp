@@ -4,12 +4,16 @@ import org.junit.jupiter.api.Test;
 import org.maxicp.ModelDispatcher;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPConstraint;
+import org.maxicp.modeling.BoolVar;
 import org.maxicp.modeling.Factory;
 import org.maxicp.modeling.CustomConstraint;
 import org.maxicp.modeling.IntVar;
 import org.maxicp.modeling.Model;
 import org.maxicp.modeling.concrete.ConcreteModel;
 import org.maxicp.modeling.concrete.ConcreteModelTest;
+import org.maxicp.search.DFSearch;
+import org.maxicp.search.SearchStatistics;
+import org.maxicp.search.Searches;
 import org.maxicp.state.StateManager;
 import org.maxicp.util.exception.InconsistencyException;
 
@@ -48,6 +52,21 @@ public class ConcreteCPModelTest extends ConcreteModelTest<ConcreteCPModel, CPCo
             md.add(Factory.le(Factory.plus(a, b), 3));
             assertEquals(3, a.max());
             assertEquals(3, b.max());
+        }
+    }
+
+    @Test
+    public void testSymbolicBoolVarFirstInstantiatedInConcreteMode() throws Exception {
+        try (ModelDispatcher md = Factory.makeModelDispatcher()) {
+            IntVar x = md.intVar(-2, 2);
+            BoolVar b = md.boolVar();
+            md.runCP(cp -> {
+                // b is instantiated for the first time here, while the model is already concrete
+                md.add(Factory.neq(Factory.mul(x, b), -2));
+                DFSearch dfs = cp.dfSearch(Searches.firstFailBinary(x, b));
+                SearchStatistics stats = dfs.solve();
+                assertEquals(9, stats.numberOfSolutions());
+            });
         }
     }
 }
