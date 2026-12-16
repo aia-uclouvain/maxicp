@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Circuit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">Circuit.java</span></div><h1>Circuit.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -18,10 +19,10 @@ import java.util.stream.IntStream;
 /**
  * Hamiltonian Circuit Constraint with a successor model
  */
-<span class="fc" id="L21">public class Circuit extends AbstractCPConstraint {</span>
+<span class="fc" id="L22">public class Circuit extends AbstractCPConstraint {</span>
 
     int n;
-<span class="fc" id="L24">    public boolean deactivateSCC = false;</span>
+<span class="fc" id="L25">    public boolean deactivateSCC = false;</span>
     private final CPIntVar[] x;
 
     // otherEnd[u] stores the opposite endpoint of the maximal path passing through node u.
@@ -49,60 +50,60 @@ import java.util.stream.IntStream;
      *          {@code x[i]} is the city visited after city i
      */
     public Circuit(CPIntVar[] x) {
-<span class="fc" id="L52">        super(x[0].getSolver());</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        assert (x.length &gt; 0);</span>
-<span class="fc" id="L54">        nFixed = getSolver().getStateManager().makeStateInt(0);</span>
-<span class="fc" id="L55">        this.x = x;</span>
-<span class="fc" id="L56">        this.n = x.length;</span>
+<span class="fc" id="L53">        super(x[0].getSolver());</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        assert (x.length &gt; 0);</span>
+<span class="fc" id="L55">        nFixed = getSolver().getStateManager().makeStateInt(0);</span>
+<span class="fc" id="L56">        this.x = x;</span>
+<span class="fc" id="L57">        this.n = x.length;</span>
 
-<span class="fc" id="L58">        otherEnd = new StateInt[x.length];</span>
-<span class="fc" id="L59">        domArray = new int[x.length][];</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L61">            otherEnd[i] = getSolver().getStateManager().makeStateInt(i);</span>
-<span class="fc" id="L62">            domArray[i] = new int[x[i].size()];</span>
+<span class="fc" id="L59">        otherEnd = new StateInt[x.length];</span>
+<span class="fc" id="L60">        domArray = new int[x.length][];</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L62">            otherEnd[i] = getSolver().getStateManager().makeStateInt(i);</span>
+<span class="fc" id="L63">            domArray[i] = new int[x[i].size()];</span>
         }
-<span class="fc" id="L64">        stack = new Stack&lt;&gt;();</span>
-<span class="fc" id="L65">        discoveryTime = new int[x.length];</span>
-<span class="fc" id="L66">        low = new int[x.length];</span>
-<span class="fc" id="L67">        isInStack = new boolean[x.length];</span>
-<span class="fc" id="L68">    }</span>
+<span class="fc" id="L65">        stack = new Stack&lt;&gt;();</span>
+<span class="fc" id="L66">        discoveryTime = new int[x.length];</span>
+<span class="fc" id="L67">        low = new int[x.length];</span>
+<span class="fc" id="L68">        isInStack = new boolean[x.length];</span>
+<span class="fc" id="L69">    }</span>
 
 
     @Override
     public void post() {
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (CPIntVar var: x) {</span>
-<span class="fc" id="L74">            var.removeBelow(0);</span>
-<span class="fc" id="L75">            var.removeAbove(x.length - 1);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (CPIntVar var: x) {</span>
+<span class="fc" id="L75">            var.removeBelow(0);</span>
+<span class="fc" id="L76">            var.removeAbove(x.length - 1);</span>
         }
-<span class="fc" id="L77">        getSolver().post(new AllDifferentDC(x));</span>
-<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (x.length == 1) {</span>
-<span class="nc" id="L79">            x[0].fix(0);</span>
-<span class="nc" id="L80">            return;</span>
+<span class="fc" id="L78">        getSolver().post(new AllDifferentDC(x));</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (x.length == 1) {</span>
+<span class="nc" id="L80">            x[0].fix(0);</span>
+<span class="nc" id="L81">            return;</span>
         }
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L83">            x[i].remove(i);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L84">            x[i].remove(i);</span>
         }
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L86">            x[i].propagateOnDomainChange(this);</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (!x[i].isFixed()) {</span>
-<span class="fc" id="L88">                int idx = i;</span>
-<span class="fc" id="L89">                x[idx].whenFixed(() -&gt; fixed(idx));</span>
-<span class="fc" id="L90">            } else {</span>
-<span class="fc" id="L91">                fixed(i);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L87">            x[i].propagateOnDomainChange(this);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (!x[i].isFixed()) {</span>
+<span class="fc" id="L89">                int idx = i;</span>
+<span class="fc" id="L90">                x[idx].whenFixed(() -&gt; fixed(idx));</span>
+<span class="fc" id="L91">            } else {</span>
+<span class="fc" id="L92">                fixed(i);</span>
             }
         }
-<span class="fc" id="L94">        propagate();</span>
-<span class="fc" id="L95">    }</span>
+<span class="fc" id="L95">        propagate();</span>
+<span class="fc" id="L96">    }</span>
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (!deactivateSCC) {</span>
-<span class="fc" id="L100">            int nSCC = findSCCCount();</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (nSCC &gt; 1) {</span>
-<span class="fc" id="L102">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (!deactivateSCC) {</span>
+<span class="fc" id="L101">            int nSCC = findSCCCount();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (nSCC &gt; 1) {</span>
+<span class="fc" id="L103">                throw InconsistencyException.INCONSISTENCY;</span>
             }
         }
-<span class="fc" id="L105">    }</span>
+<span class="fc" id="L106">    }</span>
 
     /**
      * Called whenever variable x[idx] is fixed to val (adding directed edge idx -&gt; val).
@@ -115,78 +116,78 @@ import java.util.stream.IntStream;
      * @param idx source node of the newly fixed edge
      */
     public void fixed(int idx) {
-<span class="fc" id="L118">        int val = x[idx].min();</span>
+<span class="fc" id="L119">        int val = x[idx].min();</span>
         // idx is the end of the first path; otherEnd[idx] gives its start orig_i
-<span class="fc" id="L120">        int orig_i = otherEnd[idx].value();</span>
+<span class="fc" id="L121">        int orig_i = otherEnd[idx].value();</span>
         // val is the start of the second path; otherEnd[val] gives its end dest_j
-<span class="fc" id="L122">        int dest_j = otherEnd[val].value();</span>
+<span class="fc" id="L123">        int dest_j = otherEnd[val].value();</span>
 
         // Connect the two paths: orig_i -&gt;* idx -&gt; val -&gt;* dest_j.
         // Update the opposite extremities of this newly merged path:
-<span class="fc" id="L126">        otherEnd[orig_i].setValue(dest_j);</span>
-<span class="fc" id="L127">        otherEnd[dest_j].setValue(orig_i);</span>
-<span class="fc" id="L128">        nFixed.increment();</span>
-<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (nFixed.value() &lt; x.length - 1) {</span>
+<span class="fc" id="L127">        otherEnd[orig_i].setValue(dest_j);</span>
+<span class="fc" id="L128">        otherEnd[dest_j].setValue(orig_i);</span>
+<span class="fc" id="L129">        nFixed.increment();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (nFixed.value() &lt; x.length - 1) {</span>
             // Avoid inner loops: dest_j cannot close the tour to orig_i before all nodes are included
-<span class="fc" id="L131">            x[dest_j].remove(orig_i);</span>
+<span class="fc" id="L132">            x[dest_j].remove(orig_i);</span>
         }
-<span class="fc" id="L133">    }</span>
+<span class="fc" id="L134">    }</span>
 
     // Returns the number of SCCs
     public int findSCCCount() {
 
-<span class="fc" id="L138">        stack.clear();</span>
+<span class="fc" id="L139">        stack.clear();</span>
         // Initialize discovery and low values
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L141">            discoveryTime[i] = -1;</span>
-<span class="fc" id="L142">            low[i] = -1;</span>
-<span class="fc" id="L143">            isInStack[i] = false;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L142">            discoveryTime[i] = -1;</span>
+<span class="fc" id="L143">            low[i] = -1;</span>
+<span class="fc" id="L144">            isInStack[i] = false;</span>
         }
 
         // Counter for the number of SCCs
-<span class="fc" id="L147">        int sccCount = 0;</span>
-<span class="fc" id="L148">        int time = 0; // Local time variable for each SCC calculation</span>
+<span class="fc" id="L148">        int sccCount = 0;</span>
+<span class="fc" id="L149">        int time = 0; // Local time variable for each SCC calculation</span>
 
         // Call the recursive helper function for each vertex
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (discoveryTime[i] == -1) {</span>
-<span class="fc" id="L153">                sccCount += nSCC(i, discoveryTime, low, isInStack, stack, time);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (discoveryTime[i] == -1) {</span>
+<span class="fc" id="L154">                sccCount += nSCC(i, discoveryTime, low, isInStack, stack, time);</span>
             }
         }
-<span class="fc" id="L156">        return sccCount;</span>
+<span class="fc" id="L157">        return sccCount;</span>
     }
 
     // Recursive function to find strongly connected components
     private int nSCC(int u, int[] discoveryTime, int[] low, boolean[] isInStack, Stack&lt;Integer&gt; stack, int time) {
         // Initialize discovery time and low value for u
-<span class="fc" id="L162">        discoveryTime[u] = low[u] = ++time;</span>
-<span class="fc" id="L163">        stack.push(u);</span>
-<span class="fc" id="L164">        isInStack[u] = true;</span>
+<span class="fc" id="L163">        discoveryTime[u] = low[u] = ++time;</span>
+<span class="fc" id="L164">        stack.push(u);</span>
+<span class="fc" id="L165">        isInStack[u] = true;</span>
 
         // Go through all vertices v adjacent to u
-<span class="fc" id="L167">        int nVal = x[u].fillArray(domArray[u]);</span>
-<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (int i = 0; i &lt; nVal; i++) {</span>
-<span class="fc" id="L169">            int v = domArray[u][i];</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (discoveryTime[v] == -1) { // If v is not visited</span>
-<span class="fc" id="L171">                time = nSCC(v, discoveryTime, low, isInStack, stack, time);</span>
-<span class="fc" id="L172">                low[u] = Math.min(low[u], low[v]);</span>
-<span class="fc bfc" id="L173" title="All 2 branches covered.">            } else if (isInStack[v]) { // If v is in stack, it is part of the current SCC</span>
-<span class="fc" id="L174">                low[u] = Math.min(low[u], discoveryTime[v]);</span>
+<span class="fc" id="L168">        int nVal = x[u].fillArray(domArray[u]);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (int i = 0; i &lt; nVal; i++) {</span>
+<span class="fc" id="L170">            int v = domArray[u][i];</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (discoveryTime[v] == -1) { // If v is not visited</span>
+<span class="fc" id="L172">                time = nSCC(v, discoveryTime, low, isInStack, stack, time);</span>
+<span class="fc" id="L173">                low[u] = Math.min(low[u], low[v]);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            } else if (isInStack[v]) { // If v is in stack, it is part of the current SCC</span>
+<span class="fc" id="L175">                low[u] = Math.min(low[u], discoveryTime[v]);</span>
             }
         }
 
         // If u is a root node, pop all vertices in the current SCC
-<span class="fc" id="L179">        int sccRootCount = 0;</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (low[u] == discoveryTime[u]) {</span>
-<span class="fc" id="L181">            sccRootCount++;</span>
-<span class="fc bfc" id="L182" title="All 2 branches covered.">            while (stack.peek() != u) {</span>
-<span class="fc" id="L183">                int w = stack.pop();</span>
-<span class="fc" id="L184">                isInStack[w] = false;</span>
-<span class="fc" id="L185">            }</span>
-<span class="fc" id="L186">            stack.pop();</span>
-<span class="fc" id="L187">            isInStack[u] = false;</span>
+<span class="fc" id="L180">        int sccRootCount = 0;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (low[u] == discoveryTime[u]) {</span>
+<span class="fc" id="L182">            sccRootCount++;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            while (stack.peek() != u) {</span>
+<span class="fc" id="L184">                int w = stack.pop();</span>
+<span class="fc" id="L185">                isInStack[w] = false;</span>
+<span class="fc" id="L186">            }</span>
+<span class="fc" id="L187">            stack.pop();</span>
+<span class="fc" id="L188">            isInStack[u] = false;</span>
         }
-<span class="fc" id="L189">        return sccRootCount;</span>
+<span class="fc" id="L190">        return sccRootCount;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

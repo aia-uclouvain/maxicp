@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelingBlackBox.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">ModelingBlackBox.java</span></div><h1>ModelingBlackBox.java</h1><pre class="source lang-java linenums">package org.maxicp.search.blackbox;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelingBlackBox.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">ModelingBlackBox.java</span></div><h1>ModelingBlackBox.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.search.blackbox;
 
 import org.maxicp.ModelDispatcher;
 import org.maxicp.modeling.algebra.integer.IntExpression;
@@ -41,47 +47,63 @@ public final class ModelingBlackBox {
             Optional&lt;Integer&gt; objectiveValue,
             Map&lt;IntExpression, Integer&gt; varValues) {
 
-<span class="fc" id="L44">        public Result {</span>
-<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            varValues = varValues == null ? Map.of() : Map.copyOf(varValues);</span>
-<span class="fc" id="L46">        }</span>
+        /**
+         * Creates a result with an unmodifiable copy of {@code varValues}.
+         */
+<span class="fc" id="L53">        public Result {</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            varValues = varValues == null ? Map.of() : Map.copyOf(varValues);</span>
+<span class="fc" id="L55">        }</span>
 
+        /**
+         * Creates a result with an empty variable-value map.
+         *
+         * @param status overall search status
+         * @param solution incumbent values for decision variables when one exists
+         * @param objectiveValue incumbent objective value for optimization models
+         */
         public Result(SearchStatus status, Optional&lt;List&lt;Integer&gt;&gt; solution, Optional&lt;Integer&gt; objectiveValue) {
-<span class="nc" id="L49">            this(status, solution, objectiveValue, Map.of());</span>
-<span class="nc" id="L50">        }</span>
+<span class="nc" id="L65">            this(status, solution, objectiveValue, Map.of());</span>
+<span class="nc" id="L66">        }</span>
 
         /**
          * Returns the value of {@code expr} in the best incumbent solution, if available.
+         *
+         * @param expr the expression to look up
+         * @return the incumbent value of {@code expr}, or empty if unavailable
          */
         public Optional&lt;Integer&gt; value(IntExpression expr) {
-<span class="nc" id="L56">            Integer v = varValues.get(expr);</span>
-<span class="nc bnc" id="L57" title="All 2 branches missed.">            if (v != null) {</span>
-<span class="nc" id="L58">                return Optional.of(v);</span>
+<span class="nc" id="L75">            Integer v = varValues.get(expr);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            if (v != null) {</span>
+<span class="nc" id="L77">                return Optional.of(v);</span>
             }
-<span class="nc bnc" id="L60" title="All 4 branches missed.">            if (expr != null &amp;&amp; expr.isFixed()) {</span>
-<span class="nc" id="L61">                return Optional.of(expr.min());</span>
+<span class="nc bnc" id="L79" title="All 4 branches missed.">            if (expr != null &amp;&amp; expr.isFixed()) {</span>
+<span class="nc" id="L80">                return Optional.of(expr.min());</span>
             }
-<span class="nc" id="L63">            return Optional.empty();</span>
+<span class="nc" id="L82">            return Optional.empty();</span>
         }
 
         /**
          * Returns the values of {@code vars} in the best incumbent solution, if available.
+         *
+         * @param vars the expressions to look up
+         * @return an unmodifiable list of incumbent values, or empty if any expression has no recorded value
          */
         public Optional&lt;List&lt;Integer&gt;&gt; values(IntExpression... vars) {
-<span class="pc bpc" id="L70" title="3 of 4 branches missed.">            if (varValues.isEmpty() &amp;&amp; solution.isEmpty()) {</span>
-<span class="nc" id="L71">                return Optional.empty();</span>
+<span class="pc bpc" id="L92" title="3 of 4 branches missed.">            if (varValues.isEmpty() &amp;&amp; solution.isEmpty()) {</span>
+<span class="nc" id="L93">                return Optional.empty();</span>
             }
-<span class="fc" id="L73">            List&lt;Integer&gt; res = new ArrayList&lt;&gt;(vars.length);</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (IntExpression v : vars) {</span>
-<span class="fc" id="L75">                Integer val = varValues.get(v);</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                if (val != null) {</span>
-<span class="fc" id="L77">                    res.add(val);</span>
-<span class="nc bnc" id="L78" title="All 4 branches missed.">                } else if (v != null &amp;&amp; v.isFixed()) {</span>
-<span class="nc" id="L79">                    res.add(v.min());</span>
+<span class="fc" id="L95">            List&lt;Integer&gt; res = new ArrayList&lt;&gt;(vars.length);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (IntExpression v : vars) {</span>
+<span class="fc" id="L97">                Integer val = varValues.get(v);</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                if (val != null) {</span>
+<span class="fc" id="L99">                    res.add(val);</span>
+<span class="nc bnc" id="L100" title="All 4 branches missed.">                } else if (v != null &amp;&amp; v.isFixed()) {</span>
+<span class="nc" id="L101">                    res.add(v.min());</span>
                 } else {
-<span class="nc" id="L81">                    return Optional.empty();</span>
+<span class="nc" id="L103">                    return Optional.empty();</span>
                 }
             }
-<span class="fc" id="L84">            return Optional.of(Collections.unmodifiableList(res));</span>
+<span class="fc" id="L106">            return Optional.of(Collections.unmodifiableList(res));</span>
         }
     }
 
@@ -91,254 +113,358 @@ public final class ModelingBlackBox {
     /**
      * Configuration object used by feasibility solves.
      */
-<span class="fc" id="L94">    public static final class SolveConfig {</span>
-<span class="fc" id="L95">        private BlackBoxSearch.RestartPhaseOptions restart = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
-<span class="fc" id="L96">        private BlackBoxSearch.ExhaustivePhaseOptions exhaustive = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
-<span class="fc" id="L97">        private double initialExhaustiveShare = 0.0;</span>
-<span class="fc" id="L98">        private double restartShare = 0.40;</span>
-<span class="fc" id="L99">        private double exhaustiveShare = 0.60;</span>
-<span class="fc" id="L100">        private BlackBoxSearch.Verbosity verbosity = BlackBoxSearch.Verbosity.QUIET;</span>
+    public static final class SolveConfig {
+<span class="fc" id="L117">        private BlackBoxSearch.RestartPhaseOptions restart = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
+<span class="fc" id="L118">        private BlackBoxSearch.ExhaustivePhaseOptions exhaustive = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
+<span class="fc" id="L119">        private double initialExhaustiveShare = 0.0;</span>
+<span class="fc" id="L120">        private double restartShare = 0.40;</span>
+<span class="fc" id="L121">        private double exhaustiveShare = 0.60;</span>
+<span class="fc" id="L122">        private BlackBoxSearch.Verbosity verbosity = BlackBoxSearch.Verbosity.QUIET;</span>
         private BiConsumer&lt;List&lt;Integer&gt;, Integer&gt; incumbentListener;
         private Runnable solutionListener;
 
         /**
+         * Creates a feasibility configuration with default settings.
+         */
+<span class="fc" id="L129">        public SolveConfig() {</span>
+<span class="fc" id="L130">        }</span>
+
+        /**
          * Sets restart-phase options.
+         *
+         * @param options restart-phase configuration
+         * @return this configuration instance
          */
         public SolveConfig restart(BlackBoxSearch.RestartPhaseOptions options) {
-<span class="fc" id="L108">            this.restart = options;</span>
-<span class="fc" id="L109">            return this;</span>
+<span class="fc" id="L139">            this.restart = options;</span>
+<span class="fc" id="L140">            return this;</span>
         }
 
         /**
          * Sets exhaustive-phase options.
+         *
+         * @param options exhaustive-phase configuration
+         * @return this configuration instance
          */
         public SolveConfig exhaustive(BlackBoxSearch.ExhaustivePhaseOptions options) {
-<span class="fc" id="L116">            this.exhaustive = options;</span>
-<span class="fc" id="L117">            return this;</span>
+<span class="fc" id="L150">            this.exhaustive = options;</span>
+<span class="fc" id="L151">            return this;</span>
         }
 
         /**
          * Sets time shares for restart and exhaustive phases.
+         *
+         * @param restartShare fraction of total time allocated to restarts
+         * @param exhaustiveShare fraction of total time allocated to exhaustive search
+         * @return this configuration instance
          */
         public SolveConfig shares(double restartShare, double exhaustiveShare) {
-<span class="fc" id="L124">            this.restartShare = restartShare;</span>
-<span class="fc" id="L125">            this.exhaustiveShare = exhaustiveShare;</span>
-<span class="fc" id="L126">            return this;</span>
+<span class="fc" id="L162">            this.restartShare = restartShare;</span>
+<span class="fc" id="L163">            this.exhaustiveShare = exhaustiveShare;</span>
+<span class="fc" id="L164">            return this;</span>
         }
 
         /**
          * Sets the optional initial exhaustive phase time share.
+         *
+         * @param initialExhaustiveShare fraction of total time allocated to the initial exhaustive phase
+         * @return this configuration instance
          */
         public SolveConfig initialExhaustiveShare(double initialExhaustiveShare) {
-<span class="nc" id="L133">            this.initialExhaustiveShare = initialExhaustiveShare;</span>
-<span class="nc" id="L134">            return this;</span>
+<span class="nc" id="L174">            this.initialExhaustiveShare = initialExhaustiveShare;</span>
+<span class="nc" id="L175">            return this;</span>
         }
 
         /**
          * Sets logging verbosity for the underlying {@link BlackBoxSearch}.
+         *
+         * @param verbosity desired logging verbosity
+         * @return this configuration instance
          */
         public SolveConfig verbosity(BlackBoxSearch.Verbosity verbosity) {
-<span class="fc" id="L141">            this.verbosity = verbosity;</span>
-<span class="fc" id="L142">            return this;</span>
+<span class="fc" id="L185">            this.verbosity = verbosity;</span>
+<span class="fc" id="L186">            return this;</span>
         }
 
         /**
          * Registers a listener invoked whenever a new incumbent solution is found.
+         *
+         * @param listener callback receiving the incumbent values and objective value (may be {@code null})
+         * @return this configuration instance
          */
         public SolveConfig onIncumbent(BiConsumer&lt;List&lt;Integer&gt;, Integer&gt; listener) {
-<span class="fc" id="L149">            this.incumbentListener = listener;</span>
-<span class="fc" id="L150">            return this;</span>
+<span class="fc" id="L196">            this.incumbentListener = listener;</span>
+<span class="fc" id="L197">            return this;</span>
         }
 
         /**
          * Registers a callback invoked while the solver is positioned at a new incumbent solution state.
+         *
+         * @param listener callback executed at each incumbent solution state
+         * @return this configuration instance
          */
         public SolveConfig onSolution(Runnable listener) {
-<span class="nc" id="L157">            this.solutionListener = listener;</span>
-<span class="nc" id="L158">            return this;</span>
+<span class="nc" id="L207">            this.solutionListener = listener;</span>
+<span class="nc" id="L208">            return this;</span>
         }
     }
 
     /**
      * Configuration object used by optimization solves.
      */
-<span class="fc" id="L165">    public static final class OptimizeConfig {</span>
-<span class="fc" id="L166">        private BlackBoxSearch.RestartPhaseOptions restart = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
-<span class="fc" id="L167">        private BlackBoxSearch.LnsPhaseOptions lns = BlackBoxSearch.LnsPhaseOptions.defaults();</span>
-<span class="fc" id="L168">        private BlackBoxSearch.ExhaustivePhaseOptions exhaustive = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
-<span class="fc" id="L169">        private double initialExhaustiveShare = 0.25;</span>
-<span class="fc" id="L170">        private double restartShare = 0.20;</span>
-<span class="fc" id="L171">        private double lnsShare = 1.0 / 3.0;</span>
-<span class="fc" id="L172">        private double exhaustiveShare = 1.0 - 0.25 - 0.20 - 1.0 / 3.0;</span>
-<span class="fc" id="L173">        private BlackBoxSearch.Verbosity verbosity = BlackBoxSearch.Verbosity.QUIET;</span>
+    public static final class OptimizeConfig {
+<span class="fc" id="L216">        private BlackBoxSearch.RestartPhaseOptions restart = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
+<span class="fc" id="L217">        private BlackBoxSearch.LnsPhaseOptions lns = BlackBoxSearch.LnsPhaseOptions.defaults();</span>
+<span class="fc" id="L218">        private BlackBoxSearch.ExhaustivePhaseOptions exhaustive = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
+<span class="fc" id="L219">        private double initialExhaustiveShare = 0.25;</span>
+<span class="fc" id="L220">        private double restartShare = 0.20;</span>
+<span class="fc" id="L221">        private double lnsShare = 1.0 / 3.0;</span>
+<span class="fc" id="L222">        private double exhaustiveShare = 1.0 - 0.25 - 0.20 - 1.0 / 3.0;</span>
+<span class="fc" id="L223">        private BlackBoxSearch.Verbosity verbosity = BlackBoxSearch.Verbosity.QUIET;</span>
         private BiConsumer&lt;List&lt;Integer&gt;, Integer&gt; incumbentListener;
         private Runnable solutionListener;
 
         /**
+         * Creates an optimization configuration with default settings.
+         */
+<span class="fc" id="L230">        public OptimizeConfig() {</span>
+<span class="fc" id="L231">        }</span>
+
+        /**
          * Sets restart-phase options.
+         *
+         * @param options restart-phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig restart(BlackBoxSearch.RestartPhaseOptions options) {
-<span class="fc" id="L181">            this.restart = options;</span>
-<span class="fc" id="L182">            return this;</span>
+<span class="fc" id="L240">            this.restart = options;</span>
+<span class="fc" id="L241">            return this;</span>
         }
 
         /**
          * Sets LNS phase options.
+         *
+         * @param options LNS phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig lns(BlackBoxSearch.LnsPhaseOptions options) {
-<span class="fc" id="L189">            this.lns = options;</span>
-<span class="fc" id="L190">            return this;</span>
+<span class="fc" id="L251">            this.lns = options;</span>
+<span class="fc" id="L252">            return this;</span>
         }
 
         /**
          * Sets exhaustive-phase options.
+         *
+         * @param options exhaustive-phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig exhaustive(BlackBoxSearch.ExhaustivePhaseOptions options) {
-<span class="fc" id="L197">            this.exhaustive = options;</span>
-<span class="fc" id="L198">            return this;</span>
+<span class="fc" id="L262">            this.exhaustive = options;</span>
+<span class="fc" id="L263">            return this;</span>
         }
 
         /**
          * Sets time shares for restart, LNS, and exhaustive phases.
+         *
+         * @param restartShare fraction of total time allocated to restarts
+         * @param lnsShare fraction of total time allocated to LNS
+         * @param exhaustiveShare fraction of total time allocated to exhaustive search
+         * @return this configuration instance
          */
         public OptimizeConfig shares(double restartShare, double lnsShare, double exhaustiveShare) {
-<span class="nc" id="L205">            this.restartShare = restartShare;</span>
-<span class="nc" id="L206">            this.lnsShare = lnsShare;</span>
-<span class="nc" id="L207">            this.exhaustiveShare = exhaustiveShare;</span>
-<span class="nc" id="L208">            return this;</span>
+<span class="nc" id="L275">            this.restartShare = restartShare;</span>
+<span class="nc" id="L276">            this.lnsShare = lnsShare;</span>
+<span class="nc" id="L277">            this.exhaustiveShare = exhaustiveShare;</span>
+<span class="nc" id="L278">            return this;</span>
         }
 
         /**
          * Sets the optional initial exhaustive phase time share.
+         *
+         * @param initialExhaustiveShare fraction of total time allocated to the initial exhaustive phase
+         * @return this configuration instance
          */
         public OptimizeConfig initialExhaustiveShare(double initialExhaustiveShare) {
-<span class="nc" id="L215">            this.initialExhaustiveShare = initialExhaustiveShare;</span>
-<span class="nc" id="L216">            return this;</span>
+<span class="nc" id="L288">            this.initialExhaustiveShare = initialExhaustiveShare;</span>
+<span class="nc" id="L289">            return this;</span>
         }
 
         /**
          * Sets logging verbosity for the underlying {@link BlackBoxSearch}.
+         *
+         * @param verbosity desired logging verbosity
+         * @return this configuration instance
          */
         public OptimizeConfig verbosity(BlackBoxSearch.Verbosity verbosity) {
-<span class="fc" id="L223">            this.verbosity = verbosity;</span>
-<span class="fc" id="L224">            return this;</span>
+<span class="fc" id="L299">            this.verbosity = verbosity;</span>
+<span class="fc" id="L300">            return this;</span>
         }
 
         /**
          * Registers a listener invoked whenever a new incumbent solution is found.
+         *
+         * @param listener callback receiving the incumbent values and objective value
+         * @return this configuration instance
          */
         public OptimizeConfig onIncumbent(BiConsumer&lt;List&lt;Integer&gt;, Integer&gt; listener) {
-<span class="fc" id="L231">            this.incumbentListener = listener;</span>
-<span class="fc" id="L232">            return this;</span>
+<span class="fc" id="L310">            this.incumbentListener = listener;</span>
+<span class="fc" id="L311">            return this;</span>
         }
 
         /**
          * Registers a callback invoked while the solver is positioned at a new incumbent solution state.
+         *
+         * @param listener callback executed at each incumbent solution state
+         * @return this configuration instance
          */
         public OptimizeConfig onSolution(Runnable listener) {
-<span class="nc" id="L239">            this.solutionListener = listener;</span>
-<span class="nc" id="L240">            return this;</span>
+<span class="nc" id="L321">            this.solutionListener = listener;</span>
+<span class="nc" id="L322">            return this;</span>
         }
     }
 
     /**
      * Solves a feasibility model with automatic decision variable discovery and default black-box settings.
+     *
+     * @param model the model to solve
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, int timeLimitInSeconds) {
-<span class="fc" id="L248">        return solve(model, (IntExpression[]) null, timeLimitInSeconds, cfg -&gt; cfg);</span>
+<span class="fc" id="L334">        return solve(model, (IntExpression[]) null, timeLimitInSeconds, cfg -&gt; cfg);</span>
     }
 
     /**
      * Solves a feasibility model with automatic decision variable discovery and caller-provided configuration.
+     *
+     * @param model the model to solve
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link SolveConfig}
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, int timeLimitInSeconds, UnaryOperator&lt;SolveConfig&gt; configurer) {
-<span class="fc" id="L255">        return solve(model, (IntExpression[]) null, timeLimitInSeconds, configurer);</span>
+<span class="fc" id="L346">        return solve(model, (IntExpression[]) null, timeLimitInSeconds, configurer);</span>
     }
 
     /**
      * Solves a feasibility model with default black-box settings.
+     *
+     * @param model the model to solve
+     * @param decisionVars explicit integer decision variables
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, IntExpression[] decisionVars, int timeLimitInSeconds) {
-<span class="fc" id="L262">        return solve(model, decisionVars, timeLimitInSeconds, cfg -&gt; cfg);</span>
+<span class="fc" id="L358">        return solve(model, decisionVars, timeLimitInSeconds, cfg -&gt; cfg);</span>
     }
 
     /**
      * Solves a feasibility model with caller-provided configuration.
+     *
+     * @param model the model to solve
+     * @param decisionVars explicit integer decision variables, or {@code null} for automatic discovery
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link SolveConfig}
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, IntExpression[] decisionVars, int timeLimitInSeconds,
                                UnaryOperator&lt;SolveConfig&gt; configurer) {
         try {
-<span class="fc" id="L271">            return model.runCP(() -&gt; {</span>
-<span class="fc" id="L272">                SolveConfig cfg = configurer.apply(new SolveConfig());</span>
-<span class="fc bfc" id="L273" title="All 2 branches covered.">                BlackBoxSearch search = (decisionVars == null ? new BlackBoxSearch(model) : new BlackBoxSearch(model, decisionVars))</span>
-<span class="fc" id="L274">                        .withVerbosity(cfg.verbosity)</span>
-<span class="fc" id="L275">                        .onIncumbent(cfg.incumbentListener);</span>
-<span class="pc bpc" id="L276" title="1 of 2 branches missed.">                if (cfg.solutionListener != null) {</span>
-<span class="nc" id="L277">                    search.onSolution(cfg.solutionListener);</span>
+<span class="fc" id="L373">            return model.runCP(() -&gt; {</span>
+<span class="fc" id="L374">                SolveConfig cfg = configurer.apply(new SolveConfig());</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">                BlackBoxSearch search = (decisionVars == null ? new BlackBoxSearch(model) : new BlackBoxSearch(model, decisionVars))</span>
+<span class="fc" id="L376">                        .withVerbosity(cfg.verbosity)</span>
+<span class="fc" id="L377">                        .onIncumbent(cfg.incumbentListener);</span>
+<span class="pc bpc" id="L378" title="1 of 2 branches missed.">                if (cfg.solutionListener != null) {</span>
+<span class="nc" id="L379">                    search.onSolution(cfg.solutionListener);</span>
                 }
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                if (search.intervals().isEmpty()) {</span>
-<span class="fc" id="L280">                    search.withFeasibilityPlan(cfg.restart, cfg.exhaustive,</span>
+<span class="pc bpc" id="L381" title="1 of 2 branches missed.">                if (search.intervals().isEmpty()) {</span>
+<span class="fc" id="L382">                    search.withFeasibilityPlan(cfg.restart, cfg.exhaustive,</span>
                             cfg.initialExhaustiveShare, cfg.restartShare, cfg.exhaustiveShare);
                 } else {
-<span class="nc" id="L283">                    search.withDefaultPhasePlan();</span>
+<span class="nc" id="L385">                    search.withDefaultPhasePlan();</span>
                 }
-<span class="fc" id="L285">                SearchStatus status = search.start(timeLimitInSeconds);</span>
-<span class="fc" id="L286">                return new Result(status, search.bestSolution(), search.bestObjectiveValue(), search.bestVarValuesMap());</span>
+<span class="fc" id="L387">                SearchStatus status = search.start(timeLimitInSeconds);</span>
+<span class="fc" id="L388">                return new Result(status, search.bestSolution(), search.bestObjectiveValue(), search.bestVarValuesMap());</span>
             });
-<span class="fc" id="L288">        } catch (InconsistencyException e) {</span>
-<span class="fc" id="L289">            return new Result(SearchStatus.UNSAT, Optional.empty(), Optional.empty(), Map.of());</span>
+<span class="fc" id="L390">        } catch (InconsistencyException e) {</span>
+<span class="fc" id="L391">            return new Result(SearchStatus.UNSAT, Optional.empty(), Optional.empty(), Map.of());</span>
         }
     }
 
     /**
      * Solves an optimization model with automatic decision variable discovery and default black-box settings.
+     *
+     * @param model the model to optimize
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, Objective objective, int timeLimitInSeconds) {
-<span class="fc" id="L297">        return optimize(model, null, objective, timeLimitInSeconds, cfg -&gt; cfg);</span>
+<span class="fc" id="L404">        return optimize(model, null, objective, timeLimitInSeconds, cfg -&gt; cfg);</span>
     }
 
     /**
      * Solves an optimization model with automatic decision variable discovery and caller-provided configuration.
+     *
+     * @param model the model to optimize
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link OptimizeConfig}
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, Objective objective, int timeLimitInSeconds,
                                   UnaryOperator&lt;OptimizeConfig&gt; configurer) {
-<span class="fc" id="L305">        return optimize(model, null, objective, timeLimitInSeconds, configurer);</span>
+<span class="fc" id="L418">        return optimize(model, null, objective, timeLimitInSeconds, configurer);</span>
     }
 
     /**
      * Solves an optimization model with default black-box settings.
+     *
+     * @param model the model to optimize
+     * @param decisionVars explicit integer decision variables
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, IntExpression[] decisionVars, Objective objective, int timeLimitInSeconds) {
-<span class="fc" id="L312">        return optimize(model, decisionVars, objective, timeLimitInSeconds, cfg -&gt; cfg);</span>
+<span class="fc" id="L431">        return optimize(model, decisionVars, objective, timeLimitInSeconds, cfg -&gt; cfg);</span>
     }
 
     /**
      * Solves an optimization model with caller-provided configuration.
+     *
+     * @param model the model to optimize
+     * @param decisionVars explicit integer decision variables, or {@code null} for automatic discovery
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link OptimizeConfig}
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, IntExpression[] decisionVars, Objective objective, int timeLimitInSeconds,
                                   UnaryOperator&lt;OptimizeConfig&gt; configurer) {
         try {
-<span class="fc" id="L321">            return model.runCP(() -&gt; {</span>
-<span class="fc" id="L322">                OptimizeConfig cfg = configurer.apply(new OptimizeConfig());</span>
-<span class="fc bfc" id="L323" title="All 2 branches covered.">                BlackBoxSearch search = (decisionVars == null</span>
-<span class="fc" id="L324">                        ? new BlackBoxSearch(model, objective)</span>
-<span class="fc" id="L325">                        : new BlackBoxSearch(model, decisionVars, objective))</span>
-<span class="fc" id="L326">                        .withVerbosity(cfg.verbosity)</span>
-<span class="fc" id="L327">                        .onIncumbent(cfg.incumbentListener);</span>
-<span class="pc bpc" id="L328" title="1 of 2 branches missed.">                if (cfg.solutionListener != null) {</span>
-<span class="nc" id="L329">                    search.onSolution(cfg.solutionListener);</span>
+<span class="fc" id="L447">            return model.runCP(() -&gt; {</span>
+<span class="fc" id="L448">                OptimizeConfig cfg = configurer.apply(new OptimizeConfig());</span>
+<span class="fc bfc" id="L449" title="All 2 branches covered.">                BlackBoxSearch search = (decisionVars == null</span>
+<span class="fc" id="L450">                        ? new BlackBoxSearch(model, objective)</span>
+<span class="fc" id="L451">                        : new BlackBoxSearch(model, decisionVars, objective))</span>
+<span class="fc" id="L452">                        .withVerbosity(cfg.verbosity)</span>
+<span class="fc" id="L453">                        .onIncumbent(cfg.incumbentListener);</span>
+<span class="pc bpc" id="L454" title="1 of 2 branches missed.">                if (cfg.solutionListener != null) {</span>
+<span class="nc" id="L455">                    search.onSolution(cfg.solutionListener);</span>
                 }
-<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (search.intervals().isEmpty()) {</span>
-<span class="fc" id="L332">                    search.withOptimizationPlan(cfg.restart, cfg.lns, cfg.exhaustive,</span>
+<span class="fc bfc" id="L457" title="All 2 branches covered.">                if (search.intervals().isEmpty()) {</span>
+<span class="fc" id="L458">                    search.withOptimizationPlan(cfg.restart, cfg.lns, cfg.exhaustive,</span>
                             cfg.initialExhaustiveShare, cfg.restartShare, cfg.lnsShare, cfg.exhaustiveShare);
                 } else {
-<span class="fc" id="L335">                    search.withDefaultPhasePlan();</span>
+<span class="fc" id="L461">                    search.withDefaultPhasePlan();</span>
                 }
-<span class="fc" id="L337">                SearchStatus status = search.start(timeLimitInSeconds);</span>
-<span class="fc" id="L338">                return new Result(status, search.bestSolution(), search.bestObjectiveValue(), search.bestVarValuesMap());</span>
+<span class="fc" id="L463">                SearchStatus status = search.start(timeLimitInSeconds);</span>
+<span class="fc" id="L464">                return new Result(status, search.bestSolution(), search.bestObjectiveValue(), search.bestVarValuesMap());</span>
             });
-<span class="fc" id="L340">        } catch (InconsistencyException e) {</span>
-<span class="fc" id="L341">            return new Result(SearchStatus.UNSAT, Optional.empty(), Optional.empty(), Map.of());</span>
+<span class="fc" id="L466">        } catch (InconsistencyException e) {</span>
+<span class="fc" id="L467">            return new Result(SearchStatus.UNSAT, Optional.empty(), Optional.empty(), Map.of());</span>
         }
     }
 }

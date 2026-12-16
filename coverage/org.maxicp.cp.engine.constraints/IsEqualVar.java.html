@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IsEqualVar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">IsEqualVar.java</span></div><h1>IsEqualVar.java</h1><pre class="source lang-java linenums">/*
- * mini-cp is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License  v3
- * as published by the Free Software Foundation.
- *
- * mini-cp is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY.
- * See the GNU Lesser General Public License  for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with mini-cp. If not, see http://www.gnu.org/licenses/lgpl-3.0.en.html
- *
- * Copyright (v)  2018. by Laurent Michel, Pierre Schaus, Pascal Van Hentenryck
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -43,47 +34,47 @@ public class IsEqualVar extends AbstractCPConstraint { // b &lt;=&gt; x == y
      * @param y second variable
      */
     public IsEqualVar(CPBoolVar b, CPIntVar x, CPIntVar y) {
-<span class="fc" id="L46">        super(b.getSolver());</span>
-<span class="fc" id="L47">        this.b = b;</span>
-<span class="fc" id="L48">        this.x = x;</span>
-<span class="fc" id="L49">        this.y = y;</span>
-<span class="fc" id="L50">        isEq = CPFactory.eq(x, y);</span>
-<span class="fc" id="L51">        isNotEq = CPFactory.neq(x, y);</span>
-<span class="fc" id="L52">    }</span>
+<span class="fc" id="L37">        super(b.getSolver());</span>
+<span class="fc" id="L38">        this.b = b;</span>
+<span class="fc" id="L39">        this.x = x;</span>
+<span class="fc" id="L40">        this.y = y;</span>
+<span class="fc" id="L41">        isEq = CPFactory.eq(x, y);</span>
+<span class="fc" id="L42">        isNotEq = CPFactory.neq(x, y);</span>
+<span class="fc" id="L43">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L56">        propagate();</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (isActive()) {</span>
-<span class="fc" id="L58">            x.propagateOnDomainChange(this);</span>
-<span class="fc" id="L59">            y.propagateOnDomainChange(this);</span>
-<span class="fc" id="L60">            b.propagateOnFix(this);</span>
+<span class="fc" id="L47">        propagate();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (isActive()) {</span>
+<span class="fc" id="L49">            x.propagateOnDomainChange(this);</span>
+<span class="fc" id="L50">            y.propagateOnDomainChange(this);</span>
+<span class="fc" id="L51">            b.propagateOnFix(this);</span>
         }
-<span class="fc" id="L62">    }</span>
+<span class="fc" id="L53">    }</span>
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (b.isTrue()) {</span>
-<span class="fc" id="L67">            setActive(false); //needs to be first to avoid infinite loop</span>
-<span class="fc" id="L68">            this.getSolver().post(isEq, false);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
-<span class="fc" id="L70">            setActive(false);</span>
-<span class="fc" id="L71">            this.getSolver().post(isNotEq, false);</span>
-<span class="fc bfc" id="L72" title="All 4 branches covered.">        } else if (x.min() &gt; y.max() || x.max() &lt; y.min()) {</span>
-<span class="fc" id="L73">            setActive(false);</span>
-<span class="fc" id="L74">            b.fix(false);</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        } else if (x.isFixed()) {</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (y.isFixed()) {</span>
-<span class="fc" id="L77">                setActive(false);</span>
-<span class="fc" id="L78">                b.fix(true); //always true due to the condition above</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">            } else if (!y.contains(x.min())) {</span>
-<span class="fc" id="L80">                setActive(false);</span>
-<span class="fc" id="L81">                b.fix(false);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (b.isTrue()) {</span>
+<span class="fc" id="L58">            setActive(false); //needs to be first to avoid infinite loop</span>
+<span class="fc" id="L59">            this.getSolver().post(isEq, false);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
+<span class="fc" id="L61">            setActive(false);</span>
+<span class="fc" id="L62">            this.getSolver().post(isNotEq, false);</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        } else if (x.min() &gt; y.max() || x.max() &lt; y.min()) {</span>
+<span class="fc" id="L64">            setActive(false);</span>
+<span class="fc" id="L65">            b.fix(false);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        } else if (x.isFixed()) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (y.isFixed()) {</span>
+<span class="fc" id="L68">                setActive(false);</span>
+<span class="fc" id="L69">                b.fix(true); //always true due to the condition above</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            } else if (!y.contains(x.min())) {</span>
+<span class="fc" id="L71">                setActive(false);</span>
+<span class="fc" id="L72">                b.fix(false);</span>
             }
-<span class="fc bfc" id="L83" title="All 4 branches covered.">        } else if (y.isFixed() &amp;&amp; !x.contains(y.min())) {</span>
-<span class="fc" id="L84">            setActive(false);</span>
-<span class="fc" id="L85">            b.fix(false);</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        } else if (y.isFixed() &amp;&amp; !x.contains(y.min())) {</span>
+<span class="fc" id="L75">            setActive(false);</span>
+<span class="fc" id="L76">            b.fix(false);</span>
         }
-<span class="fc" id="L87">    }</span>
+<span class="fc" id="L78">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

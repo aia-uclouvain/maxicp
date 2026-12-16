@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AtLeastNValueDC.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">AtLeastNValueDC.java</span></div><h1>AtLeastNValueDC.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -15,7 +16,7 @@ import org.maxicp.util.exception.InconsistencyException;
  *
  * @author Pierre Schaus pschaus@gmail.com
  */
-<span class="fc" id="L18">public class AtLeastNValueDC extends AbstractCPConstraint {</span>
+<span class="fc" id="L19">public class AtLeastNValueDC extends AbstractCPConstraint {</span>
 
     private static final int NONE = -Integer.MIN_VALUE;
 
@@ -64,11 +65,11 @@ import org.maxicp.util.exception.InconsistencyException;
      * @param nVal the minimum number of distinct values in {@code x}
      */
     public AtLeastNValueDC(CPIntVar[] x, CPIntVar nVal) {
-<span class="fc" id="L67">        super(x[0].getSolver());</span>
-<span class="fc" id="L68">        this.x = x;</span>
-<span class="fc" id="L69">        this.posted = false;</span>
-<span class="fc" id="L70">        this.nValueVar = nVal;</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L68">        super(x[0].getSolver());</span>
+<span class="fc" id="L69">        this.x = x;</span>
+<span class="fc" id="L70">        this.posted = false;</span>
+<span class="fc" id="L71">        this.nValueVar = nVal;</span>
+<span class="fc" id="L72">    }</span>
 
     /**
      * Creates a domain-consistent constraint enforcing that at least {@code nval} distinct values
@@ -79,338 +80,338 @@ import org.maxicp.util.exception.InconsistencyException;
      * @param dontPostFWC unused flag for forward-checking posting
      */
     public AtLeastNValueDC(CPIntVar[] x, CPIntVar nval, boolean dontPostFWC) {
-<span class="nc" id="L82">        this(x, nval);</span>
-<span class="nc" id="L83">    }</span>
+<span class="nc" id="L83">        this(x, nval);</span>
+<span class="nc" id="L84">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L87">        posted = true;</span>
+<span class="fc" id="L88">        posted = true;</span>
 
-<span class="fc" id="L89">        findValueRange();</span>
+<span class="fc" id="L90">        findValueRange();</span>
 
-<span class="fc" id="L91">        unBoundIdx = new int[x.length];</span>
-<span class="fc" id="L92">        domArray = new int[x.length][valSize];</span>
+<span class="fc" id="L92">        unBoundIdx = new int[x.length];</span>
+<span class="fc" id="L93">        domArray = new int[x.length][valSize];</span>
 
-<span class="fc" id="L94">        initMatching();</span>
+<span class="fc" id="L95">        initMatching();</span>
 
-<span class="fc" id="L96">        findInitialMatching();</span>
+<span class="fc" id="L97">        findInitialMatching();</span>
 
-<span class="fc" id="L98">        int sizeMatching = findMaximalMatching();</span>
+<span class="fc" id="L99">        int sizeMatching = findMaximalMatching();</span>
 
-<span class="fc" id="L100">        nValueVar.removeAbove(sizeMatching);</span>
+<span class="fc" id="L101">        nValueVar.removeAbove(sizeMatching);</span>
 
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (nValueVar.min() &gt; sizeMatching) {</span>
-<span class="nc" id="L103">            throw InconsistencyException.INCONSISTENCY;</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (nValueVar.min() &gt; sizeMatching) {</span>
+<span class="nc" id="L104">            throw InconsistencyException.INCONSISTENCY;</span>
         }
 
-<span class="fc" id="L106">        allocateSCC();</span>
+<span class="fc" id="L107">        allocateSCC();</span>
 
-<span class="fc" id="L108">        propagate();</span>
+<span class="fc" id="L109">        propagate();</span>
 
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!x[k].isFixed()) {</span>
-<span class="fc" id="L112">                x[k].propagateOnDomainChange(this);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (!x[k].isFixed()) {</span>
+<span class="fc" id="L113">                x[k].propagateOnDomainChange(this);</span>
             }
         }
 
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (!nValueVar.isFixed()) {</span>
-<span class="fc" id="L117">            nValueVar.propagateOnBoundChange(this);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (!nValueVar.isFixed()) {</span>
+<span class="fc" id="L118">            nValueVar.propagateOnBoundChange(this);</span>
         }
-<span class="fc" id="L119">    }</span>
+<span class="fc" id="L120">    }</span>
 
     public boolean hasValInBestAssignment(int i) {
-<span class="pc bpc" id="L122" title="1 of 8 branches missed.">        if (posted &amp;&amp; i &gt;= 0 &amp;&amp; i &lt; x.length &amp;&amp; match[i] != NONE) return true;</span>
-<span class="fc" id="L123">        return false;</span>
+<span class="pc bpc" id="L123" title="1 of 8 branches missed.">        if (posted &amp;&amp; i &gt;= 0 &amp;&amp; i &lt; x.length &amp;&amp; match[i] != NONE) return true;</span>
+<span class="fc" id="L124">        return false;</span>
     }
 
     public int getValInBestAssignment(int i) {
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (hasValInBestAssignment(i))</span>
-<span class="fc" id="L128">            return match[i];</span>
-<span class="nc bnc" id="L129" title="All 6 branches missed.">        else if (i &gt;= 0 &amp;&amp; i &lt; x.length &amp;&amp; posted)</span>
-<span class="nc" id="L130">            return x[i].min();</span>
-<span class="nc" id="L131">        return Integer.MIN_VALUE;</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (hasValInBestAssignment(i))</span>
+<span class="fc" id="L129">            return match[i];</span>
+<span class="nc bnc" id="L130" title="All 6 branches missed.">        else if (i &gt;= 0 &amp;&amp; i &lt; x.length &amp;&amp; posted)</span>
+<span class="nc" id="L131">            return x[i].min();</span>
+<span class="nc" id="L132">        return Integer.MIN_VALUE;</span>
     }
 
     @Override
     public void propagate() {
-<span class="fc" id="L136">        nUnBound = 0;</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (match[k] != NONE) {</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (!x[k].contains(match[k])) {</span>
-<span class="fc" id="L140">                    valMatch[match[k] - min] = -1;</span>
-<span class="fc" id="L141">                    match[k] = NONE;</span>
-<span class="fc" id="L142">                    sizeMatching--;</span>
+<span class="fc" id="L137">        nUnBound = 0;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (match[k] != NONE) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                if (!x[k].contains(match[k])) {</span>
+<span class="fc" id="L141">                    valMatch[match[k] - min] = -1;</span>
+<span class="fc" id="L142">                    match[k] = NONE;</span>
+<span class="fc" id="L143">                    sizeMatching--;</span>
                 }
             }
-<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (!x[k].isFixed()) {</span>
-<span class="fc" id="L146">                unBoundIdx[nUnBound] = k;</span>
-<span class="fc" id="L147">                nUnBound++;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (!x[k].isFixed()) {</span>
+<span class="fc" id="L147">                unBoundIdx[nUnBound] = k;</span>
+<span class="fc" id="L148">                nUnBound++;</span>
             }
         }
 
-<span class="fc" id="L151">        int maxMatching = findMaximalMatching();</span>
-<span class="fc" id="L152">        nValueVar.removeAbove(maxMatching);</span>
-<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        if (nValueVar.min() &gt; maxMatching) {</span>
-<span class="nc" id="L154">            throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L152">        int maxMatching = findMaximalMatching();</span>
+<span class="fc" id="L153">        nValueVar.removeAbove(maxMatching);</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (nValueVar.min() &gt; maxMatching) {</span>
+<span class="nc" id="L155">            throw InconsistencyException.INCONSISTENCY;</span>
         }
-<span class="fc bfc" id="L156" title="All 2 branches covered.">        else if (nValueVar.min() == maxMatching) {</span>
-<span class="fc" id="L157">            prune(maxMatching);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        else if (nValueVar.min() == maxMatching) {</span>
+<span class="fc" id="L158">            prune(maxMatching);</span>
         }
-<span class="fc" id="L159">    }</span>
+<span class="fc" id="L160">    }</span>
 
     private void findValueRange() {
-<span class="fc" id="L162">        min = Integer.MAX_VALUE;</span>
-<span class="fc" id="L163">        max = Integer.MIN_VALUE;</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L165">            min = Math.min(min, x[i].min());</span>
-<span class="fc" id="L166">            max = Math.max(max, x[i].max());</span>
+<span class="fc" id="L163">        min = Integer.MAX_VALUE;</span>
+<span class="fc" id="L164">        max = Integer.MIN_VALUE;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L166">            min = Math.min(min, x[i].min());</span>
+<span class="fc" id="L167">            max = Math.max(max, x[i].max());</span>
         }
-<span class="fc" id="L168">        valSize = max - min + 1;</span>
-<span class="fc" id="L169">        valMatch = new int[valSize];</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int k = 0; k &lt; valSize; k++)</span>
-<span class="fc" id="L171">            valMatch[k] = -1;  // unmatched</span>
-<span class="fc" id="L172">    }</span>
+<span class="fc" id="L169">        valSize = max - min + 1;</span>
+<span class="fc" id="L170">        valMatch = new int[valSize];</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int k = 0; k &lt; valSize; k++)</span>
+<span class="fc" id="L172">            valMatch[k] = -1;  // unmatched</span>
+<span class="fc" id="L173">    }</span>
 
     private void initMatching() {
-<span class="fc" id="L175">        magic = 0;</span>
-<span class="fc" id="L176">        match = new int[x.length];</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc" id="L178">            match[k] = NONE; // unmatched</span>
+<span class="fc" id="L176">        magic = 0;</span>
+<span class="fc" id="L177">        match = new int[x.length];</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc" id="L179">            match[k] = NONE; // unmatched</span>
         }
-<span class="fc" id="L180">        varSeen = new int[x.length];</span>
-<span class="fc" id="L181">        valSeen = new int[valSize];</span>
-<span class="fc" id="L182">    }</span>
+<span class="fc" id="L181">        varSeen = new int[x.length];</span>
+<span class="fc" id="L182">        valSeen = new int[valSize];</span>
+<span class="fc" id="L183">    }</span>
 
     private void findInitialMatching() {
-<span class="fc" id="L185">        sizeMatching = 0;</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc" id="L187">            int mx = x[k].min();</span>
-<span class="fc" id="L188">            int Mx = x[k].max();</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">            for (int i = mx; i &lt;= Mx; i++)</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">                if (valMatch[i - min] &lt; 0) // unmatched</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">                    if (x[k].contains(i)) {</span>
-<span class="fc" id="L192">                        match[k] = i;</span>
-<span class="fc" id="L193">                        valMatch[i - min] = k;</span>
-<span class="fc" id="L194">                        sizeMatching++;</span>
-<span class="fc" id="L195">                        break;</span>
+<span class="fc" id="L186">        sizeMatching = 0;</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc" id="L188">            int mx = x[k].min();</span>
+<span class="fc" id="L189">            int Mx = x[k].max();</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            for (int i = mx; i &lt;= Mx; i++)</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                if (valMatch[i - min] &lt; 0) // unmatched</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">                    if (x[k].contains(i)) {</span>
+<span class="fc" id="L193">                        match[k] = i;</span>
+<span class="fc" id="L194">                        valMatch[i - min] = k;</span>
+<span class="fc" id="L195">                        sizeMatching++;</span>
+<span class="fc" id="L196">                        break;</span>
                     }
         }
-<span class="fc" id="L198">    }</span>
+<span class="fc" id="L199">    }</span>
 
     private int findMaximalMatching() {
-<span class="fc bfc" id="L201" title="All 2 branches covered.">        if (sizeMatching &lt; x.length) {</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">                if (match[k] == NONE) {</span>
-<span class="fc" id="L204">                    magic++;</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">                    if (findAlternatingPath(k)) {</span>
-<span class="fc" id="L206">                        sizeMatching++;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (sizeMatching &lt; x.length) {</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                if (match[k] == NONE) {</span>
+<span class="fc" id="L205">                    magic++;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">                    if (findAlternatingPath(k)) {</span>
+<span class="fc" id="L207">                        sizeMatching++;</span>
                     }
                 }
             }
         }
-<span class="fc" id="L211">        return sizeMatching;</span>
+<span class="fc" id="L212">        return sizeMatching;</span>
     }
 
     private boolean findAlternatingPath(int i) {
-<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        if (varSeen[i] != magic) {</span>
-<span class="fc" id="L216">            varSeen[i] = magic;</span>
-<span class="fc" id="L217">            int mx = x[i].min();</span>
-<span class="fc" id="L218">            int Mx = x[i].max();</span>
-<span class="fc bfc" id="L219" title="All 2 branches covered.">            for (int v = mx; v &lt;= Mx; v++) {</span>
-<span class="fc bfc" id="L220" title="All 2 branches covered.">                if (match[i] != v) {</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">                    if (x[i].contains(v)) {</span>
-<span class="fc bfc" id="L222" title="All 2 branches covered.">                        if (findAlternatingPathValue(v)) {</span>
-<span class="fc" id="L223">                            match[i] = v;</span>
-<span class="fc" id="L224">                            valMatch[v - min] = i;</span>
-<span class="fc" id="L225">                            return true;</span>
+<span class="pc bpc" id="L216" title="1 of 2 branches missed.">        if (varSeen[i] != magic) {</span>
+<span class="fc" id="L217">            varSeen[i] = magic;</span>
+<span class="fc" id="L218">            int mx = x[i].min();</span>
+<span class="fc" id="L219">            int Mx = x[i].max();</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            for (int v = mx; v &lt;= Mx; v++) {</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                if (match[i] != v) {</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                    if (x[i].contains(v)) {</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">                        if (findAlternatingPathValue(v)) {</span>
+<span class="fc" id="L224">                            match[i] = v;</span>
+<span class="fc" id="L225">                            valMatch[v - min] = i;</span>
+<span class="fc" id="L226">                            return true;</span>
                         }
                     }
                 }
             }
         }
-<span class="fc" id="L231">        return false;</span>
+<span class="fc" id="L232">        return false;</span>
     }
 
     private boolean findAlternatingPathValue(int v) {
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (valSeen[v - min] != magic) {</span>
-<span class="fc" id="L236">            valSeen[v - min] = magic;</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">            if (valMatch[v - min] == -1)</span>
-<span class="fc" id="L238">                return true;</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (findAlternatingPath(valMatch[v - min]))</span>
-<span class="fc" id="L240">                return true;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        if (valSeen[v - min] != magic) {</span>
+<span class="fc" id="L237">            valSeen[v - min] = magic;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (valMatch[v - min] == -1)</span>
+<span class="fc" id="L239">                return true;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            if (findAlternatingPath(valMatch[v - min]))</span>
+<span class="fc" id="L241">                return true;</span>
         }
-<span class="fc" id="L242">        return false;</span>
+<span class="fc" id="L243">        return false;</span>
     }
 
     private void allocateSCC() {
-<span class="fc" id="L246">        varComponent = new int[x.length * 2];</span>
-<span class="fc" id="L247">        varDfs = new int[x.length * 2];</span>
-<span class="fc" id="L248">        varHigh = new int[x.length * 2];</span>
+<span class="fc" id="L247">        varComponent = new int[x.length * 2];</span>
+<span class="fc" id="L248">        varDfs = new int[x.length * 2];</span>
+<span class="fc" id="L249">        varHigh = new int[x.length * 2];</span>
 
-<span class="fc" id="L250">        valComponent = new int[valSize];</span>
-<span class="fc" id="L251">        valDfs = new int[valSize * 2];</span>
-<span class="fc" id="L252">        valHigh = new int[valSize * 2];</span>
+<span class="fc" id="L251">        valComponent = new int[valSize];</span>
+<span class="fc" id="L252">        valDfs = new int[valSize * 2];</span>
+<span class="fc" id="L253">        valHigh = new int[valSize * 2];</span>
 
-<span class="fc" id="L254">        stack = new int[(x.length + valSize) * 2];</span>
-<span class="fc" id="L255">        type = new int[(x.length + valSize) * 2];</span>
-<span class="fc" id="L256">    }</span>
+<span class="fc" id="L255">        stack = new int[(x.length + valSize) * 2];</span>
+<span class="fc" id="L256">        type = new int[(x.length + valSize) * 2];</span>
+<span class="fc" id="L257">    }</span>
 
     private void initSCC() {
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc" id="L260">            varComponent[k] = 0;</span>
-<span class="fc" id="L261">            varDfs[k] = 0;</span>
-<span class="fc" id="L262">            varHigh[k] = 0;</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc" id="L261">            varComponent[k] = 0;</span>
+<span class="fc" id="L262">            varDfs[k] = 0;</span>
+<span class="fc" id="L263">            varHigh[k] = 0;</span>
         }
-<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (int v = min; v &lt;= max; v++) {</span>
-<span class="fc" id="L265">            valComponent[v - min] = 0;</span>
-<span class="fc" id="L266">            valDfs[v - min] = 0;</span>
-<span class="fc" id="L267">            valHigh[v - min] = 0;</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (int v = min; v &lt;= max; v++) {</span>
+<span class="fc" id="L266">            valComponent[v - min] = 0;</span>
+<span class="fc" id="L267">            valDfs[v - min] = 0;</span>
+<span class="fc" id="L268">            valHigh[v - min] = 0;</span>
         }
-<span class="fc" id="L269">        top = 0;</span>
-<span class="fc" id="L270">        dfs = x.length + valSize;</span>
-<span class="fc" id="L271">        component = 0;</span>
-<span class="fc" id="L272">    }</span>
+<span class="fc" id="L270">        top = 0;</span>
+<span class="fc" id="L271">        dfs = x.length + valSize;</span>
+<span class="fc" id="L272">        component = 0;</span>
+<span class="fc" id="L273">    }</span>
 
     private void findSCC() {
-<span class="fc" id="L275">        initSCC();</span>
-<span class="fc bfc" id="L276" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (varDfs[k] == 0)</span>
-<span class="fc" id="L278">                findSCCvar(k);</span>
+<span class="fc" id="L276">        initSCC();</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">        for (int k = 0; k &lt; x.length; k++) {</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">            if (varDfs[k] == 0)</span>
+<span class="fc" id="L279">                findSCCvar(k);</span>
         }
-<span class="fc" id="L280">    }</span>
+<span class="fc" id="L281">    }</span>
 
     private void findSCCvar(int k) {
-<span class="fc" id="L283">        varDfs[k] = dfs--;</span>
-<span class="fc" id="L284">        varHigh[k] = varDfs[k];</span>
-<span class="fc" id="L285">        stack[top] = k;</span>
-<span class="fc" id="L286">        type[top] = 0;</span>
-<span class="fc" id="L287">        top++;</span>
-<span class="pc bpc" id="L288" title="1 of 2 branches missed.">        assert (top &lt;= x.length + valSize);</span>
+<span class="fc" id="L284">        varDfs[k] = dfs--;</span>
+<span class="fc" id="L285">        varHigh[k] = varDfs[k];</span>
+<span class="fc" id="L286">        stack[top] = k;</span>
+<span class="fc" id="L287">        type[top] = 0;</span>
+<span class="fc" id="L288">        top++;</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">        assert (top &lt;= x.length + valSize);</span>
 
         // a variable can go to values in its domain that it doesn't match
-<span class="fc" id="L291">        int nVal = x[k].fillArray(domArray[k]);</span>
-<span class="fc bfc" id="L292" title="All 2 branches covered.">        for (int i = 0; i &lt; nVal; i++) {</span>
-<span class="fc" id="L293">            int w = domArray[k][i];</span>
-<span class="fc bfc" id="L294" title="All 2 branches covered.">            if (match[k] != w) {</span>
-<span class="fc bfc" id="L295" title="All 2 branches covered.">                if (valDfs[w - min] == 0) {</span>
-<span class="fc" id="L296">                    findSCCval(w);</span>
-<span class="fc bfc" id="L297" title="All 2 branches covered.">                    if (valHigh[w - min] &gt; varHigh[k])</span>
-<span class="fc" id="L298">                        varHigh[k] = valHigh[w - min];</span>
-<span class="fc bfc" id="L299" title="All 4 branches covered.">                } else if ((valDfs[w - min] &gt; varDfs[k]) &amp;&amp; (valComponent[w - min] == 0)) {</span>
-<span class="fc bfc" id="L300" title="All 2 branches covered.">                    if (valDfs[w - min] &gt; varHigh[k])</span>
-<span class="fc" id="L301">                        varHigh[k] = valDfs[w - min];</span>
+<span class="fc" id="L292">        int nVal = x[k].fillArray(domArray[k]);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        for (int i = 0; i &lt; nVal; i++) {</span>
+<span class="fc" id="L294">            int w = domArray[k][i];</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            if (match[k] != w) {</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                if (valDfs[w - min] == 0) {</span>
+<span class="fc" id="L297">                    findSCCval(w);</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                    if (valHigh[w - min] &gt; varHigh[k])</span>
+<span class="fc" id="L299">                        varHigh[k] = valHigh[w - min];</span>
+<span class="fc bfc" id="L300" title="All 4 branches covered.">                } else if ((valDfs[w - min] &gt; varDfs[k]) &amp;&amp; (valComponent[w - min] == 0)) {</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">                    if (valDfs[w - min] &gt; varHigh[k])</span>
+<span class="fc" id="L302">                        varHigh[k] = valDfs[w - min];</span>
                 }
             }
 
         }
 
         // matched variable can go to other unmatched variables
-<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (match[k] != NONE) {</span>
-<span class="fc bfc" id="L309" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L310" title="All 2 branches covered.">                if (match[i] == NONE) {</span>
-<span class="fc bfc" id="L311" title="All 2 branches covered.">                    if (varDfs[i] == 0) {</span>
-<span class="fc" id="L312">                        findSCCvar(i);</span>
-<span class="pc bpc" id="L313" title="1 of 2 branches missed.">                        if (varHigh[i] &gt; varHigh[k])</span>
-<span class="nc" id="L314">                            varHigh[k] = varHigh[i];</span>
-<span class="fc bfc" id="L315" title="All 4 branches covered.">                    } else if ((varDfs[i] &gt; varDfs[k]) &amp;&amp; (varComponent[i] == 0)) {</span>
-<span class="fc bfc" id="L316" title="All 2 branches covered.">                        if (varDfs[i] &gt; varHigh[k])</span>
-<span class="fc" id="L317">                            varHigh[k] = varDfs[i];</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        if (match[k] != NONE) {</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">                if (match[i] == NONE) {</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">                    if (varDfs[i] == 0) {</span>
+<span class="fc" id="L313">                        findSCCvar(i);</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">                        if (varHigh[i] &gt; varHigh[k])</span>
+<span class="nc" id="L315">                            varHigh[k] = varHigh[i];</span>
+<span class="fc bfc" id="L316" title="All 4 branches covered.">                    } else if ((varDfs[i] &gt; varDfs[k]) &amp;&amp; (varComponent[i] == 0)) {</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">                        if (varDfs[i] &gt; varHigh[k])</span>
+<span class="fc" id="L318">                            varHigh[k] = varDfs[i];</span>
                     }
                 }
             }
         }
 
-<span class="fc bfc" id="L323" title="All 2 branches covered.">        if (varHigh[k] == varDfs[k]) {</span>
-<span class="fc" id="L324">            component++;</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        if (varHigh[k] == varDfs[k]) {</span>
+<span class="fc" id="L325">            component++;</span>
             do {
-<span class="pc bpc" id="L326" title="1 of 2 branches missed.">                assert (top &gt; 0);</span>
-<span class="fc" id="L327">                int v = stack[--top];</span>
-<span class="fc" id="L328">                int t = type[top];</span>
-<span class="fc bfc" id="L329" title="All 2 branches covered.">                if (t == 0)</span>
-<span class="fc" id="L330">                    varComponent[v] = component;</span>
+<span class="pc bpc" id="L327" title="1 of 2 branches missed.">                assert (top &gt; 0);</span>
+<span class="fc" id="L328">                int v = stack[--top];</span>
+<span class="fc" id="L329">                int t = type[top];</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">                if (t == 0)</span>
+<span class="fc" id="L331">                    varComponent[v] = component;</span>
                 else
-<span class="fc" id="L332">                    valComponent[v - min] = component;</span>
-<span class="fc bfc" id="L333" title="All 4 branches covered.">                if (t == 0 &amp;&amp; v == k)</span>
-<span class="fc" id="L334">                    break;</span>
-<span class="fc" id="L335">            } while (true);</span>
+<span class="fc" id="L333">                    valComponent[v - min] = component;</span>
+<span class="fc bfc" id="L334" title="All 4 branches covered.">                if (t == 0 &amp;&amp; v == k)</span>
+<span class="fc" id="L335">                    break;</span>
+<span class="fc" id="L336">            } while (true);</span>
         }
-<span class="fc" id="L337">    }</span>
+<span class="fc" id="L338">    }</span>
 
     private void findSCCval(int k) {
         int i;
-<span class="fc" id="L341">        valDfs[k - min] = dfs--;</span>
-<span class="fc" id="L342">        valHigh[k - min] = valDfs[k - min];</span>
-<span class="fc" id="L343">        stack[top] = k;</span>
-<span class="fc" id="L344">        type[top] = 1;</span>
-<span class="fc" id="L345">        top++;</span>
-<span class="pc bpc" id="L346" title="1 of 2 branches missed.">        assert (top &lt;= x.length + valSize);</span>
+<span class="fc" id="L342">        valDfs[k - min] = dfs--;</span>
+<span class="fc" id="L343">        valHigh[k - min] = valDfs[k - min];</span>
+<span class="fc" id="L344">        stack[top] = k;</span>
+<span class="fc" id="L345">        type[top] = 1;</span>
+<span class="fc" id="L346">        top++;</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">        assert (top &lt;= x.length + valSize);</span>
         // matched value can go to the variable that match it
-<span class="fc bfc" id="L348" title="All 2 branches covered.">        if (valMatch[k - min] != -1) {</span>
-<span class="fc" id="L349">            int w = valMatch[k - min];</span>
-<span class="fc bfc" id="L350" title="All 2 branches covered.">            if (varDfs[w] == 0) {</span>
-<span class="fc" id="L351">                findSCCvar(w);</span>
-<span class="fc bfc" id="L352" title="All 2 branches covered.">                if (varHigh[w] &gt; valHigh[k - min])</span>
-<span class="fc" id="L353">                    valHigh[k - min] = varHigh[w];</span>
-<span class="pc bpc" id="L354" title="1 of 4 branches missed.">            } else if ((varDfs[w] &gt; valDfs[k - min]) &amp;&amp; (varComponent[w] == 0)) {</span>
-<span class="pc bpc" id="L355" title="1 of 2 branches missed.">                if (varDfs[w] &gt; valHigh[k - min])</span>
-<span class="fc" id="L356">                    valHigh[k - min] = varDfs[w];</span>
+<span class="fc bfc" id="L349" title="All 2 branches covered.">        if (valMatch[k - min] != -1) {</span>
+<span class="fc" id="L350">            int w = valMatch[k - min];</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">            if (varDfs[w] == 0) {</span>
+<span class="fc" id="L352">                findSCCvar(w);</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">                if (varHigh[w] &gt; valHigh[k - min])</span>
+<span class="fc" id="L354">                    valHigh[k - min] = varHigh[w];</span>
+<span class="pc bpc" id="L355" title="1 of 4 branches missed.">            } else if ((varDfs[w] &gt; valDfs[k - min]) &amp;&amp; (varComponent[w] == 0)) {</span>
+<span class="pc bpc" id="L356" title="1 of 2 branches missed.">                if (varDfs[w] &gt; valHigh[k - min])</span>
+<span class="fc" id="L357">                    valHigh[k - min] = varDfs[w];</span>
             }
-<span class="fc" id="L358">        } else {</span>
-<span class="fc bfc" id="L359" title="All 2 branches covered.">            for (i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L359">        } else {</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">            for (i = 0; i &lt; x.length; i++) {</span>
                 //unmatched value can go to every matched value
-<span class="fc bfc" id="L361" title="All 2 branches covered.">                if (match[i] != NONE) {</span>
-<span class="fc" id="L362">                    int w = match[i];</span>
-<span class="fc bfc" id="L363" title="All 2 branches covered.">                    if (valDfs[w - min] == 0) {</span>
-<span class="fc" id="L364">                        findSCCval(w);</span>
-<span class="fc bfc" id="L365" title="All 2 branches covered.">                        if (valHigh[w - min] &gt; valHigh[k - min])</span>
-<span class="fc" id="L366">                            valHigh[k - min] = valHigh[w - min];</span>
-<span class="fc bfc" id="L367" title="All 4 branches covered.">                    } else if ((valDfs[w - min] &gt; valDfs[k - min]) &amp;&amp; (valComponent[w - min] == 0)) {</span>
-<span class="fc bfc" id="L368" title="All 2 branches covered.">                        if (valDfs[w - min] &gt; valHigh[k - min])</span>
-<span class="fc" id="L369">                            valHigh[k - min] = valDfs[w - min];</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">                if (match[i] != NONE) {</span>
+<span class="fc" id="L363">                    int w = match[i];</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">                    if (valDfs[w - min] == 0) {</span>
+<span class="fc" id="L365">                        findSCCval(w);</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">                        if (valHigh[w - min] &gt; valHigh[k - min])</span>
+<span class="fc" id="L367">                            valHigh[k - min] = valHigh[w - min];</span>
+<span class="fc bfc" id="L368" title="All 4 branches covered.">                    } else if ((valDfs[w - min] &gt; valDfs[k - min]) &amp;&amp; (valComponent[w - min] == 0)) {</span>
+<span class="fc bfc" id="L369" title="All 2 branches covered.">                        if (valDfs[w - min] &gt; valHigh[k - min])</span>
+<span class="fc" id="L370">                            valHigh[k - min] = valDfs[w - min];</span>
                     }
-<span class="fc" id="L371">                }</span>
+<span class="fc" id="L372">                }</span>
                 //unmatched value can go to every unmatched variable
                 else {
-<span class="pc bpc" id="L374" title="1 of 2 branches missed.">                    if (varDfs[i] == 0) {</span>
-<span class="nc" id="L375">                        findSCCvar(i);</span>
-<span class="nc bnc" id="L376" title="All 2 branches missed.">                        if (varHigh[i] &gt; valHigh[k - min])</span>
-<span class="nc" id="L377">                            valHigh[k - min] = varHigh[i];</span>
-<span class="pc bpc" id="L378" title="2 of 4 branches missed.">                    } else if ((varDfs[i] &gt; valDfs[k - min]) &amp;&amp; (varComponent[i] == 0)) {</span>
-<span class="nc bnc" id="L379" title="All 2 branches missed.">                        if (varDfs[i] &gt; valHigh[k - min])</span>
-<span class="nc" id="L380">                            valHigh[k - min] = varDfs[i];</span>
+<span class="pc bpc" id="L375" title="1 of 2 branches missed.">                    if (varDfs[i] == 0) {</span>
+<span class="nc" id="L376">                        findSCCvar(i);</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">                        if (varHigh[i] &gt; valHigh[k - min])</span>
+<span class="nc" id="L378">                            valHigh[k - min] = varHigh[i];</span>
+<span class="pc bpc" id="L379" title="2 of 4 branches missed.">                    } else if ((varDfs[i] &gt; valDfs[k - min]) &amp;&amp; (varComponent[i] == 0)) {</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                        if (varDfs[i] &gt; valHigh[k - min])</span>
+<span class="nc" id="L381">                            valHigh[k - min] = varDfs[i];</span>
                     }
                 }
             }
         }
-<span class="fc bfc" id="L385" title="All 2 branches covered.">        if (valHigh[k - min] == valDfs[k - min]) {</span>
-<span class="fc" id="L386">            component++;</span>
+<span class="fc bfc" id="L386" title="All 2 branches covered.">        if (valHigh[k - min] == valDfs[k - min]) {</span>
+<span class="fc" id="L387">            component++;</span>
             do {
-<span class="pc bpc" id="L388" title="1 of 2 branches missed.">                assert (top &gt; 0);</span>
-<span class="fc" id="L389">                int v = stack[--top];</span>
-<span class="fc" id="L390">                int t = type[top];</span>
-<span class="fc bfc" id="L391" title="All 2 branches covered.">                if (t == 0)</span>
-<span class="fc" id="L392">                    varComponent[v] = component;</span>
+<span class="pc bpc" id="L389" title="1 of 2 branches missed.">                assert (top &gt; 0);</span>
+<span class="fc" id="L390">                int v = stack[--top];</span>
+<span class="fc" id="L391">                int t = type[top];</span>
+<span class="fc bfc" id="L392" title="All 2 branches covered.">                if (t == 0)</span>
+<span class="fc" id="L393">                    varComponent[v] = component;</span>
                 else
-<span class="fc" id="L394">                    valComponent[v - min] = component;</span>
-<span class="fc bfc" id="L395" title="All 4 branches covered.">                if (t == 1 &amp;&amp; v == k)</span>
-<span class="fc" id="L396">                    break;</span>
-<span class="fc" id="L397">            } while (true);</span>
+<span class="fc" id="L395">                    valComponent[v - min] = component;</span>
+<span class="fc bfc" id="L396" title="All 4 branches covered.">                if (t == 1 &amp;&amp; v == k)</span>
+<span class="fc" id="L397">                    break;</span>
+<span class="fc" id="L398">            } while (true);</span>
         }
-<span class="fc" id="L399">    }</span>
+<span class="fc" id="L400">    }</span>
 
     private void prune(int sizeMatching) {
-<span class="fc" id="L402">        findSCC();</span>
-<span class="fc bfc" id="L403" title="All 2 branches covered.">        for (int j = 0; j &lt; nUnBound; j++) {</span>
-<span class="fc" id="L404">            int k = unBoundIdx[j];</span>
-<span class="fc" id="L405">            int nVal = x[k].fillArray(domArray[k]);</span>
-<span class="fc bfc" id="L406" title="All 2 branches covered.">            for (int i = 0; i &lt; nVal; i++) {</span>
-<span class="fc" id="L407">                int w = domArray[k][i];</span>
-<span class="fc bfc" id="L408" title="All 4 branches covered.">                if (match[k] != w &amp;&amp; varComponent[k] != valComponent[w - min]) {</span>
-<span class="fc" id="L409">                    x[k].remove(w);</span>
+<span class="fc" id="L403">        findSCC();</span>
+<span class="fc bfc" id="L404" title="All 2 branches covered.">        for (int j = 0; j &lt; nUnBound; j++) {</span>
+<span class="fc" id="L405">            int k = unBoundIdx[j];</span>
+<span class="fc" id="L406">            int nVal = x[k].fillArray(domArray[k]);</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">            for (int i = 0; i &lt; nVal; i++) {</span>
+<span class="fc" id="L408">                int w = domArray[k][i];</span>
+<span class="fc bfc" id="L409" title="All 4 branches covered.">                if (match[k] != w &amp;&amp; varComponent[k] != valComponent[w - min]) {</span>
+<span class="fc" id="L410">                    x[k].remove(w);</span>
                 }
             }
         }
-<span class="fc" id="L413">    }</span>
+<span class="fc" id="L414">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Searches.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search</a> &gt; <span class="el_source">Searches.java</span></div><h1>Searches.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -32,8 +33,8 @@ import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
  */
 public final class Searches {
 
-<span class="nc" id="L35">    private Searches() {</span>
-<span class="nc" id="L36">        throw new UnsupportedOperationException();</span>
+<span class="nc" id="L36">    private Searches() {</span>
+<span class="nc" id="L37">        throw new UnsupportedOperationException();</span>
     }
 
     /**
@@ -44,21 +45,30 @@ public final class Searches {
      *
      * @see DFSearch
      */
-<span class="fc" id="L47">    public static final Runnable[] EMPTY = new Runnable[0];</span>
-<span class="fc" id="L48">    public static final SymbolicBranching[] EMPTY_SYMB = new SymbolicBranching[0];</span>
+<span class="fc" id="L48">    public static final Runnable[] EMPTY = new Runnable[0];</span>
+    /** Empty symbolic branching array returned when a symbolic search node is a leaf. */
+<span class="fc" id="L50">    public static final SymbolicBranching[] EMPTY_SYMB = new SymbolicBranching[0];</span>
 
     /**
+     * Wraps an ordered sequence of branch closures into a branch array.
+     *
      * @param branches the ordered closures for the child branches
-     *                 ordered from left to right in the depth first search.
+     *                 ordered from left to right in the depth first search
      * @return an array with those branches
      * @see DFSearch
      */
     public static Runnable[] branch(Runnable... branches) {
-<span class="fc" id="L57">        return branches;</span>
+<span class="fc" id="L61">        return branches;</span>
     }
 
+    /**
+     * Wraps an ordered sequence of symbolic child models into a branch array.
+     *
+     * @param branches the ordered child symbolic models
+     * @return an array with those symbolic models
+     */
     public static SymbolicModel[] branch(SymbolicModel... branches) {
-<span class="fc" id="L61">        return branches;</span>
+<span class="fc" id="L71">        return branches;</span>
     }
 
     /**
@@ -79,13 +89,13 @@ public final class Searches {
      * or null if no element satisfies the predicate.
      */
     public static &lt;T, N extends Comparable&lt;N&gt;&gt; T selectMin(T[] x, Predicate&lt;T&gt; p, Function&lt;T, N&gt; f) {
-<span class="fc" id="L82">        T sel = null;</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (T xi : x) {</span>
-<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (p.test(xi)) {</span>
-<span class="fc bfc" id="L85" title="All 4 branches covered.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
+<span class="fc" id="L92">        T sel = null;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (T xi : x) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (p.test(xi)) {</span>
+<span class="fc bfc" id="L95" title="All 4 branches covered.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
             }
         }
-<span class="fc" id="L88">        return sel;</span>
+<span class="fc" id="L98">        return sel;</span>
     }
 
     /**
@@ -102,22 +112,21 @@ public final class Searches {
      * &lt;/pre&gt;
      *
      * @param items the iterable on which the minimum value is searched
-     * @param p the predicate that filters the element eligible for selection
-     * @param f the evaluation function that returns a comparable when applied on an element of items
-     * @return the minimum element in items that satisfies the predicate p
-     * @param &lt;T&gt;
-     * @param &lt;N&gt;
-     *
+     * @param p     the predicate that filters the elements eligible for selection
+     * @param f     the evaluation function that returns a comparable when applied on an element of {@code items}
+     * @param &lt;T&gt;   the type of the elements in {@code items}
+     * @param &lt;N&gt;   the comparable type on which the minimum is computed
+     * @return the minimum element in {@code items} that satisfies the predicate {@code p}, or {@code null} if none
      */
     public static &lt;T, N extends Comparable&lt;N&gt;&gt; T selectMin(
             Iterable&lt;T&gt; items, Predicate&lt;T&gt; p, Function&lt;T, N&gt; f) {
-<span class="nc" id="L114">        T sel = null;</span>
-<span class="nc bnc" id="L115" title="All 2 branches missed.">        for (T xi : items) {</span>
-<span class="nc bnc" id="L116" title="All 2 branches missed.">            if (p.test(xi)) {</span>
-<span class="nc bnc" id="L117" title="All 4 branches missed.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
+<span class="nc" id="L123">        T sel = null;</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        for (T xi : items) {</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            if (p.test(xi)) {</span>
+<span class="nc bnc" id="L126" title="All 4 branches missed.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
             }
-<span class="nc" id="L119">        }</span>
-<span class="nc" id="L120">        return sel;</span>
+<span class="nc" id="L128">        }</span>
+<span class="nc" id="L129">        return sel;</span>
     }
 
     /**
@@ -139,14 +148,14 @@ public final class Searches {
      * or null if no element satisfies the predicate.
      */
     public static &lt;T, N extends Comparable&lt;N&gt;&gt; T selectMin(T[] x, int n, Predicate&lt;T&gt; p, Function&lt;T, N&gt; f) {
-<span class="fc" id="L142">        T sel = null;</span>
-<span class="fc" id="L143">        Iterable&lt;T&gt; it = Arrays.stream(x).limit(n)::iterator;</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (T xi : it) {</span>
-<span class="pc bpc" id="L145" title="1 of 2 branches missed.">            if (p.test(xi)) {</span>
-<span class="pc bpc" id="L146" title="1 of 4 branches missed.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
+<span class="fc" id="L151">        T sel = null;</span>
+<span class="fc" id="L152">        Iterable&lt;T&gt; it = Arrays.stream(x).limit(n)::iterator;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (T xi : it) {</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">            if (p.test(xi)) {</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">                sel = sel == null || f.apply(xi).compareTo(f.apply(sel)) &lt; 0 ? xi : sel;</span>
             }
-<span class="fc" id="L148">        }</span>
-<span class="fc" id="L149">        return sel;</span>
+<span class="fc" id="L157">        }</span>
+<span class="fc" id="L158">        return sel;</span>
     }
 
     /**
@@ -158,15 +167,15 @@ public final class Searches {
      * }
      * &lt;/pre&gt;
      *
-     * @param x the array on which the minimum value is searched
-     * @param n the n first elements from x that must be considered
-     * @param p the predicate that filters the element eligible for selection
-     * @param f the evaluation function that returns a comparable when applied on an element of x
-     * @return the minimum element in x that satisfies the predicate p
-     * or null if no element satisfies the predicate.
+     * @param x   the array on which the minimum value is searched
+     * @param n   the {@code n} first elements from {@code x} that must be considered
+     * @param p   the predicate that filters the elements eligible for selection
+     * @param f   the evaluation function that returns a comparable when applied on an element of {@code x}
+     * @param &lt;N&gt; the comparable type on which the minimum is computed
+     * @return an {@link OptionalInt} containing the minimum element in {@code x} satisfying {@code p}, or empty if none
      */
     public static &lt;N extends Comparable&lt;N&gt;&gt; OptionalInt selectMin(int[] x, int n, Predicate&lt;Integer&gt; p, Function&lt;Integer, N&gt; f) {
-<span class="pc bpc" id="L169" title="1 of 2 branches missed.">        return Arrays.stream(x).limit(n).filter(p::test).reduce((i, j) -&gt; f.apply(i).compareTo(f.apply(j)) &lt; 0 ? i : j);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        return Arrays.stream(x).limit(n).filter(p::test).reduce((i, j) -&gt; f.apply(i).compareTo(f.apply(j)) &lt; 0 ? i : j);</span>
     }
 
     /**
@@ -177,15 +186,15 @@ public final class Searches {
      *          and removed on the right
      */
     public static Supplier&lt;Runnable[]&gt; heuristicBinary(Supplier&lt;IntExpression&gt; variableSelector) {
-<span class="fc" id="L180">        return () -&gt; {</span>
-<span class="fc" id="L181">            IntExpression xs = variableSelector.get();</span>
-<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L183">                return EMPTY;</span>
+<span class="fc" id="L189">        return () -&gt; {</span>
+<span class="fc" id="L190">            IntExpression xs = variableSelector.get();</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L192">                return EMPTY;</span>
             else {
-<span class="fc" id="L185">                ModelProxy model = xs.getModelProxy();</span>
-<span class="fc" id="L186">                int v = xs.min();</span>
-<span class="fc" id="L187">                return branch(() -&gt; model.add(new Eq(xs, v)),</span>
-<span class="fc" id="L188">                        () -&gt; model.add(new NotEq(xs, v)));</span>
+<span class="fc" id="L194">                ModelProxy model = xs.getModelProxy();</span>
+<span class="fc" id="L195">                int v = xs.min();</span>
+<span class="fc" id="L196">                return branch(() -&gt; model.add(new Eq(xs, v)),</span>
+<span class="fc" id="L197">                        () -&gt; model.add(new NotEq(xs, v)));</span>
             }
         };
     }
@@ -193,24 +202,24 @@ public final class Searches {
     /**
      * Binary Branching with custom variable and value heuristics.
      *
-     * @param variableSelector the variable heuristic, returns the variable on which the branching is applied
-     *                         null if all variables are fixed
-     * @param valueSelector given the variable,
-     *                       returns the value assigned in the left branch,
-     *                       and removed fin the right branch
+     * @param variableSelector the variable heuristic, returns the variable on which the branching is applied,
+     *                         {@code null} if all variables are fixed
+     * @param valueSelector    given the variable, returns the value assigned in the left branch
+     *                         and removed in the right branch
+     * @return a binary branching strategy using the given variable and value selectors
      */
     public static Supplier&lt;Runnable[]&gt; heuristicBinary(Supplier&lt;IntExpression&gt; variableSelector,
                                                        Function&lt;IntExpression, Integer&gt; valueSelector) {
 
-<span class="fc" id="L205">        return () -&gt; {</span>
-<span class="fc" id="L206">            IntExpression xs = variableSelector.get();</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L208">                return EMPTY;</span>
+<span class="fc" id="L214">        return () -&gt; {</span>
+<span class="fc" id="L215">            IntExpression xs = variableSelector.get();</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L217">                return EMPTY;</span>
             else {
-<span class="fc" id="L210">                ModelProxy model = xs.getModelProxy();</span>
-<span class="fc" id="L211">                int v = valueSelector.apply(xs);</span>
-<span class="fc" id="L212">                return branch(() -&gt; model.add(new Eq(xs, v)),</span>
-<span class="fc" id="L213">                        () -&gt; model.add(new NotEq(xs, v)));</span>
+<span class="fc" id="L219">                ModelProxy model = xs.getModelProxy();</span>
+<span class="fc" id="L220">                int v = valueSelector.apply(xs);</span>
+<span class="fc" id="L221">                return branch(() -&gt; model.add(new Eq(xs, v)),</span>
+<span class="fc" id="L222">                        () -&gt; model.add(new NotEq(xs, v)));</span>
             }
         };
     }
@@ -224,21 +233,21 @@ public final class Searches {
      *          value ordering (increasing order).
      */
     public static Supplier&lt;Runnable[]&gt; heuristicNary(Supplier&lt;IntExpression&gt; variableSelector) {
-<span class="fc" id="L227">        return () -&gt; {</span>
-<span class="fc" id="L228">            IntExpression xs = variableSelector.get();</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L230">                return EMPTY;</span>
+<span class="fc" id="L236">        return () -&gt; {</span>
+<span class="fc" id="L237">            IntExpression xs = variableSelector.get();</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L239">                return EMPTY;</span>
             else {
-<span class="fc" id="L232">                ModelProxy model = xs.getModelProxy();</span>
+<span class="fc" id="L241">                ModelProxy model = xs.getModelProxy();</span>
                 // create one branch for each value in increasing order
-<span class="fc" id="L234">                ArrayList&lt;Runnable&gt; branches  = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">                for (int v = xs.min(); v &lt;= xs.max(); v++) {</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">                    if (xs.contains(v)) {</span>
-<span class="fc" id="L237">                        int value = v;</span>
-<span class="fc" id="L238">                        branches.add(() -&gt; model.add(new Eq(xs, value)));</span>
+<span class="fc" id="L243">                ArrayList&lt;Runnable&gt; branches  = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                for (int v = xs.min(); v &lt;= xs.max(); v++) {</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">                    if (xs.contains(v)) {</span>
+<span class="fc" id="L246">                        int value = v;</span>
+<span class="fc" id="L247">                        branches.add(() -&gt; model.add(new Eq(xs, value)));</span>
                     }
                 }
-<span class="fc" id="L241">                return branch(branches.toArray(new Runnable[0]));</span>
+<span class="fc" id="L250">                return branch(branches.toArray(new Runnable[0]));</span>
             }
         };
     }
@@ -255,25 +264,25 @@ public final class Searches {
      */
     public static Supplier&lt;Runnable[]&gt; heuristicNary(Supplier&lt;IntExpression&gt; variableSelector,
                                                      Function&lt;Integer, Integer&gt; valueHeuristic) {
-<span class="fc" id="L258">        return () -&gt; {</span>
-<span class="fc" id="L259">            IntExpression xs = variableSelector.get();</span>
-<span class="fc bfc" id="L260" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L261">                return EMPTY;</span>
+<span class="fc" id="L267">        return () -&gt; {</span>
+<span class="fc" id="L268">            IntExpression xs = variableSelector.get();</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L270">                return EMPTY;</span>
             else {
-<span class="fc" id="L263">                ModelProxy model = xs.getModelProxy();</span>
+<span class="fc" id="L272">                ModelProxy model = xs.getModelProxy();</span>
                 // create one branch for each value sorted by the valueHeuristic
-<span class="fc" id="L265">                int[] values = new int[xs.size()];</span>
-<span class="fc" id="L266">                xs.fillArray(values);</span>
-<span class="fc" id="L267">                Integer[] boxed = Arrays.stream(values)</span>
-<span class="fc" id="L268">                        .boxed()</span>
-<span class="fc" id="L269">                        .toArray(Integer[]::new);</span>
-<span class="fc" id="L270">                Arrays.sort(boxed, Comparator.comparingInt(valueHeuristic::apply));</span>
-<span class="fc" id="L271">                ArrayList&lt;Runnable&gt; branches  = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L272" title="All 2 branches covered.">                for (int v : boxed) {</span>
-<span class="fc" id="L273">                    int value = v;</span>
-<span class="fc" id="L274">                    branches.add(() -&gt; model.add(new Eq(xs, value)));</span>
+<span class="fc" id="L274">                int[] values = new int[xs.size()];</span>
+<span class="fc" id="L275">                xs.fillArray(values);</span>
+<span class="fc" id="L276">                Integer[] boxed = Arrays.stream(values)</span>
+<span class="fc" id="L277">                        .boxed()</span>
+<span class="fc" id="L278">                        .toArray(Integer[]::new);</span>
+<span class="fc" id="L279">                Arrays.sort(boxed, Comparator.comparingInt(valueHeuristic::apply));</span>
+<span class="fc" id="L280">                ArrayList&lt;Runnable&gt; branches  = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">                for (int v : boxed) {</span>
+<span class="fc" id="L282">                    int value = v;</span>
+<span class="fc" id="L283">                    branches.add(() -&gt; model.add(new Eq(xs, value)));</span>
                 }
-<span class="fc" id="L276">                return branch(branches.toArray(new Runnable[0]));</span>
+<span class="fc" id="L285">                return branch(branches.toArray(new Runnable[0]));</span>
             }
         };
     }
@@ -286,7 +295,7 @@ public final class Searches {
      *             natural value ordering (increasing order).
      */
     public static Supplier&lt;Runnable[]&gt; staticOrderNary(IntExpression... xs) {
-<span class="fc" id="L289">        return heuristicNary(staticOrderVariableSelector(xs));</span>
+<span class="fc" id="L298">        return heuristicNary(staticOrderVariableSelector(xs));</span>
     }
 
 
@@ -297,7 +306,7 @@ public final class Searches {
      * @return a binary static branching strategy, min value on the left, remove it on the right
      */
     public static Supplier&lt;Runnable[]&gt; staticOrderBinary(IntExpression... xs) {
-<span class="fc" id="L300">        return heuristicBinary(staticOrderVariableSelector(xs));</span>
+<span class="fc" id="L309">        return heuristicBinary(staticOrderVariableSelector(xs));</span>
     }
 
     /**
@@ -311,7 +320,7 @@ public final class Searches {
      */
     public static Supplier&lt;Runnable[]&gt; staticOrderBinary(Function&lt;IntExpression, Integer&gt; valueSelector,
                                                          IntExpression... xs) {
-<span class="nc" id="L314">        return heuristicBinary(staticOrderVariableSelector(xs), valueSelector);</span>
+<span class="nc" id="L323">        return heuristicBinary(staticOrderVariableSelector(xs), valueSelector);</span>
     }
 
 
@@ -326,7 +335,7 @@ public final class Searches {
      * @return a first-fail branching strategy
      */
     public static Supplier&lt;Runnable[]&gt; firstFailBinary(IntExpression... x) {
-<span class="fc" id="L329">        return heuristicBinary(minDomVariableSelector(x));</span>
+<span class="fc" id="L338">        return heuristicBinary(minDomVariableSelector(x));</span>
     }
 
     /**
@@ -338,7 +347,7 @@ public final class Searches {
      * @return a first-fail n-ary branching strategy
      */
     public static Supplier&lt;Runnable[]&gt; firstFailNary(IntExpression... x) {
-<span class="fc" id="L341">        return heuristicNary(minDomVariableSelector(x));</span>
+<span class="fc" id="L350">        return heuristicNary(minDomVariableSelector(x));</span>
     }
 
     /**
@@ -353,7 +362,7 @@ public final class Searches {
      * @see Sequencer
      */
     public static Supplier&lt;Runnable[]&gt; and(Supplier&lt;Runnable[]&gt;... choices) {
-<span class="fc" id="L356">        return new Sequencer(choices);</span>
+<span class="fc" id="L365">        return new Sequencer(choices);</span>
     }
 
     /**
@@ -367,7 +376,7 @@ public final class Searches {
      * @see LimitedDiscrepancyBranching
      */
     public static Supplier&lt;Runnable[]&gt; limitedDiscrepancy(Supplier&lt;Runnable[]&gt; branching, int maxDiscrepancy) {
-<span class="fc" id="L370">        return new LimitedDiscrepancyBranching(branching, maxDiscrepancy);</span>
+<span class="fc" id="L379">        return new LimitedDiscrepancyBranching(branching, maxDiscrepancy);</span>
     }
 
     /**
@@ -378,19 +387,25 @@ public final class Searches {
      *         null if all variables are fixed
      */
     public static Supplier&lt;IntExpression&gt; minDomVariableSelector(IntExpression... xs) {
-<span class="fc" id="L381">        return () -&gt; {</span>
-<span class="fc bfc" id="L382" title="All 2 branches covered.">            return selectMin(xs, xi -&gt; !xi.isFixed(), IntExpression::size);</span>
+<span class="fc" id="L390">        return () -&gt; {</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">            return selectMin(xs, xi -&gt; !xi.isFixed(), IntExpression::size);</span>
         };
     }
 
+    /**
+     * Static-order variable selector returning the first unfixed variable in {@code xs}.
+     *
+     * @param xs the integer expressions to consider in order
+     * @return a supplier returning the first unfixed expression, or {@code null} if all are fixed
+     */
     public static Supplier&lt;IntExpression&gt; staticOrderVariableSelector(IntExpression... xs) {
-<span class="fc" id="L387">        return () -&gt; {</span>
-<span class="fc bfc" id="L388" title="All 2 branches covered.">            for (IntExpression xi : xs) {</span>
-<span class="fc bfc" id="L389" title="All 2 branches covered.">                if (!xi.isFixed()) {</span>
-<span class="fc" id="L390">                    return xi;</span>
+<span class="fc" id="L402">        return () -&gt; {</span>
+<span class="fc bfc" id="L403" title="All 2 branches covered.">            for (IntExpression xi : xs) {</span>
+<span class="fc bfc" id="L404" title="All 2 branches covered.">                if (!xi.isFixed()) {</span>
+<span class="fc" id="L405">                    return xi;</span>
                 }
             }
-<span class="fc" id="L393">            return null;</span>
+<span class="fc" id="L408">            return null;</span>
         };
     }
 
@@ -405,35 +420,36 @@ public final class Searches {
      * @param variableSelector returns the next variable to bind
      * @param valueSelector    given a variable, returns the value to which
      *                         it must be assigned on the left branch (and excluded on the right)
+     * @return a last-conflict binary branching strategy
      */
     public static Supplier&lt;Runnable[]&gt; lastConflict(Supplier&lt;IntExpression&gt; variableSelector, Function&lt;IntExpression, Integer&gt; valueSelector) {
-<span class="fc" id="L410">        AtomicReference&lt;IntExpression&gt; lastConflictVariable = new AtomicReference&lt;&gt;(null);</span>
-<span class="fc" id="L411">        return () -&gt; {</span>
+<span class="fc" id="L426">        AtomicReference&lt;IntExpression&gt; lastConflictVariable = new AtomicReference&lt;&gt;(null);</span>
+<span class="fc" id="L427">        return () -&gt; {</span>
             // the last conflict variable is only selected while it is not fixed: branching on a fixed variable gives
             // a child equal to its parent and a failing one
-<span class="fc" id="L414">            IntExpression last = lastConflictVariable.getAndSet(null);</span>
-<span class="fc bfc" id="L415" title="All 4 branches covered.">            IntExpression xs = last == null || last.isFixed() ? variableSelector.get() : last;</span>
-<span class="fc bfc" id="L416" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L417">                return EMPTY;</span>
+<span class="fc" id="L430">            IntExpression last = lastConflictVariable.getAndSet(null);</span>
+<span class="fc bfc" id="L431" title="All 4 branches covered.">            IntExpression xs = last == null || last.isFixed() ? variableSelector.get() : last;</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L433">                return EMPTY;</span>
             else {
-<span class="fc" id="L419">                int v = valueSelector.apply(xs);</span>
-<span class="fc" id="L420">                Runnable a = () -&gt; {</span>
+<span class="fc" id="L435">                int v = valueSelector.apply(xs);</span>
+<span class="fc" id="L436">                Runnable a = () -&gt; {</span>
                     try {
-<span class="fc" id="L422">                        xs.getModelProxy().add(Factory.eq(xs, v));</span>
-<span class="fc" id="L423">                    } catch (InconsistencyException e) {</span>
-<span class="fc" id="L424">                        lastConflictVariable.set(xs);</span>
-<span class="fc" id="L425">                        throw e;</span>
-<span class="fc" id="L426">                    }</span>
-<span class="fc" id="L427">                };</span>
-<span class="fc" id="L428">                Runnable b = () -&gt; {</span>
+<span class="fc" id="L438">                        xs.getModelProxy().add(Factory.eq(xs, v));</span>
+<span class="fc" id="L439">                    } catch (InconsistencyException e) {</span>
+<span class="fc" id="L440">                        lastConflictVariable.set(xs);</span>
+<span class="fc" id="L441">                        throw e;</span>
+<span class="fc" id="L442">                    }</span>
+<span class="fc" id="L443">                };</span>
+<span class="fc" id="L444">                Runnable b = () -&gt; {</span>
                     try {
-<span class="fc" id="L430">                        xs.getModelProxy().add(Factory.neq(xs, v));</span>
-<span class="fc" id="L431">                    } catch (InconsistencyException e) {</span>
-<span class="fc" id="L432">                        lastConflictVariable.set(xs);</span>
-<span class="fc" id="L433">                        throw e;</span>
-<span class="fc" id="L434">                    }</span>
-<span class="fc" id="L435">                };</span>
-<span class="fc" id="L436">                return branch(a, b);</span>
+<span class="fc" id="L446">                        xs.getModelProxy().add(Factory.neq(xs, v));</span>
+<span class="fc" id="L447">                    } catch (InconsistencyException e) {</span>
+<span class="fc" id="L448">                        lastConflictVariable.set(xs);</span>
+<span class="fc" id="L449">                        throw e;</span>
+<span class="fc" id="L450">                    }</span>
+<span class="fc" id="L451">                };</span>
+<span class="fc" id="L452">                return branch(a, b);</span>
             }
         };
     }
@@ -446,40 +462,41 @@ public final class Searches {
      * In International conference on principles and practice of constraint programming (pp. 140-148).
      * Springer.
      *
-     * @param variableSelector returns the next variable to bind (fall back heuristic)
+     * @param variableSelector returns the next variable to bind (fallback heuristic)
      * @param valueSelector    given a variable, returns the value to which
      *                         it must be assigned on the left branch (and excluded on the right)
+     * @return a conflict-ordering binary branching strategy
      */
     public static Supplier&lt;Runnable[]&gt; conflictOrderingSearch(Supplier&lt;IntExpression&gt; variableSelector, Function&lt;IntExpression, Integer&gt; valueSelector) {
-<span class="fc" id="L454">        HashMap&lt;IntExpression, Integer&gt; stamp = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L455">        return () -&gt; {</span>
-<span class="fc" id="L456">            int maxvalue = Integer.MIN_VALUE;</span>
-<span class="fc" id="L457">            IntExpression maxIntVar = null;</span>
-<span class="fc bfc" id="L458" title="All 2 branches covered.">            for (Map.Entry&lt;IntExpression, Integer&gt; e : stamp.entrySet()) {</span>
-<span class="fc bfc" id="L459" title="All 4 branches covered.">                if (e.getValue() &gt; maxvalue &amp;&amp; !e.getKey().isFixed()) {</span>
-<span class="fc" id="L460">                    maxvalue = e.getValue();</span>
-<span class="fc" id="L461">                    maxIntVar = e.getKey();</span>
+<span class="fc" id="L471">        HashMap&lt;IntExpression, Integer&gt; stamp = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L472">        return () -&gt; {</span>
+<span class="fc" id="L473">            int maxvalue = Integer.MIN_VALUE;</span>
+<span class="fc" id="L474">            IntExpression maxIntVar = null;</span>
+<span class="fc bfc" id="L475" title="All 2 branches covered.">            for (Map.Entry&lt;IntExpression, Integer&gt; e : stamp.entrySet()) {</span>
+<span class="fc bfc" id="L476" title="All 4 branches covered.">                if (e.getValue() &gt; maxvalue &amp;&amp; !e.getKey().isFixed()) {</span>
+<span class="fc" id="L477">                    maxvalue = e.getValue();</span>
+<span class="fc" id="L478">                    maxIntVar = e.getKey();</span>
                 }
-<span class="fc" id="L463">            }</span>
+<span class="fc" id="L480">            }</span>
             IntExpression xs;
-<span class="fc bfc" id="L465" title="All 2 branches covered.">            if (maxIntVar == null) {</span>
-<span class="fc" id="L466">                xs = variableSelector.get();</span>
-<span class="fc bfc" id="L467" title="All 2 branches covered.">                if (xs != null) stamp.put(xs, 0);</span>
+<span class="fc bfc" id="L482" title="All 2 branches covered.">            if (maxIntVar == null) {</span>
+<span class="fc" id="L483">                xs = variableSelector.get();</span>
+<span class="fc bfc" id="L484" title="All 2 branches covered.">                if (xs != null) stamp.put(xs, 0);</span>
             } else {
-<span class="fc" id="L469">                xs = maxIntVar;</span>
-<span class="fc" id="L470">                stamp.put(xs, stamp.get(xs) + 1);</span>
+<span class="fc" id="L486">                xs = maxIntVar;</span>
+<span class="fc" id="L487">                stamp.put(xs, stamp.get(xs) + 1);</span>
             }
-<span class="fc bfc" id="L472" title="All 2 branches covered.">            if (xs == null)</span>
-<span class="fc" id="L473">                return EMPTY;</span>
+<span class="fc bfc" id="L489" title="All 2 branches covered.">            if (xs == null)</span>
+<span class="fc" id="L490">                return EMPTY;</span>
             else {
-<span class="fc" id="L475">                int v = valueSelector.apply(xs);</span>
-<span class="fc" id="L476">                Runnable a = () -&gt; {</span>
-<span class="fc" id="L477">                    xs.getModelProxy().add(Factory.eq(xs, v));</span>
-<span class="fc" id="L478">                };</span>
-<span class="fc" id="L479">                Runnable b = () -&gt; {</span>
-<span class="fc" id="L480">                    xs.getModelProxy().add(Factory.neq(xs, v));</span>
-<span class="fc" id="L481">                };</span>
-<span class="fc" id="L482">                return branch(a, b);</span>
+<span class="fc" id="L492">                int v = valueSelector.apply(xs);</span>
+<span class="fc" id="L493">                Runnable a = () -&gt; {</span>
+<span class="fc" id="L494">                    xs.getModelProxy().add(Factory.eq(xs, v));</span>
+<span class="fc" id="L495">                };</span>
+<span class="fc" id="L496">                Runnable b = () -&gt; {</span>
+<span class="fc" id="L497">                    xs.getModelProxy().add(Factory.neq(xs, v));</span>
+<span class="fc" id="L498">                };</span>
+<span class="fc" id="L499">                return branch(a, b);</span>
             }
         };
     }
@@ -488,50 +505,58 @@ public final class Searches {
      * Conflict Ordering Search with default variable selector (first-fail min dom)
      * and value selector (min value).
      * &lt;p&gt;
-     * Gay, S., Hartert, R., Lecoutre, C.,  Schaus, P. (2015).
+     * Gay, S., Hartert, R., Lecoutre, C., Schaus, P. (2015).
      * Conflict ordering search for scheduling problems.
      * In International conference on principles and practice of constraint programming (pp. 140-148).
      * Springer.
      *
+     * @param xs the decision variables
+     * @return a conflict-ordering binary branching strategy on {@code xs}
      */
     public static Supplier&lt;Runnable[]&gt; conflictOrderingSearch(IntExpression... xs) {
-<span class="fc" id="L498">        return conflictOrderingSearch(</span>
-<span class="fc" id="L499">                minDomVariableSelector(xs),</span>
-<span class="fc" id="L500">                xi -&gt; xi.min()</span>
+<span class="fc" id="L517">        return conflictOrderingSearch(</span>
+<span class="fc" id="L518">                minDomVariableSelector(xs),</span>
+<span class="fc" id="L519">                xi -&gt; xi.min()</span>
         );
     }
 
-
+    /**
+     * First-fail binary branching for sequence variables, branching on inserting or excluding
+     * the insertable node with the fewest available insertion points.
+     *
+     * @param seqVars the sequence variables to branch on
+     * @return a binary branching strategy for {@code seqVars}
+     */
     public static Supplier&lt;Runnable[]&gt; firstFailBinary(SeqVar... seqVars) {
-<span class="fc" id="L506">        int nNodes = Arrays.stream(seqVars).map(SeqVar::nNode).max(Integer::compareTo).get();</span>
-<span class="fc" id="L507">        int[] nodes = new int[nNodes];</span>
-<span class="fc" id="L508">        return () -&gt; {</span>
-<span class="pc bfc" id="L509" title="All 2 branches covered.">            SeqVar seqVar = selectMin(seqVars, s -&gt; !s.isFixed(), s -&gt; s.nNode(MEMBER));</span>
-<span class="fc bfc" id="L510" title="All 2 branches covered.">            if (seqVar == null)</span>
-<span class="fc" id="L511">                return EMPTY;</span>
-<span class="fc" id="L512">            int nInsertable = seqVar.fillNode(nodes, INSERTABLE);</span>
-<span class="fc" id="L513">            int branchingNode = nodes[0];</span>
-<span class="fc" id="L514">            int minInsert = seqVar.nInsert(branchingNode);</span>
-<span class="fc bfc" id="L515" title="All 2 branches covered.">            for (int i = 1; i &lt; nInsertable; i++) {</span>
-<span class="fc" id="L516">                int node = nodes[i];</span>
-<span class="fc" id="L517">                int nInsert = seqVar.nInsert(node);</span>
-<span class="pc bpc" id="L518" title="5 of 8 branches missed.">                if (nInsert &lt; minInsert &amp;&amp; (nInsert &gt; 0 || (nInsert == 0 &amp;&amp; !seqVar.isNode(node, REQUIRED)))) {</span>
-<span class="fc" id="L519">                    minInsert = nInsert;</span>
-<span class="fc" id="L520">                    branchingNode = node;</span>
+<span class="fc" id="L531">        int nNodes = Arrays.stream(seqVars).map(SeqVar::nNode).max(Integer::compareTo).get();</span>
+<span class="fc" id="L532">        int[] nodes = new int[nNodes];</span>
+<span class="fc" id="L533">        return () -&gt; {</span>
+<span class="pc bfc" id="L534" title="All 2 branches covered.">            SeqVar seqVar = selectMin(seqVars, s -&gt; !s.isFixed(), s -&gt; s.nNode(MEMBER));</span>
+<span class="fc bfc" id="L535" title="All 2 branches covered.">            if (seqVar == null)</span>
+<span class="fc" id="L536">                return EMPTY;</span>
+<span class="fc" id="L537">            int nInsertable = seqVar.fillNode(nodes, INSERTABLE);</span>
+<span class="fc" id="L538">            int branchingNode = nodes[0];</span>
+<span class="fc" id="L539">            int minInsert = seqVar.nInsert(branchingNode);</span>
+<span class="fc bfc" id="L540" title="All 2 branches covered.">            for (int i = 1; i &lt; nInsertable; i++) {</span>
+<span class="fc" id="L541">                int node = nodes[i];</span>
+<span class="fc" id="L542">                int nInsert = seqVar.nInsert(node);</span>
+<span class="pc bpc" id="L543" title="5 of 8 branches missed.">                if (nInsert &lt; minInsert &amp;&amp; (nInsert &gt; 0 || (nInsert == 0 &amp;&amp; !seqVar.isNode(node, REQUIRED)))) {</span>
+<span class="fc" id="L544">                    minInsert = nInsert;</span>
+<span class="fc" id="L545">                    branchingNode = node;</span>
                 }
             }
-<span class="fc" id="L523">            int branchingNodeFinal = branchingNode;</span>
-<span class="fc" id="L524">            boolean isRequired = seqVar.isNode(branchingNodeFinal, REQUIRED);</span>
-<span class="fc" id="L525">            int nPred = seqVar.fillInsert(branchingNodeFinal, nodes);</span>
-<span class="fc bfc" id="L526" title="All 2 branches covered.">            Runnable[] branching = new Runnable[nPred + (isRequired ? 0 : 1)];</span>
-<span class="fc bfc" id="L527" title="All 2 branches covered.">            for (int i = 0; i &lt; nPred; i++) {</span>
-<span class="fc" id="L528">                int pred = nodes[i];</span>
-<span class="fc" id="L529">                branching[i] = () -&gt; seqVar.getModelProxy().add(insert(seqVar, pred, branchingNodeFinal));</span>
+<span class="fc" id="L548">            int branchingNodeFinal = branchingNode;</span>
+<span class="fc" id="L549">            boolean isRequired = seqVar.isNode(branchingNodeFinal, REQUIRED);</span>
+<span class="fc" id="L550">            int nPred = seqVar.fillInsert(branchingNodeFinal, nodes);</span>
+<span class="fc bfc" id="L551" title="All 2 branches covered.">            Runnable[] branching = new Runnable[nPred + (isRequired ? 0 : 1)];</span>
+<span class="fc bfc" id="L552" title="All 2 branches covered.">            for (int i = 0; i &lt; nPred; i++) {</span>
+<span class="fc" id="L553">                int pred = nodes[i];</span>
+<span class="fc" id="L554">                branching[i] = () -&gt; seqVar.getModelProxy().add(insert(seqVar, pred, branchingNodeFinal));</span>
             }
-<span class="fc bfc" id="L531" title="All 2 branches covered.">            if (!isRequired) {</span>
-<span class="fc" id="L532">                branching[nPred] = () -&gt; seqVar.getModelProxy().add(exclude(seqVar, branchingNodeFinal));</span>
+<span class="fc bfc" id="L556" title="All 2 branches covered.">            if (!isRequired) {</span>
+<span class="fc" id="L557">                branching[nPred] = () -&gt; seqVar.getModelProxy().add(exclude(seqVar, branchingNodeFinal));</span>
             }
-<span class="fc" id="L534">            return branching;</span>
+<span class="fc" id="L559">            return branching;</span>
         };
     }
 
@@ -550,7 +575,7 @@ public final class Searches {
      * @return node with the minimum cost, summed over all sequence variables
      */
     public static OptionalInt nodeSelector(SeqVar[] seqVars, int[] nodes, BiFunction&lt;SeqVar, Integer, Integer&gt; nodeCost) {
-<span class="nc" id="L553">        return nodeSelector(seqVars, nodes, nodeCost, Integer::sum);</span>
+<span class="nc" id="L578">        return nodeSelector(seqVars, nodes, nodeCost, Integer::sum);</span>
     }
 
     /**
@@ -569,25 +594,25 @@ public final class Searches {
      * @return node with the minimum cost, summed over all sequence variables
      */
     public static OptionalInt nodeSelector(SeqVar[] seqVars, int[] nodes, BiFunction&lt;SeqVar, Integer, Integer&gt; nodeCost, BiFunction&lt;Integer, Integer, Integer&gt; nodeCostAggr) {
-<span class="nc" id="L572">        OptionalInt bestNode = OptionalInt.empty();</span>
-<span class="nc" id="L573">        int bestCost = 0;</span>
-<span class="nc bnc" id="L574" title="All 2 branches missed.">        for (int node : nodes) {</span>
-<span class="nc" id="L575">            int cost = 0;</span>
-<span class="nc" id="L576">            boolean skip = true; // consider only nodes that are insertable: the remaining ones are already decided</span>
-<span class="nc bnc" id="L577" title="All 2 branches missed.">            for (SeqVar seqVar : seqVars) {</span>
-<span class="nc bnc" id="L578" title="All 2 branches missed.">                if (seqVar.isNode(node, INSERTABLE)) {</span>
-<span class="nc" id="L579">                    skip = false;</span>
-<span class="nc" id="L580">                    cost = nodeCostAggr.apply(cost, nodeCost.apply(seqVar, node));</span>
+<span class="nc" id="L597">        OptionalInt bestNode = OptionalInt.empty();</span>
+<span class="nc" id="L598">        int bestCost = 0;</span>
+<span class="nc bnc" id="L599" title="All 2 branches missed.">        for (int node : nodes) {</span>
+<span class="nc" id="L600">            int cost = 0;</span>
+<span class="nc" id="L601">            boolean skip = true; // consider only nodes that are insertable: the remaining ones are already decided</span>
+<span class="nc bnc" id="L602" title="All 2 branches missed.">            for (SeqVar seqVar : seqVars) {</span>
+<span class="nc bnc" id="L603" title="All 2 branches missed.">                if (seqVar.isNode(node, INSERTABLE)) {</span>
+<span class="nc" id="L604">                    skip = false;</span>
+<span class="nc" id="L605">                    cost = nodeCostAggr.apply(cost, nodeCost.apply(seqVar, node));</span>
                 }
             }
-<span class="nc bnc" id="L583" title="All 2 branches missed.">            if (!skip) {</span>
-<span class="nc bnc" id="L584" title="All 4 branches missed.">                if (cost &lt; bestCost || bestNode.isEmpty()) {</span>
-<span class="nc" id="L585">                    bestCost = cost;</span>
-<span class="nc" id="L586">                    bestNode = OptionalInt.of(node);</span>
+<span class="nc bnc" id="L608" title="All 2 branches missed.">            if (!skip) {</span>
+<span class="nc bnc" id="L609" title="All 4 branches missed.">                if (cost &lt; bestCost || bestNode.isEmpty()) {</span>
+<span class="nc" id="L610">                    bestCost = cost;</span>
+<span class="nc" id="L611">                    bestNode = OptionalInt.of(node);</span>
                 }
             }
         }
-<span class="nc" id="L590">        return bestNode;</span>
+<span class="nc" id="L615">        return bestNode;</span>
     }
 
     /**
@@ -603,40 +628,47 @@ public final class Searches {
      *
      * @param seqVars    sequence over which the node may be inserted
      * @param detourCost detour cost for inserting a node between a predecessor and a successor; lower values are tried first.
-     *                   Arguments are {@code (pred, node succ)},
-     *                   where {@code pred} is the node after which the insertion happen, {@code node} is the node to insert and {@code succ} the current node after pred
-     * @return
+     *                   Arguments are {@code (pred, node, succ)},
+     *                   where {@code pred} is the node after which the insertion happens, {@code node} is the node to insert and {@code succ} the current node after {@code pred}
+     * @return a supplier producing a function that maps a node to ordered insertion branches
      */
     public static Supplier&lt;Function&lt;Integer, Runnable[]&gt;&gt; branchesInsertingNode(SeqVar[] seqVars, TriFunction&lt;Integer, Integer, Integer, Integer&gt; detourCost) {
         // upper bound on the number of branches generated
-<span class="nc" id="L612">        int nBranchesUpperBound = Arrays.stream(seqVars).mapToInt(SeqVar::nNode).sum();</span>
-<span class="nc" id="L613">        int[] insertions = new int[nBranchesUpperBound];</span>
-<span class="nc" id="L614">        Runnable[] branches = new Runnable[nBranchesUpperBound];</span>
-<span class="nc" id="L615">        Integer[] heuristicVal = new Integer[nBranchesUpperBound];</span>
-<span class="nc" id="L616">        Integer[] branchingRange = new Integer[nBranchesUpperBound];</span>
-<span class="nc" id="L617">        return () -&gt; (node) -&gt; {</span>
-<span class="nc" id="L618">            int branch = 0;</span>
-<span class="nc bnc" id="L619" title="All 2 branches missed.">            for (SeqVar route : seqVars) {</span>
-<span class="nc" id="L620">                int nInsert = route.fillInsert(node, insertions);</span>
-<span class="nc bnc" id="L621" title="All 2 branches missed.">                for (int j = 0; j &lt; nInsert; j++) {</span>
-<span class="nc" id="L622">                    int pred = insertions[j]; // predecessor for the node</span>
-<span class="nc" id="L623">                    int succ = route.memberAfter(pred);</span>
-<span class="nc" id="L624">                    branchingRange[branch] = branch;</span>
-<span class="nc" id="L625">                    heuristicVal[branch] = detourCost.apply(pred, node, succ);</span>
-<span class="nc" id="L626">                    branches[branch++] = () -&gt; route.getModelProxy().add(insert(route, pred, node));</span>
+<span class="nc" id="L637">        int nBranchesUpperBound = Arrays.stream(seqVars).mapToInt(SeqVar::nNode).sum();</span>
+<span class="nc" id="L638">        int[] insertions = new int[nBranchesUpperBound];</span>
+<span class="nc" id="L639">        Runnable[] branches = new Runnable[nBranchesUpperBound];</span>
+<span class="nc" id="L640">        Integer[] heuristicVal = new Integer[nBranchesUpperBound];</span>
+<span class="nc" id="L641">        Integer[] branchingRange = new Integer[nBranchesUpperBound];</span>
+<span class="nc" id="L642">        return () -&gt; (node) -&gt; {</span>
+<span class="nc" id="L643">            int branch = 0;</span>
+<span class="nc bnc" id="L644" title="All 2 branches missed.">            for (SeqVar route : seqVars) {</span>
+<span class="nc" id="L645">                int nInsert = route.fillInsert(node, insertions);</span>
+<span class="nc bnc" id="L646" title="All 2 branches missed.">                for (int j = 0; j &lt; nInsert; j++) {</span>
+<span class="nc" id="L647">                    int pred = insertions[j]; // predecessor for the node</span>
+<span class="nc" id="L648">                    int succ = route.memberAfter(pred);</span>
+<span class="nc" id="L649">                    branchingRange[branch] = branch;</span>
+<span class="nc" id="L650">                    heuristicVal[branch] = detourCost.apply(pred, node, succ);</span>
+<span class="nc" id="L651">                    branches[branch++] = () -&gt; route.getModelProxy().add(insert(route, pred, node));</span>
                 }
             }
-<span class="nc" id="L629">            int nBranches = branch;</span>
-<span class="nc" id="L630">            Runnable[] branchesSorted = new Runnable[nBranches];</span>
-<span class="nc" id="L631">            Arrays.sort(branchingRange, 0, nBranches, Comparator.comparing(j -&gt; heuristicVal[j]));</span>
-<span class="nc bnc" id="L632" title="All 2 branches missed.">            for (branch = 0; branch &lt; nBranches; branch++)</span>
-<span class="nc" id="L633">                branchesSorted[branch] = branches[branchingRange[branch]];</span>
-<span class="nc" id="L634">            return branchesSorted;</span>
+<span class="nc" id="L654">            int nBranches = branch;</span>
+<span class="nc" id="L655">            Runnable[] branchesSorted = new Runnable[nBranches];</span>
+<span class="nc" id="L656">            Arrays.sort(branchingRange, 0, nBranches, Comparator.comparing(j -&gt; heuristicVal[j]));</span>
+<span class="nc bnc" id="L657" title="All 2 branches missed.">            for (branch = 0; branch &lt; nBranches; branch++)</span>
+<span class="nc" id="L658">                branchesSorted[branch] = branches[branchingRange[branch]];</span>
+<span class="nc" id="L659">            return branchesSorted;</span>
         };
     }
 
+    /**
+     * Creates a branch generator ordering insertions of a node by detour cost from a distance matrix.
+     *
+     * @param seqVars    sequences over which the node may be inserted
+     * @param distMatrix transition distance matrix between nodes
+     * @return a supplier producing a function that maps a node to ordered insertion branches
+     */
     public static Supplier&lt;Function&lt;Integer, Runnable[]&gt;&gt; branchesInsertingNode(SeqVar[] seqVars, int[][] distMatrix) {
-<span class="nc" id="L639">        return branchesInsertingNode(seqVars, (pred, node, succ) -&gt; distMatrix[pred][node] + distMatrix[node][succ] - distMatrix[pred][succ]);</span>
+<span class="nc" id="L671">        return branchesInsertingNode(seqVars, (pred, node, succ) -&gt; distMatrix[pred][node] + distMatrix[node][succ] - distMatrix[pred][succ]);</span>
     }
 
     /**
@@ -652,35 +684,35 @@ public final class Searches {
      */
     public static Function&lt;IntExpression, Integer&gt; boundImpactValueSelector(IntExpression objective) {
         // black magic for java, so that the domain can be updated by the function supplied
-<span class="fc" id="L655">        final int[][] domain = {new int[100]};</span>
-<span class="fc" id="L656">        return (IntExpression x) -&gt; {</span>
-<span class="pc bpc" id="L657" title="1 of 2 branches missed.">            if (x.isFixed())</span>
-<span class="nc" id="L658">                return null;</span>
-<span class="fc" id="L659">            int size = x.size();</span>
-<span class="pc bpc" id="L660" title="1 of 2 branches missed.">            if (size &gt; domain[0].length)</span>
-<span class="nc" id="L661">                domain[0] = new int[Math.max(domain.length * 2, size)]; // increase the size</span>
-<span class="fc" id="L662">            size = x.fillArray(domain[0]);</span>
-<span class="fc" id="L663">            Integer bestValue = null;</span>
-<span class="fc" id="L664">            int bestBound = Integer.MAX_VALUE;</span>
-<span class="fc bfc" id="L665" title="All 2 branches covered.">            for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L666">                int value = domain[0][i];</span>
-<span class="fc" id="L667">                x.getModelProxy().getConcreteModel().getStateManager().saveState();</span>
+<span class="fc" id="L687">        final int[][] domain = {new int[100]};</span>
+<span class="fc" id="L688">        return (IntExpression x) -&gt; {</span>
+<span class="pc bpc" id="L689" title="1 of 2 branches missed.">            if (x.isFixed())</span>
+<span class="nc" id="L690">                return null;</span>
+<span class="fc" id="L691">            int size = x.size();</span>
+<span class="pc bpc" id="L692" title="1 of 2 branches missed.">            if (size &gt; domain[0].length)</span>
+<span class="nc" id="L693">                domain[0] = new int[Math.max(domain.length * 2, size)]; // increase the size</span>
+<span class="fc" id="L694">            size = x.fillArray(domain[0]);</span>
+<span class="fc" id="L695">            Integer bestValue = null;</span>
+<span class="fc" id="L696">            int bestBound = Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L697" title="All 2 branches covered.">            for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L698">                int value = domain[0][i];</span>
+<span class="fc" id="L699">                x.getModelProxy().getConcreteModel().getStateManager().saveState();</span>
                 try {
-<span class="fc" id="L669">                    x.getModelProxy().add(Factory.eq(x, value));</span>
-<span class="fc" id="L670">                    int bound = objective.min();</span>
-<span class="fc bfc" id="L671" title="All 8 branches covered.">                    if (bestValue == null || bound &lt; bestBound || (bound == bestBound &amp;&amp; value &lt; bestValue)) {</span>
-<span class="fc" id="L672">                        bestValue = value;</span>
-<span class="fc" id="L673">                        bestBound = bound;</span>
+<span class="fc" id="L701">                    x.getModelProxy().add(Factory.eq(x, value));</span>
+<span class="fc" id="L702">                    int bound = objective.min();</span>
+<span class="fc bfc" id="L703" title="All 8 branches covered.">                    if (bestValue == null || bound &lt; bestBound || (bound == bestBound &amp;&amp; value &lt; bestValue)) {</span>
+<span class="fc" id="L704">                        bestValue = value;</span>
+<span class="fc" id="L705">                        bestBound = bound;</span>
                     }
-<span class="nc" id="L675">                } catch (InconsistencyException ignored) {</span>
-<span class="fc" id="L676">                }</span>
-<span class="fc" id="L677">                x.getModelProxy().getConcreteModel().getStateManager().restoreState();</span>
+<span class="nc" id="L707">                } catch (InconsistencyException ignored) {</span>
+<span class="fc" id="L708">                }</span>
+<span class="fc" id="L709">                x.getModelProxy().getConcreteModel().getStateManager().restoreState();</span>
             }
-<span class="pc bpc" id="L679" title="1 of 2 branches missed.">            if (bestValue == null) {</span>
+<span class="pc bpc" id="L711" title="1 of 2 branches missed.">            if (bestValue == null) {</span>
                 // all values of x appear to be inconsistent
-<span class="nc" id="L681">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="nc" id="L713">                throw InconsistencyException.INCONSISTENCY;</span>
             }
-<span class="fc" id="L683">            return bestValue;</span>
+<span class="fc" id="L715">            return bestValue;</span>
         };
     }
 
@@ -700,131 +732,245 @@ public final class Searches {
      * @return set time branching
      */
     public static Supplier&lt;Runnable[]&gt; setTimes(IntervalVar[] intervals, IntFunction tieBreaker) {
-<span class="nc" id="L703">        return new SetTimesModeling(intervals, tieBreaker);</span>
+<span class="nc" id="L735">        return new SetTimesModeling(intervals, tieBreaker);</span>
     }
 
+    /**
+     * SetTimes branching for scheduling intervals using the default tie-breaker.
+     *
+     * @param intervals the interval variables to schedule
+     * @return a SetTimes branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; setTimes(IntervalVar[] intervals) {
-<span class="fc" id="L707">        return new SetTimesModeling(intervals);</span>
+<span class="fc" id="L745">        return new SetTimesModeling(intervals);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for raw CP interval variables.
+     *
+     * @param intervals the interval variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntervalVar[] intervals) {
-<span class="fc" id="L711">        return new FDS(intervals);</span>
+<span class="fc" id="L755">        return new FDS(intervals);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of raw CP interval variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntervalVar[][] intervals) {
-<span class="fc" id="L715">        return new FDS(intervals);</span>
+<span class="fc" id="L765">        return new FDS(intervals);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for raw CP integer variables.
+     *
+     * @param intVars the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntVar... intVars) {
-<span class="fc" id="L719">        return new FDS(intVars);</span>
+<span class="fc" id="L775">        return new FDS(intVars);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of raw CP integer variables.
+     *
+     * @param intVars the 2D array of integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntVar[][] intVars) {
-<span class="fc" id="L723">        return new FDS(intVars);</span>
+<span class="fc" id="L785">        return new FDS(intVars);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for mixed raw CP interval and integer variables.
+     *
+     * @param intervals the interval variables
+     * @param intVars   the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntervalVar[] intervals, CPIntVar... intVars) {
-<span class="fc" id="L727">        return new FDS(intervals, intVars);</span>
+<span class="fc" id="L796">        return new FDS(intervals, intVars);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for mixed 2D raw CP interval and integer variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @param intVars   the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(CPIntervalVar[][] intervals, CPIntVar... intVars) {
-<span class="fc" id="L731">        return new FDS(intervals, intVars);</span>
+<span class="fc" id="L807">        return new FDS(intervals, intVars);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for modeling interval variables.
+     *
+     * @param intervals the interval variables
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntervalVar[] intervals) {
-<span class="fc" id="L735">        return new FDSModeling(intervals);</span>
+<span class="fc" id="L817">        return new FDSModeling(intervals);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of modeling interval variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntervalVar[][] intervals) {
-<span class="fc" id="L739">        return new FDSModeling(intervals);</span>
+<span class="fc" id="L827">        return new FDSModeling(intervals);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for modeling integer expressions.
+     *
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntExpression... intExpressions) {
-<span class="fc" id="L743">        return new FDSModeling(intExpressions);</span>
+<span class="fc" id="L837">        return new FDSModeling(intExpressions);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of modeling integer expressions.
+     *
+     * @param intExpressions the 2D array of integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntExpression[][] intExpressions) {
-<span class="fc" id="L747">        return new FDSModeling(intExpressions);</span>
+<span class="fc" id="L847">        return new FDSModeling(intExpressions);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for mixed modeling interval and integer expressions.
+     *
+     * @param intervals      the interval variables
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntervalVar[] intervals, IntExpression... intExpressions) {
-<span class="fc" id="L751">        return new FDSModeling(intervals, intExpressions);</span>
+<span class="fc" id="L858">        return new FDSModeling(intervals, intExpressions);</span>
     }
 
+    /**
+     * Failure-Directed Search branching for mixed 2D modeling interval and integer expressions.
+     *
+     * @param intervals      the 2D array of interval variables
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier&lt;Runnable[]&gt; fds(IntervalVar[][] intervals, IntExpression... intExpressions) {
-<span class="fc" id="L755">        return new FDSModeling(intervals, intExpressions);</span>
+<span class="fc" id="L869">        return new FDSModeling(intervals, intExpressions);</span>
     }
 
+    /**
+     * Creates a binary branch assigning a present interval's start time to {@code startMin}
+     * on the left branch and strictly greater than {@code startMin} on the right branch.
+     *
+     * @param var the interval variable
+     * @return the two branch closures, or {@link #EMPTY} if absent or start is fixed
+     */
     public static Runnable[] branchOnStartMin(IntervalVar var) {
-<span class="pc bpc" id="L759" title="1 of 4 branches missed.">        if (!var.isPresent() || var.startMin() == var.startMax()) return EMPTY;</span>
-<span class="fc" id="L760">        int min = var.startMin();</span>
-<span class="fc" id="L761">        Runnable left = () -&gt; {</span>
-<span class="fc" id="L762">            var.getModelProxy().add(start(var, min));</span>
-<span class="fc" id="L763">        };</span>
-<span class="fc" id="L764">        Runnable right = () -&gt; {</span>
-<span class="fc" id="L765">            var.getModelProxy().add(startAfter(var, min + 1));</span>
-<span class="fc" id="L766">        };</span>
-<span class="fc" id="L767">        return new Runnable[]{left, right};</span>
+<span class="pc bpc" id="L880" title="1 of 4 branches missed.">        if (!var.isPresent() || var.startMin() == var.startMax()) return EMPTY;</span>
+<span class="fc" id="L881">        int min = var.startMin();</span>
+<span class="fc" id="L882">        Runnable left = () -&gt; {</span>
+<span class="fc" id="L883">            var.getModelProxy().add(start(var, min));</span>
+<span class="fc" id="L884">        };</span>
+<span class="fc" id="L885">        Runnable right = () -&gt; {</span>
+<span class="fc" id="L886">            var.getModelProxy().add(startAfter(var, min + 1));</span>
+<span class="fc" id="L887">        };</span>
+<span class="fc" id="L888">        return new Runnable[]{left, right};</span>
     }
 
+    /**
+     * Creates a binary branch assigning a present interval's length to {@code lengthMin}
+     * on the left branch and strictly greater than {@code lengthMin} on the right branch.
+     *
+     * @param var the raw CP interval variable
+     * @return the two branch closures, or {@link #EMPTY} if absent or length is fixed
+     */
     public static Runnable[] branchOnLengthMin(CPIntervalVar var) {
-<span class="pc bpc" id="L771" title="2 of 4 branches missed.">        if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;</span>
-<span class="fc" id="L772">        int min = var.lengthMin();</span>
-<span class="fc" id="L773">        Runnable left = () -&gt; {</span>
-<span class="fc" id="L774">            var.setLength(min);</span>
-<span class="fc" id="L775">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L776">        };</span>
-<span class="fc" id="L777">        Runnable right = () -&gt; {</span>
-<span class="fc" id="L778">            var.setLengthMin(min + 1);</span>
-<span class="fc" id="L779">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L780">        };</span>
-<span class="fc" id="L781">        return new Runnable[]{left, right};</span>
+<span class="pc bpc" id="L899" title="2 of 4 branches missed.">        if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;</span>
+<span class="fc" id="L900">        int min = var.lengthMin();</span>
+<span class="fc" id="L901">        Runnable left = () -&gt; {</span>
+<span class="fc" id="L902">            var.setLength(min);</span>
+<span class="fc" id="L903">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L904">        };</span>
+<span class="fc" id="L905">        Runnable right = () -&gt; {</span>
+<span class="fc" id="L906">            var.setLengthMin(min + 1);</span>
+<span class="fc" id="L907">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L908">        };</span>
+<span class="fc" id="L909">        return new Runnable[]{left, right};</span>
     }
 
+    /**
+     * Creates a binary branch setting an optional interval present on the left branch
+     * and absent on the right branch.
+     *
+     * @param var the raw CP interval variable
+     * @return the two branch closures, or {@link #EMPTY} if status is already fixed
+     */
     public static Runnable[] branchOnStatus(CPIntervalVar var) {
-<span class="pc bpc" id="L785" title="2 of 4 branches missed.">        if (var.isPresent() || var.isAbsent()) return EMPTY;</span>
-<span class="fc" id="L786">        Runnable left = () -&gt; {</span>
-<span class="fc" id="L787">            var.setPresent();</span>
-<span class="fc" id="L788">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L789">        };</span>
-<span class="fc" id="L790">        Runnable right = () -&gt; {</span>
-<span class="fc" id="L791">            var.setAbsent();</span>
-<span class="fc" id="L792">            var.getSolver().fixPoint();</span>
-<span class="fc" id="L793">        };</span>
-<span class="fc" id="L794">        return new Runnable[]{left, right};</span>
+<span class="pc bpc" id="L920" title="2 of 4 branches missed.">        if (var.isPresent() || var.isAbsent()) return EMPTY;</span>
+<span class="fc" id="L921">        Runnable left = () -&gt; {</span>
+<span class="fc" id="L922">            var.setPresent();</span>
+<span class="fc" id="L923">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L924">        };</span>
+<span class="fc" id="L925">        Runnable right = () -&gt; {</span>
+<span class="fc" id="L926">            var.setAbsent();</span>
+<span class="fc" id="L927">            var.getSolver().fixPoint();</span>
+<span class="fc" id="L928">        };</span>
+<span class="fc" id="L929">        return new Runnable[]{left, right};</span>
     }
 
-
+    /**
+     * Branches on the earliest start time of the first present interval whose start is not fixed.
+     *
+     * @param vars the interval variables
+     * @return a branching strategy fixing starts of present intervals
+     */
     public static Supplier&lt;Runnable[]&gt; branchOnPresentStarts(IntervalVar... vars) {
-<span class="fc" id="L799">        return () -&gt; {</span>
-<span class="fc" id="L800">            IntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L801" title="All 2 branches covered.">            for (IntervalVar var : vars) {</span>
-<span class="fc bfc" id="L802" title="All 4 branches covered.">                if (var.isPresent() &amp;&amp; var.startMin() != var.startMax()) {</span>
-<span class="fc" id="L803">                    notFixed = var;</span>
-<span class="fc" id="L804">                    break;</span>
+<span class="fc" id="L939">        return () -&gt; {</span>
+<span class="fc" id="L940">            IntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L941" title="All 2 branches covered.">            for (IntervalVar var : vars) {</span>
+<span class="fc bfc" id="L942" title="All 4 branches covered.">                if (var.isPresent() &amp;&amp; var.startMin() != var.startMax()) {</span>
+<span class="fc" id="L943">                    notFixed = var;</span>
+<span class="fc" id="L944">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L807" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L808">                return EMPTY;</span>
+<span class="fc bfc" id="L947" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L948">                return EMPTY;</span>
             } else {
-<span class="fc" id="L810">                return branchOnStartMin(notFixed);</span>
+<span class="fc" id="L950">                return branchOnStartMin(notFixed);</span>
             }
         };
     }
 
+    /**
+     * Branches on the presence status of the first optional interval variable in {@code vars}.
+     *
+     * @param vars the raw CP interval variables
+     * @return a branching strategy fixing presence statuses
+     */
     public static Supplier&lt;Runnable[]&gt; branchOnStatus(CPIntervalVar... vars) {
-<span class="fc" id="L816">        return () -&gt; {</span>
-<span class="fc" id="L817">            CPIntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L818" title="All 2 branches covered.">            for (CPIntervalVar var : vars) {</span>
-<span class="fc bfc" id="L819" title="All 4 branches covered.">                if (!var.isAbsent() &amp;&amp; !var.isPresent()) {</span>
-<span class="fc" id="L820">                    notFixed = var;</span>
-<span class="fc" id="L821">                    break;</span>
+<span class="fc" id="L962">        return () -&gt; {</span>
+<span class="fc" id="L963">            CPIntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L964" title="All 2 branches covered.">            for (CPIntervalVar var : vars) {</span>
+<span class="fc bfc" id="L965" title="All 4 branches covered.">                if (!var.isAbsent() &amp;&amp; !var.isPresent()) {</span>
+<span class="fc" id="L966">                    notFixed = var;</span>
+<span class="fc" id="L967">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L824" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L825">                return EMPTY;</span>
+<span class="fc bfc" id="L970" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L971">                return EMPTY;</span>
             } else {
-<span class="fc" id="L827">                return branchOnStatus(notFixed);</span>
+<span class="fc" id="L973">                return branchOnStatus(notFixed);</span>
             }
         };
     }
@@ -837,22 +983,22 @@ public final class Searches {
      * @return a branching supplier fixing status, start, and length of every interval in {@code vars}
      */
     public static Supplier&lt;Runnable[]&gt; branchOnIntervals(CPIntervalVar... vars) {
-<span class="fc" id="L840">        return () -&gt; {</span>
-<span class="fc" id="L841">            CPIntervalVar notFixed = null;</span>
-<span class="fc bfc" id="L842" title="All 2 branches covered.">            for (int i = 0; i &lt; vars.length; i++) {</span>
-<span class="fc bfc" id="L843" title="All 2 branches covered.">                if (!vars[i].isFixed()) {</span>
-<span class="fc" id="L844">                    notFixed = vars[i];</span>
-<span class="fc" id="L845">                    break;</span>
+<span class="fc" id="L986">        return () -&gt; {</span>
+<span class="fc" id="L987">            CPIntervalVar notFixed = null;</span>
+<span class="fc bfc" id="L988" title="All 2 branches covered.">            for (int i = 0; i &lt; vars.length; i++) {</span>
+<span class="fc bfc" id="L989" title="All 2 branches covered.">                if (!vars[i].isFixed()) {</span>
+<span class="fc" id="L990">                    notFixed = vars[i];</span>
+<span class="fc" id="L991">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L848" title="All 2 branches covered.">            if (notFixed == null) {</span>
-<span class="fc" id="L849">                return EMPTY;</span>
-<span class="fc bfc" id="L850" title="All 2 branches covered.">            } else if (!notFixed.isPresent()) {</span>
-<span class="fc" id="L851">                return branchOnStatus(notFixed);</span>
-<span class="fc bfc" id="L852" title="All 2 branches covered.">            } else if (notFixed.startMin() != notFixed.startMax()) {</span>
-<span class="fc" id="L853">                return branchOnStartMin(notFixed);</span>
+<span class="fc bfc" id="L994" title="All 2 branches covered.">            if (notFixed == null) {</span>
+<span class="fc" id="L995">                return EMPTY;</span>
+<span class="fc bfc" id="L996" title="All 2 branches covered.">            } else if (!notFixed.isPresent()) {</span>
+<span class="fc" id="L997">                return branchOnStatus(notFixed);</span>
+<span class="fc bfc" id="L998" title="All 2 branches covered.">            } else if (notFixed.startMin() != notFixed.startMax()) {</span>
+<span class="fc" id="L999">                return branchOnStartMin(notFixed);</span>
             } else {
-<span class="fc" id="L855">                return branchOnLengthMin(notFixed);</span>
+<span class="fc" id="L1001">                return branchOnLengthMin(notFixed);</span>
             }
         };
     }

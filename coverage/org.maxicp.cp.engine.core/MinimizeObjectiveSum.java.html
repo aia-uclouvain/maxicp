@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinimizeObjectiveSum.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.core</a> &gt; <span class="el_source">MinimizeObjectiveSum.java</span></div><h1>MinimizeObjectiveSum.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -31,27 +32,27 @@ public class MinimizeObjectiveSum implements Objective {
      * Create a new objective to minimize x[0] + x[1] + ... + x[n-1]
      * @param x
      */
-<span class="fc" id="L34">    public MinimizeObjectiveSum(CPIntVar ... x) {</span>
+<span class="fc" id="L35">    public MinimizeObjectiveSum(CPIntVar ... x) {</span>
 
-<span class="fc" id="L36">        this.variables = x;</span>
-<span class="fc" id="L37">        CPSolver cp = variables[0].getSolver();</span>
+<span class="fc" id="L37">        this.variables = x;</span>
+<span class="fc" id="L38">        CPSolver cp = variables[0].getSolver();</span>
 
 
         // the terms update the bounds but are not filtered
         // and must not improve
-<span class="fc" id="L42">        ox = new IntObjective[variables.length];</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i = 0; i &lt; variables.length; i++) {</span>
-<span class="fc" id="L44">            ox[i] = cp.minimize(variables[i]);</span>
-<span class="fc" id="L45">            ox[i].setDelta(0);</span>
-<span class="fc" id="L46">            ox[i].setFilter(false);</span>
+<span class="fc" id="L43">        ox = new IntObjective[variables.length];</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = 0; i &lt; variables.length; i++) {</span>
+<span class="fc" id="L45">            ox[i] = cp.minimize(variables[i]);</span>
+<span class="fc" id="L46">            ox[i].setDelta(0);</span>
+<span class="fc" id="L47">            ox[i].setFilter(false);</span>
         }
 
         // the sum must improve and is filtered
-<span class="fc" id="L50">        sumx = CPFactory.sum(x);</span>
-<span class="fc" id="L51">        osumx = cp.minimize(sumx);</span>
-<span class="fc" id="L52">        osumx.setDelta(1);</span>
-<span class="fc" id="L53">        osumx.setFilter(true);</span>
-<span class="fc" id="L54">    }</span>
+<span class="fc" id="L51">        sumx = CPFactory.sum(x);</span>
+<span class="fc" id="L52">        osumx = cp.minimize(sumx);</span>
+<span class="fc" id="L53">        osumx.setDelta(1);</span>
+<span class="fc" id="L54">        osumx.setFilter(true);</span>
+<span class="fc" id="L55">    }</span>
 
     /**
      * Set all the terms, including the sum in Weak tighten mode.
@@ -60,13 +61,13 @@ public class MinimizeObjectiveSum implements Objective {
      * the bounds for each term and the sum.
      */
     public void weakTightenAll() {
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; variables.length; i++) {</span>
-<span class="fc" id="L64">            ox[i].setDelta(0);</span>
-<span class="fc" id="L65">            ox[i].setFilter(true);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = 0; i &lt; variables.length; i++) {</span>
+<span class="fc" id="L65">            ox[i].setDelta(0);</span>
+<span class="fc" id="L66">            ox[i].setFilter(true);</span>
         }
-<span class="fc" id="L67">        osumx.setDelta(0);</span>
-<span class="fc" id="L68">        osumx.setFilter(true);</span>
-<span class="fc" id="L69">    }</span>
+<span class="fc" id="L68">        osumx.setDelta(0);</span>
+<span class="fc" id="L69">        osumx.setFilter(true);</span>
+<span class="fc" id="L70">    }</span>
 
     /**
      * Strong tighten the sum
@@ -74,9 +75,9 @@ public class MinimizeObjectiveSum implements Objective {
      * solution and the next solution must strictly improve the sum.
      */
     public void strongTightenSum() {
-<span class="fc" id="L77">        osumx.setDelta(1); // the sum must improve</span>
-<span class="fc" id="L78">        osumx.setFilter(true);</span>
-<span class="fc" id="L79">    }</span>
+<span class="fc" id="L78">        osumx.setDelta(1); // the sum must improve</span>
+<span class="fc" id="L79">        osumx.setFilter(true);</span>
+<span class="fc" id="L80">    }</span>
 
     /**
      * Strong tighten the worse term
@@ -84,17 +85,17 @@ public class MinimizeObjectiveSum implements Objective {
      * solution and the next solution must strictly improve this worse term.
      */
     public void strongTigthenWorseTerm() {
-<span class="fc" id="L87">        int [] bounds = Arrays.stream(ox).mapToInt(o -&gt; o.getBound()).toArray();</span>
-<span class="fc" id="L88">        int i = org.maxicp.util.Arrays.argMax(bounds); // index of worse term</span>
-<span class="fc" id="L89">        ox[i].setDelta(1);</span>
-<span class="fc" id="L90">    }</span>
+<span class="fc" id="L88">        int [] bounds = Arrays.stream(ox).mapToInt(o -&gt; o.getBound()).toArray();</span>
+<span class="fc" id="L89">        int i = org.maxicp.util.Arrays.argMax(bounds); // index of worse term</span>
+<span class="fc" id="L90">        ox[i].setDelta(1);</span>
+<span class="fc" id="L91">    }</span>
 
     /**
      * Bound of the sum objective
      * @return the bound of the sum objective
      */
     public int getBound() {
-<span class="fc" id="L97">        return osumx.getBound();</span>
+<span class="fc" id="L98">        return osumx.getBound();</span>
     }
 
 
@@ -108,11 +109,11 @@ public class MinimizeObjectiveSum implements Objective {
      */
     @Override
     public void tighten() {
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (Objective o : ox) {</span>
-<span class="fc" id="L112">            o.tighten();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (Objective o : ox) {</span>
+<span class="fc" id="L113">            o.tighten();</span>
         }
-<span class="fc" id="L114">        osumx.tighten();</span>
-<span class="fc" id="L115">    }</span>
+<span class="fc" id="L115">        osumx.tighten();</span>
+<span class="fc" id="L116">    }</span>
 
     /**
      * Relax all the objectives bound so that they
@@ -120,18 +121,18 @@ public class MinimizeObjectiveSum implements Objective {
      */
     @Override
     public void relax() {
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (Objective o : ox) {</span>
-<span class="fc" id="L124">            o.relax();</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (Objective o : ox) {</span>
+<span class="fc" id="L125">            o.relax();</span>
         }
-<span class="fc" id="L126">        osumx.relax();</span>
-<span class="fc" id="L127">    }</span>
+<span class="fc" id="L127">        osumx.relax();</span>
+<span class="fc" id="L128">    }</span>
 
     @Override
     public void filter() {
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (Objective o : ox) {</span>
-<span class="fc" id="L132">            o.filter();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (Objective o : ox) {</span>
+<span class="fc" id="L133">            o.filter();</span>
         }
-<span class="fc" id="L134">        osumx.filter();</span>
-<span class="fc" id="L135">    }</span>
+<span class="fc" id="L135">        osumx.filter();</span>
+<span class="fc" id="L136">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MulCteRes.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">MulCteRes.java</span></div><h1>MulCteRes.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -20,7 +21,7 @@ import java.util.List;
  * Multiplication Constraint x * y = c
  * @author Pierre Schaus
  */
-<span class="fc" id="L23">public class MulCteRes extends AbstractCPConstraint {</span>
+<span class="fc" id="L24">public class MulCteRes extends AbstractCPConstraint {</span>
 
     private CPIntVar x, y;
     private int c;
@@ -33,98 +34,98 @@ import java.util.List;
      * @param c the constant product
      */
     public MulCteRes(CPIntVar x, CPIntVar y, int c) {
-<span class="fc" id="L36">        super(x.getSolver());</span>
-<span class="fc" id="L37">        this.x = x;</span>
-<span class="fc" id="L38">        this.y = y;</span>
-<span class="fc" id="L39">        this.c = c;</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc" id="L37">        super(x.getSolver());</span>
+<span class="fc" id="L38">        this.x = x;</span>
+<span class="fc" id="L39">        this.y = y;</span>
+<span class="fc" id="L40">        this.c = c;</span>
+<span class="fc" id="L41">    }</span>
 
     @Override
     public void post() {
 
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (x == y) {</span>
-<span class="fc" id="L46">            getSolver().post(new Square(x,new CPIntVarConstant(getSolver(),c)));</span>
-<span class="fc" id="L47">            setActive(false);</span>
-<span class="fc" id="L48">            return;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (x == y) {</span>
+<span class="fc" id="L47">            getSolver().post(new Square(x,new CPIntVarConstant(getSolver(),c)));</span>
+<span class="fc" id="L48">            setActive(false);</span>
+<span class="fc" id="L49">            return;</span>
         }
-<span class="fc bfc" id="L50" title="All 6 branches covered.">        if (c == 0 &amp;&amp; x.contains(0) &amp;&amp; y.contains(0)) {</span>
-<span class="fc" id="L51">            x.propagateOnDomainChange(this);</span>
-<span class="fc" id="L52">            y.propagateOnDomainChange(this);</span>
+<span class="fc bfc" id="L51" title="All 6 branches covered.">        if (c == 0 &amp;&amp; x.contains(0) &amp;&amp; y.contains(0)) {</span>
+<span class="fc" id="L52">            x.propagateOnDomainChange(this);</span>
+<span class="fc" id="L53">            y.propagateOnDomainChange(this);</span>
         } else {
-<span class="fc" id="L54">            x.propagateOnBoundChange(this);</span>
-<span class="fc" id="L55">            y.propagateOnBoundChange(this);</span>
+<span class="fc" id="L55">            x.propagateOnBoundChange(this);</span>
+<span class="fc" id="L56">            y.propagateOnBoundChange(this);</span>
         }
         // propagate must be called after attaching events because this propagator may not reach fix-point it-self.
-<span class="fc" id="L58">        propagate();</span>
-<span class="fc" id="L59">    }</span>
+<span class="fc" id="L59">        propagate();</span>
+<span class="fc" id="L60">    }</span>
 
     @Override
     public void propagate() {
 
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (c != 0) {</span>
-<span class="fc" id="L65">            x.remove(0);</span>
-<span class="fc" id="L66">            y.remove(0);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (c != 0) {</span>
+<span class="fc" id="L66">            x.remove(0);</span>
+<span class="fc" id="L67">            y.remove(0);</span>
         }
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (x.isFixed()) {</span>
-<span class="fc" id="L69">            getSolver().post(new MulCte(y,x.min(),new CPIntVarConstant(getSolver(),c)));</span>
-<span class="fc" id="L70">            setActive(false);</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        } else if (y.isFixed()) {</span>
-<span class="fc" id="L72">            getSolver().post(new MulCte(x,y.min(),new CPIntVarConstant(getSolver(),c)));</span>
-<span class="fc" id="L73">            setActive(false);</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        } else if (c == 0) {</span>
-<span class="fc" id="L75">            boolean xZero = x.contains(0);</span>
-<span class="fc" id="L76">            boolean yZero = y.contains(0);</span>
-<span class="fc bfc" id="L77" title="All 4 branches covered.">            if (xZero || yZero) {</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">                if (xZero ^ yZero) {</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">                    if (xZero) {</span>
-<span class="fc" id="L80">                        x.fix(0);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (x.isFixed()) {</span>
+<span class="fc" id="L70">            getSolver().post(new MulCte(y,x.min(),new CPIntVarConstant(getSolver(),c)));</span>
+<span class="fc" id="L71">            setActive(false);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        } else if (y.isFixed()) {</span>
+<span class="fc" id="L73">            getSolver().post(new MulCte(x,y.min(),new CPIntVarConstant(getSolver(),c)));</span>
+<span class="fc" id="L74">            setActive(false);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        } else if (c == 0) {</span>
+<span class="fc" id="L76">            boolean xZero = x.contains(0);</span>
+<span class="fc" id="L77">            boolean yZero = y.contains(0);</span>
+<span class="fc bfc" id="L78" title="All 4 branches covered.">            if (xZero || yZero) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                if (xZero ^ yZero) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                    if (xZero) {</span>
+<span class="fc" id="L81">                        x.fix(0);</span>
                     } else {
-<span class="fc" id="L82">                        y.fix(0);</span>
+<span class="fc" id="L83">                        y.fix(0);</span>
                     }
-<span class="fc" id="L84">                    setActive(false);</span>
+<span class="fc" id="L85">                    setActive(false);</span>
                 }
             }
             else {
-<span class="fc" id="L88">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L89">                throw InconsistencyException.INCONSISTENCY;</span>
             }
-<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">        }</span>
         else { // c != 0
-<span class="fc" id="L92">            propagateVar(x,y);</span>
-<span class="fc" id="L93">            propagateVar(y,x);</span>
+<span class="fc" id="L93">            propagateVar(x,y);</span>
+<span class="fc" id="L94">            propagateVar(y,x);</span>
         }
-<span class="fc" id="L95">    }</span>
+<span class="fc" id="L96">    }</span>
 
     /**
      * Filter domain of z with w * z == c with c!=0
      */
     private void propagateVar(CPIntVar w , CPIntVar z) {
-<span class="fc" id="L101">        int a = w.min();</span>
-<span class="fc" id="L102">        int b = w.max();</span>
+<span class="fc" id="L102">        int a = w.min();</span>
+<span class="fc" id="L103">        int b = w.max();</span>
 
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        assert (c != 0);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        assert (c != 0);</span>
         //assert(a &lt; b);
 
-<span class="fc bfc" id="L107" title="All 4 branches covered.">        if (a &gt; 0 || b &lt; 0) {</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">        if (a &gt; 0 || b &lt; 0) {</span>
             // [a,b] &gt; 0 or [a,b] &lt; 0
-<span class="fc" id="L109">            z.removeBelow(NumberUtils.minCeilDiv(c,a,b));</span>
-<span class="fc" id="L110">            z.removeAbove(NumberUtils.maxFloorDiv(c,a,b));</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">        } else if (a == 0) {</span>
-<span class="nc" id="L112">            int after0 = w.after(0);</span>
+<span class="fc" id="L110">            z.removeBelow(NumberUtils.minCeilDiv(c,a,b));</span>
+<span class="fc" id="L111">            z.removeAbove(NumberUtils.maxFloorDiv(c,a,b));</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        } else if (a == 0) {</span>
+<span class="nc" id="L113">            int after0 = w.after(0);</span>
             // a=0 ... after0 ... b
-<span class="nc" id="L114">            z.removeBelow(NumberUtils.minCeilDiv(c,after0,b));</span>
-<span class="nc" id="L115">            z.removeAbove(NumberUtils.maxFloorDiv(c,after0,b));</span>
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        } else if (b == 0) {</span>
-<span class="nc" id="L117">            int before0 = w.before(0);</span>
+<span class="nc" id="L115">            z.removeBelow(NumberUtils.minCeilDiv(c,after0,b));</span>
+<span class="nc" id="L116">            z.removeAbove(NumberUtils.maxFloorDiv(c,after0,b));</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        } else if (b == 0) {</span>
+<span class="nc" id="L118">            int before0 = w.before(0);</span>
             // a ... before0 ... b=0
-<span class="nc" id="L119">            z.removeBelow(NumberUtils.minCeilDiv(c,before0,a));</span>
-<span class="nc" id="L120">            z.removeAbove(NumberUtils.maxFloorDiv(c,before0,a));</span>
-<span class="nc" id="L121">        } else { // a ... 0 ... b</span>
-<span class="fc" id="L122">            int before0 = w.before(0);</span>
-<span class="fc" id="L123">            int after0 = w.after(0);</span>
-<span class="fc" id="L124">            z.removeBelow(NumberUtils.minCeilDiv(c, a, before0, after0, b));</span>
-<span class="fc" id="L125">            z.removeAbove(NumberUtils.maxFloorDiv(c, a, before0, after0, b));</span>
+<span class="nc" id="L120">            z.removeBelow(NumberUtils.minCeilDiv(c,before0,a));</span>
+<span class="nc" id="L121">            z.removeAbove(NumberUtils.maxFloorDiv(c,before0,a));</span>
+<span class="nc" id="L122">        } else { // a ... 0 ... b</span>
+<span class="fc" id="L123">            int before0 = w.before(0);</span>
+<span class="fc" id="L124">            int after0 = w.after(0);</span>
+<span class="fc" id="L125">            z.removeBelow(NumberUtils.minCeilDiv(c, a, before0, after0, b));</span>
+<span class="fc" id="L126">            z.removeAbove(NumberUtils.maxFloorDiv(c, a, before0, after0, b));</span>
         }
-<span class="fc" id="L127">    }</span>
+<span class="fc" id="L128">    }</span>
 }
 
 

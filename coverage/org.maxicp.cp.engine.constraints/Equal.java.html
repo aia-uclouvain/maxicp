@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Equal.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">Equal.java</span></div><h1>Equal.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -25,51 +26,51 @@ public class Equal extends AbstractCPConstraint {
      * @see CPFactory#eq(CPIntVar, CPIntVar)
      */
     public Equal(CPIntVar x, CPIntVar y) { // x == y
-<span class="fc" id="L28">        super(x.getSolver());</span>
-<span class="fc" id="L29">        this.x = x;</span>
-<span class="fc" id="L30">        this.y = y;</span>
-<span class="fc" id="L31">    }</span>
+<span class="fc" id="L29">        super(x.getSolver());</span>
+<span class="fc" id="L30">        this.x = x;</span>
+<span class="fc" id="L31">        this.y = y;</span>
+<span class="fc" id="L32">    }</span>
 
     @Override
     public void post() {
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (y.isFixed())</span>
-<span class="fc" id="L36">            x.fix(y.min());</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        else if (x.isFixed())</span>
-<span class="fc" id="L38">            y.fix(x.min());</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (y.isFixed())</span>
+<span class="fc" id="L37">            x.fix(y.min());</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        else if (x.isFixed())</span>
+<span class="fc" id="L39">            y.fix(x.min());</span>
         else {
-<span class="fc" id="L40">            boundsIntersect();</span>
-<span class="fc" id="L41">            int[] domVal = new int[Math.max(x.size(), y.size())];</span>
-<span class="fc" id="L42">            pruneEquals(y, x, domVal);</span>
-<span class="fc" id="L43">            pruneEquals(x, y, domVal);</span>
-<span class="fc" id="L44">            x.whenDomainChange(() -&gt; {</span>
-<span class="fc" id="L45">                boundsIntersect();</span>
-<span class="fc" id="L46">                pruneEquals(x, y, domVal);</span>
-<span class="fc" id="L47">            });</span>
-<span class="fc" id="L48">            y.whenDomainChange(() -&gt; {</span>
-<span class="fc" id="L49">                boundsIntersect();</span>
-<span class="fc" id="L50">                pruneEquals(y, x, domVal);</span>
-<span class="fc" id="L51">            });</span>
+<span class="fc" id="L41">            boundsIntersect();</span>
+<span class="fc" id="L42">            int[] domVal = new int[Math.max(x.size(), y.size())];</span>
+<span class="fc" id="L43">            pruneEquals(y, x, domVal);</span>
+<span class="fc" id="L44">            pruneEquals(x, y, domVal);</span>
+<span class="fc" id="L45">            x.whenDomainChange(() -&gt; {</span>
+<span class="fc" id="L46">                boundsIntersect();</span>
+<span class="fc" id="L47">                pruneEquals(x, y, domVal);</span>
+<span class="fc" id="L48">            });</span>
+<span class="fc" id="L49">            y.whenDomainChange(() -&gt; {</span>
+<span class="fc" id="L50">                boundsIntersect();</span>
+<span class="fc" id="L51">                pruneEquals(y, x, domVal);</span>
+<span class="fc" id="L52">            });</span>
         }
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L54">    }</span>
 
     // dom consistent filtering in the direction from -&gt; to
     // every value of &quot;to&quot; has a support in &quot;from&quot;
     private void pruneEquals(CPIntVar from, CPIntVar to, int[] domVal) {
         // dump the domain of to into domVal
-<span class="fc" id="L59">        int nVal = to.fillArray(domVal);</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int k = 0; k &lt; nVal; k++)</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (!from.contains(domVal[k]))</span>
-<span class="fc" id="L62">                to.remove(domVal[k]);</span>
-<span class="fc" id="L63">    }</span>
+<span class="fc" id="L60">        int nVal = to.fillArray(domVal);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int k = 0; k &lt; nVal; k++)</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (!from.contains(domVal[k]))</span>
+<span class="fc" id="L63">                to.remove(domVal[k]);</span>
+<span class="fc" id="L64">    }</span>
 
     // make sure bound of variables are the same
     private void boundsIntersect() {
-<span class="fc" id="L67">        int newMin = Math.max(x.min(), y.min());</span>
-<span class="fc" id="L68">        int newMax = Math.min(x.max(), y.max());</span>
-<span class="fc" id="L69">        x.removeBelow(newMin);</span>
-<span class="fc" id="L70">        x.removeAbove(newMax);</span>
-<span class="fc" id="L71">        y.removeBelow(newMin);</span>
-<span class="fc" id="L72">        y.removeAbove(newMax);</span>
-<span class="fc" id="L73">    }</span>
+<span class="fc" id="L68">        int newMin = Math.max(x.min(), y.min());</span>
+<span class="fc" id="L69">        int newMax = Math.min(x.max(), y.max());</span>
+<span class="fc" id="L70">        x.removeBelow(newMin);</span>
+<span class="fc" id="L71">        x.removeAbove(newMax);</span>
+<span class="fc" id="L72">        y.removeBelow(newMin);</span>
+<span class="fc" id="L73">        y.removeAbove(newMax);</span>
+<span class="fc" id="L74">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

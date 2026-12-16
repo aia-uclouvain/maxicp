@@ -1,10 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SearchMethod.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search</a> &gt; <span class="el_source">SearchMethod.java</span></div><h1>SearchMethod.java</h1><pre class="source lang-java linenums">package org.maxicp.search;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SearchMethod.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search</a> &gt; <span class="el_source">SearchMethod.java</span></div><h1>SearchMethod.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.search;
 
 import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/**
+ * Common interface for search algorithms supporting solution/failure listeners,
+ * satisfiability solving, and branch-and-bound optimization.
+ */
 public interface SearchMethod {
     /**
      * Adds a listener that is called on each solution.
@@ -19,8 +29,8 @@ public interface SearchMethod {
      * @param listener the closure to be called whenever a solution is found
      */
     default void onSolution(Runnable listener) {
-<span class="fc" id="L22">        onSolution(s -&gt; listener.run());</span>
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L32">        onSolution(s -&gt; listener.run());</span>
+<span class="fc" id="L33">    }</span>
 
     /**
      * Adds a listener that is called whenever a failure occurs
@@ -43,8 +53,8 @@ public interface SearchMethod {
      *                 the search need to backtrack
      */
     default void onFailure(Runnable listener) {
-<span class="fc" id="L46">        onFailure(s -&gt; listener.run());</span>
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L56">        onFailure(s -&gt; listener.run());</span>
+<span class="fc" id="L57">    }</span>
 
     /**
      * Start the solving process
@@ -91,9 +101,21 @@ public interface SearchMethod {
     public SearchStatistics optimize(Objective obj);
 
 
+    /**
+     * Starts optimization for a symbolic modeling objective with a stopping predicate.
+     *
+     * @param obj   the symbolic objective to optimize
+     * @param limit a predicate called during search that stops it when returning {@code true}
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimize(org.maxicp.modeling.symbolic.Objective obj, Predicate&lt;SearchStatistics&gt; limit);
 
-
+    /**
+     * Starts optimization for a symbolic modeling objective.
+     *
+     * @param obj the symbolic objective to optimize
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimize(org.maxicp.modeling.symbolic.Objective obj);
 
 
@@ -133,6 +155,14 @@ public interface SearchMethod {
     public SearchStatistics optimizeSubjectTo(Objective objToTighten, Predicate&lt;SearchStatistics&gt; limit, Runnable subjectTo);
 
 
+    /**
+     * Executes a closure prior to optimizing a symbolic modeling objective with a stopping predicate.
+     *
+     * @param objToTighten the symbolic objective to optimize
+     * @param limit        a predicate called during search that stops it when returning {@code true}
+     * @param subjectTo    the closure to execute prior to starting the search
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimizeSubjectTo(org.maxicp.modeling.symbolic.Objective objToTighten, Predicate&lt;SearchStatistics&gt; limit, Runnable subjectTo);
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

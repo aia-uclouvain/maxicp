@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IntervalStartOrValue.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">IntervalStartOrValue.java</span></div><h1>IntervalStartOrValue.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.algebra.integer;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IntervalStartOrValue.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">IntervalStartOrValue.java</span></div><h1>IntervalStartOrValue.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.algebra.integer;
 
 import org.maxicp.modeling.IntervalVar;
 import org.maxicp.modeling.ModelProxy;
@@ -15,104 +21,104 @@ import java.util.function.Function;
  * @param interval the interval
  * @param value the default value if the interval is absent
  */
-<span class="fc" id="L18">public record IntervalStartOrValue(IntervalVar interval, int value) implements SymbolicIntExpression {</span>
+<span class="fc" id="L24">public record IntervalStartOrValue(IntervalVar interval, int value) implements SymbolicIntExpression {</span>
 
     @Override
     public int defaultEvaluate() throws VariableNotFixedException {
-<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (interval.isOptional())</span>
-<span class="fc" id="L23">            throw new VariableNotFixedException();</span>
-<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (interval.isPresent()) {</span>
-<span class="pc bpc" id="L25" title="1 of 2 branches missed.">            if (interval.startMin() != interval.startMax())</span>
-<span class="nc" id="L26">                throw new VariableNotFixedException();</span>
-<span class="fc" id="L27">            return interval.startMax();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (interval.isOptional())</span>
+<span class="fc" id="L29">            throw new VariableNotFixedException();</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (interval.isPresent()) {</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (interval.startMin() != interval.startMax())</span>
+<span class="nc" id="L32">                throw new VariableNotFixedException();</span>
+<span class="fc" id="L33">            return interval.startMax();</span>
         }
-<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        assert interval.isAbsent();</span>
-<span class="fc" id="L30">        return value;</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        assert interval.isAbsent();</span>
+<span class="fc" id="L36">        return value;</span>
     }
 
     @Override
     public int defaultMin() {
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (interval.isOptional())</span>
-<span class="fc" id="L36">            return Math.min(interval.startMin(), value);</span>
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
-<span class="nc" id="L38">            return value;</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
-<span class="fc" id="L40">        return interval.startMin();</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (interval.isOptional())</span>
+<span class="fc" id="L42">            return Math.min(interval.startMin(), value);</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
+<span class="nc" id="L44">            return value;</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
+<span class="fc" id="L46">        return interval.startMin();</span>
     }
 
     @Override
     public int defaultMax() {
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (interval.isOptional())</span>
-<span class="fc" id="L46">            return Math.max(interval.startMax(), value);</span>
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
-<span class="nc" id="L48">            return value;</span>
-<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
-<span class="fc" id="L50">        return interval.startMax();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (interval.isOptional())</span>
+<span class="fc" id="L52">            return Math.max(interval.startMax(), value);</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
+<span class="nc" id="L54">            return value;</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
+<span class="fc" id="L56">        return interval.startMax();</span>
     }
 
     @Override
     public boolean defaultContains(int v) {
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (interval.isOptional())</span>
-<span class="fc bfc" id="L56" title="All 4 branches covered.">            return v == value || intervalStartContains(v);</span>
-<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
-<span class="nc bnc" id="L58" title="All 2 branches missed.">            return v == value;</span>
-<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
-<span class="fc" id="L60">        return intervalStartContains(v);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (interval.isOptional())</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">            return v == value || intervalStartContains(v);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">            return v == value;</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        assert (interval.isPresent());</span>
+<span class="fc" id="L66">        return intervalStartContains(v);</span>
     }
 
     @Override
     public int defaultFillArray(int[] array) {
-<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (interval.isAbsent()) {</span>
-<span class="nc" id="L66">            array[0] = value;</span>
-<span class="nc" id="L67">            return 1;</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (interval.isAbsent()) {</span>
+<span class="nc" id="L72">            array[0] = value;</span>
+<span class="nc" id="L73">            return 1;</span>
         } else {
-<span class="fc" id="L69">            int i = 0;</span>
-<span class="fc" id="L70">            int startMin = interval.startMin();</span>
-<span class="fc" id="L71">            int startMax = interval.startMax();</span>
+<span class="fc" id="L75">            int i = 0;</span>
+<span class="fc" id="L76">            int startMin = interval.startMin();</span>
+<span class="fc" id="L77">            int startMax = interval.startMax();</span>
             // only add value if optional and not already contained in endMin...endMax
-<span class="pc bpc" id="L73" title="3 of 6 branches missed.">            if (interval.isOptional() &amp;&amp; (value &lt; startMin || value &gt; startMax))</span>
-<span class="fc" id="L74">                array[i++] = value;</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int v = startMin; v &lt;= startMax; v++) {</span>
-<span class="fc" id="L76">                array[i++] = v;</span>
+<span class="pc bpc" id="L79" title="3 of 6 branches missed.">            if (interval.isOptional() &amp;&amp; (value &lt; startMin || value &gt; startMax))</span>
+<span class="fc" id="L80">                array[i++] = value;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            for (int v = startMin; v &lt;= startMax; v++) {</span>
+<span class="fc" id="L82">                array[i++] = v;</span>
             }
-<span class="fc" id="L78">            return i;</span>
+<span class="fc" id="L84">            return i;</span>
         }
     }
 
     private boolean intervalStartContains(int v) {
-<span class="fc bfc" id="L83" title="All 4 branches covered.">        return interval.startMin() &lt;= v &amp;&amp; v &lt;= interval.startMax();</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        return interval.startMin() &lt;= v &amp;&amp; v &lt;= interval.startMax();</span>
     }
 
     @Override
     public int defaultSize() {
-<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
-<span class="nc" id="L89">            return 1;</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (interval.isOptional()) {</span>
-<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (intervalStartContains(value))</span>
-<span class="nc" id="L92">                return interval.startMax() - interval.startMin() + 1;</span>
-<span class="fc" id="L93">            return interval.startMax() - interval.startMin() + 2;</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (interval.isAbsent())</span>
+<span class="nc" id="L95">            return 1;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (interval.isOptional()) {</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">            if (intervalStartContains(value))</span>
+<span class="nc" id="L98">                return interval.startMax() - interval.startMin() + 1;</span>
+<span class="fc" id="L99">            return interval.startMax() - interval.startMin() + 2;</span>
         }
-<span class="fc" id="L95">        return interval.startMax() - interval.startMin() + 1;</span>
+<span class="fc" id="L101">        return interval.startMax() - interval.startMin() + 1;</span>
     }
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="fc" id="L100">        return List.of(interval);</span>
+<span class="fc" id="L106">        return List.of(interval);</span>
     }
 
     @Override
     public IntExpression mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="fc" id="L105">        throw new NotYetImplementedException(&quot;not implemented&quot;);</span>
+<span class="fc" id="L111">        throw new NotYetImplementedException(&quot;not implemented&quot;);</span>
     }
 
     @Override
     public boolean isFixed() {
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        return size() == 1;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        return size() == 1;</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L115">        return interval.getModelProxy();</span>
+<span class="fc" id="L121">        return interval.getModelProxy();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

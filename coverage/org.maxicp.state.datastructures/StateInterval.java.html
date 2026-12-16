@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StateInterval.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.state.datastructures</a> &gt; <span class="el_source">StateInterval.java</span></div><h1>StateInterval.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.state.datastructures;
@@ -13,7 +14,7 @@ import org.maxicp.state.StateManager;
  * the {@link StateManager#saveState()} / {@link StateManager#restoreState()}
  * methods.
  */
-<span class="fc" id="L16">public class StateInterval {</span>
+<span class="fc" id="L17">public class StateInterval {</span>
     private StateManager sm;
 
     private StateInt min;
@@ -28,10 +29,10 @@ import org.maxicp.state.StateManager;
      * @param min the minimum value of the interval
      * @param max the maximum value of the interval {@code max &gt;= min}
      */
-<span class="fc" id="L31">    public StateInterval(StateManager sm, int min, int max) {</span>
-<span class="fc" id="L32">        this.min = sm.makeStateInt(min);</span>
-<span class="fc" id="L33">        this.max = sm.makeStateInt(max);</span>
-<span class="fc" id="L34">    }</span>
+<span class="fc" id="L32">    public StateInterval(StateManager sm, int min, int max) {</span>
+<span class="fc" id="L33">        this.min = sm.makeStateInt(min);</span>
+<span class="fc" id="L34">        this.max = sm.makeStateInt(max);</span>
+<span class="fc" id="L35">    }</span>
 
     /**
      * Checks if the interval is empty.
@@ -39,7 +40,7 @@ import org.maxicp.state.StateManager;
      * @return true if the set is empty
      */
     public boolean isEmpty() {
-<span class="fc bfc" id="L42" title="All 2 branches covered.">        return min.value() &gt; max.value();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        return min.value() &gt; max.value();</span>
     }
 
     /**
@@ -48,7 +49,7 @@ import org.maxicp.state.StateManager;
      * @return the size of the set
      */
     public int size() {
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        return max.value() &lt; min.value() ? 0 : max.value() - min.value() + 1;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return max.value() &lt; min.value() ? 0 : max.value() - min.value() + 1;</span>
     }
 
     /**
@@ -57,7 +58,7 @@ import org.maxicp.state.StateManager;
      * @return the minimum value in the set
      */
     public int min() {
-<span class="fc" id="L60">        return min.value();</span>
+<span class="fc" id="L61">        return min.value();</span>
     }
 
     /**
@@ -66,7 +67,7 @@ import org.maxicp.state.StateManager;
      * @return the maximum value in the set
      */
     public int max() {
-<span class="fc" id="L69">        return max.value();</span>
+<span class="fc" id="L70">        return max.value();</span>
     }
 
     /**
@@ -76,7 +77,7 @@ import org.maxicp.state.StateManager;
      * @return true if the value is in the interval
      */
     public boolean contains(int val) {
-<span class="fc bfc" id="L79" title="All 4 branches covered.">        return min.value() &lt;= val &amp;&amp; val &lt;= max.value();</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        return min.value() &lt;= val &amp;&amp; val &lt;= max.value();</span>
     }
 
     /**
@@ -87,11 +88,11 @@ import org.maxicp.state.StateManager;
      * @return the size of the set
      */
     public int fillArray(int[] dest) {
-<span class="fc" id="L90">        int s = size();</span>
-<span class="fc" id="L91">        int from = min();</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++)</span>
-<span class="fc" id="L93">            dest[i] = from + i;</span>
-<span class="fc" id="L94">        return s;</span>
+<span class="fc" id="L91">        int s = size();</span>
+<span class="fc" id="L92">        int from = min();</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++)</span>
+<span class="fc" id="L94">            dest[i] = from + i;</span>
+<span class="fc" id="L95">        return s;</span>
     }
 
 
@@ -101,18 +102,18 @@ import org.maxicp.state.StateManager;
      * @param v is an element in the set
      */
     public void removeAllBut(int v) {
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        assert (contains(v));</span>
-<span class="fc" id="L105">        min.setValue(v);</span>
-<span class="fc" id="L106">        max.setValue(v);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        assert (contains(v));</span>
+<span class="fc" id="L106">        min.setValue(v);</span>
+<span class="fc" id="L107">        max.setValue(v);</span>
 
-<span class="fc" id="L108">    }</span>
+<span class="fc" id="L109">    }</span>
 
     /**
      * Empties the interval.
      */
     public void removeAll() {
-<span class="fc" id="L114">        min.setValue(max.value() + 1);</span>
-<span class="fc" id="L115">    }</span>
+<span class="fc" id="L115">        min.setValue(max.value() + 1);</span>
+<span class="fc" id="L116">    }</span>
 
     /**
      * Updates the minimum value of the interval
@@ -122,8 +123,8 @@ import org.maxicp.state.StateManager;
      * @param value the minimum to set
      */
     public void removeBelow(int value) {
-<span class="fc" id="L125">        min.setValue(value);</span>
-<span class="fc" id="L126">    }</span>
+<span class="fc" id="L126">        min.setValue(value);</span>
+<span class="fc" id="L127">    }</span>
 
     /**
      * Updates the maximum value of the interval
@@ -133,15 +134,15 @@ import org.maxicp.state.StateManager;
      * @param value the maximum to set
      */
     public void removeAbove(int value) {
-<span class="fc" id="L136">        max.setValue(value);</span>
-<span class="fc" id="L137">    }</span>
+<span class="fc" id="L137">        max.setValue(value);</span>
+<span class="fc" id="L138">    }</span>
 
     @Override
     public String toString() {
-<span class="fc" id="L141">        StringBuilder b = new StringBuilder();</span>
-<span class="fc" id="L142">        b.append(&quot;{&quot;).append(min());</span>
-<span class="fc" id="L143">        b.append(&quot;..&quot;).append(max()).append(&quot;}&quot;);</span>
-<span class="fc" id="L144">        return b.toString();</span>
+<span class="fc" id="L142">        StringBuilder b = new StringBuilder();</span>
+<span class="fc" id="L143">        b.append(&quot;{&quot;).append(min());</span>
+<span class="fc" id="L144">        b.append(&quot;..&quot;).append(max()).append(&quot;}&quot;);</span>
+<span class="fc" id="L145">        return b.toString();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

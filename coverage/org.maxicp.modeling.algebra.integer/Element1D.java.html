@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Element1D.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">Element1D.java</span></div><h1>Element1D.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.algebra.integer;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Element1D.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">Element1D.java</span></div><h1>Element1D.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.algebra.integer;
 
 import org.maxicp.modeling.DecisionVarsProvider;
 import org.maxicp.modeling.IntVar;
@@ -12,109 +18,109 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-<span class="fc" id="L15">public record Element1D(int[] array, IntExpression index) implements SymbolicIntExpression, NonLeafExpressionNode, DecisionVarsProvider {</span>
+<span class="fc" id="L21">public record Element1D(int[] array, IntExpression index) implements SymbolicIntExpression, NonLeafExpressionNode, DecisionVarsProvider {</span>
 
     private int[] getTempArray() {
-<span class="fc" id="L18">        return new int[Math.max(0, index.size())];</span>
+<span class="fc" id="L24">        return new int[Math.max(0, index.size())];</span>
     }
 
     @Override
     public Collection&lt;Expression&gt; computeSubexpressions() {
-<span class="fc" id="L23">        return List.of(index);</span>
+<span class="fc" id="L29">        return List.of(index);</span>
     }
 
     @Override
     public Element1D mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="fc" id="L28">        return new Element1D(array, (IntExpression) f.apply(index));</span>
+<span class="fc" id="L34">        return new Element1D(array, (IntExpression) f.apply(index));</span>
     }
 
     @Override
     public int defaultEvaluate() throws VariableNotFixedException {
-<span class="fc" id="L33">        return array[index.evaluate()];</span>
+<span class="fc" id="L39">        return array[index.evaluate()];</span>
     }
 
     @Override
     public int defaultMin() {
-<span class="fc" id="L38">        int[] temp = this.getTempArray();</span>
-<span class="fc" id="L39">        int size = index.fillArray(temp);</span>
-<span class="fc" id="L40">        int minValue = Integer.MAX_VALUE;</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L42">            int idx = temp[i];</span>
-<span class="fc bfc" id="L43" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length) {</span>
-<span class="fc" id="L44">                minValue = Math.min(minValue, array[idx]);</span>
+<span class="fc" id="L44">        int[] temp = this.getTempArray();</span>
+<span class="fc" id="L45">        int size = index.fillArray(temp);</span>
+<span class="fc" id="L46">        int minValue = Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L48">            int idx = temp[i];</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length) {</span>
+<span class="fc" id="L50">                minValue = Math.min(minValue, array[idx]);</span>
             }
         }
-<span class="fc" id="L47">        return minValue;</span>
+<span class="fc" id="L53">        return minValue;</span>
     }
 
     @Override
     public int defaultMax() {
-<span class="fc" id="L52">        int[] temp = this.getTempArray();</span>
-<span class="fc" id="L53">        int size = index.fillArray(temp);</span>
-<span class="fc" id="L54">        int maxValue = Integer.MIN_VALUE;</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L56">            int idx = temp[i];</span>
-<span class="fc bfc" id="L57" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length) {</span>
-<span class="fc" id="L58">                maxValue = Math.max(maxValue, array[idx]);</span>
+<span class="fc" id="L58">        int[] temp = this.getTempArray();</span>
+<span class="fc" id="L59">        int size = index.fillArray(temp);</span>
+<span class="fc" id="L60">        int maxValue = Integer.MIN_VALUE;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L62">            int idx = temp[i];</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length) {</span>
+<span class="fc" id="L64">                maxValue = Math.max(maxValue, array[idx]);</span>
             }
         }
-<span class="fc" id="L61">        return maxValue;</span>
+<span class="fc" id="L67">        return maxValue;</span>
     }
 
     @Override
     public boolean defaultContains(int v) {
-<span class="fc" id="L66">        int[] temp = this.getTempArray();</span>
-<span class="fc" id="L67">        int size = index.fillArray(temp);</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L69">            int idx = temp[i];</span>
-<span class="fc bfc" id="L70" title="All 6 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length &amp;&amp; this.array[idx] == v)</span>
-<span class="fc" id="L71">                return true;</span>
+<span class="fc" id="L72">        int[] temp = this.getTempArray();</span>
+<span class="fc" id="L73">        int size = index.fillArray(temp);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L75">            int idx = temp[i];</span>
+<span class="fc bfc" id="L76" title="All 6 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; array.length &amp;&amp; this.array[idx] == v)</span>
+<span class="fc" id="L77">                return true;</span>
         }
-<span class="fc" id="L73">        return false;</span>
+<span class="fc" id="L79">        return false;</span>
     }
 
     @Override
     public int defaultFillArray(int[] array) {
-<span class="fc" id="L78">        int[] temp = this.getTempArray();</span>
-<span class="fc" id="L79">        int size = index.fillArray(temp);</span>
-<span class="fc" id="L80">        int j = 0;</span>
-<span class="fc" id="L81">        Set&lt;Integer&gt; s = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L83">            int idx = temp[i];</span>
-<span class="fc bfc" id="L84" title="All 4 branches covered.">            if (idx &lt; 0 || idx &gt;= this.array.length) continue;</span>
-<span class="fc" id="L85">            int e = this.array[idx];</span>
-<span class="fc" id="L86">            s.add(e);</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (s.size() != j) {</span>
-<span class="fc" id="L88">                array[j] = e;</span>
-<span class="fc" id="L89">                j++;</span>
+<span class="fc" id="L84">        int[] temp = this.getTempArray();</span>
+<span class="fc" id="L85">        int size = index.fillArray(temp);</span>
+<span class="fc" id="L86">        int j = 0;</span>
+<span class="fc" id="L87">        Set&lt;Integer&gt; s = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L89">            int idx = temp[i];</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">            if (idx &lt; 0 || idx &gt;= this.array.length) continue;</span>
+<span class="fc" id="L91">            int e = this.array[idx];</span>
+<span class="fc" id="L92">            s.add(e);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (s.size() != j) {</span>
+<span class="fc" id="L94">                array[j] = e;</span>
+<span class="fc" id="L95">                j++;</span>
             }
         }
-<span class="fc" id="L92">        return j;</span>
+<span class="fc" id="L98">        return j;</span>
     }
 
     @Override
     public int defaultSize() {
-<span class="fc" id="L97">        int[] temp = this.getTempArray();</span>
-<span class="fc" id="L98">        int size = index.fillArray(temp);</span>
-<span class="fc" id="L99">        Set&lt;Integer&gt; s = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L101">            int idx = temp[i];</span>
-<span class="fc bfc" id="L102" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; this.array.length) {</span>
-<span class="fc" id="L103">                s.add(this.array[idx]);</span>
+<span class="fc" id="L103">        int[] temp = this.getTempArray();</span>
+<span class="fc" id="L104">        int size = index.fillArray(temp);</span>
+<span class="fc" id="L105">        Set&lt;Integer&gt; s = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L107">            int idx = temp[i];</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">            if (idx &gt;= 0 &amp;&amp; idx &lt; this.array.length) {</span>
+<span class="fc" id="L109">                s.add(this.array[idx]);</span>
             }
         }
-<span class="fc" id="L106">        return s.size();</span>
+<span class="fc" id="L112">        return s.size();</span>
     }
 
     /** The index variable is the decision variable; the array data and result are constant/derived. */
     @Override
     public Collection&lt;IntExpression&gt; decisionVariables() {
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        return (index instanceof IntVar) ? List.of(index) : List.of();</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        return (index instanceof IntVar) ? List.of(index) : List.of();</span>
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L117">        return show();</span>
+<span class="fc" id="L123">        return show();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

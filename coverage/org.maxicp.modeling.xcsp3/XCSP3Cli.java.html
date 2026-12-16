@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>XCSP3Cli.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.xcsp3</a> &gt; <span class="el_source">XCSP3Cli.java</span></div><h1>XCSP3Cli.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.xcsp3;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>XCSP3Cli.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.xcsp3</a> &gt; <span class="el_source">XCSP3Cli.java</span></div><h1>XCSP3Cli.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.xcsp3;
 
 import org.maxicp.modeling.symbolic.Objective;
 import org.maxicp.search.blackbox.BlackBoxSearch;
@@ -24,306 +30,306 @@ public final class XCSP3Cli {
     }
 
     public static void main(String[] args) {
-<span class="fc" id="L27">        long startMillis = System.currentTimeMillis();</span>
-<span class="fc" id="L28">        String benchPath = findBenchPath(args);</span>
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (benchPath == null) {</span>
-<span class="fc" id="L30">            System.out.println(&quot;s UNKNOWN&quot;);</span>
-<span class="fc" id="L31">            return;</span>
+<span class="fc" id="L33">        long startMillis = System.currentTimeMillis();</span>
+<span class="fc" id="L34">        String benchPath = findBenchPath(args);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (benchPath == null) {</span>
+<span class="fc" id="L36">            System.out.println(&quot;s UNKNOWN&quot;);</span>
+<span class="fc" id="L37">            return;</span>
         }
 
-<span class="fc" id="L34">        final Object outputLock = new Object();</span>
-<span class="fc" id="L35">        final AtomicBoolean outputFinished = new AtomicBoolean(false);</span>
-<span class="fc" id="L36">        final AtomicReference&lt;String&gt; latestFormattedSolution = new AtomicReference&lt;&gt;();</span>
-<span class="fc" id="L37">        final AtomicReference&lt;Integer&gt; lastPrintedObjective = new AtomicReference&lt;&gt;();</span>
-<span class="fc" id="L38">        final AtomicReference&lt;Objective&gt; objectiveRef = new AtomicReference&lt;&gt;();</span>
+<span class="fc" id="L40">        final Object outputLock = new Object();</span>
+<span class="fc" id="L41">        final AtomicBoolean outputFinished = new AtomicBoolean(false);</span>
+<span class="fc" id="L42">        final AtomicReference&lt;String&gt; latestFormattedSolution = new AtomicReference&lt;&gt;();</span>
+<span class="fc" id="L43">        final AtomicReference&lt;Integer&gt; lastPrintedObjective = new AtomicReference&lt;&gt;();</span>
+<span class="fc" id="L44">        final AtomicReference&lt;Objective&gt; objectiveRef = new AtomicReference&lt;&gt;();</span>
 
-<span class="fc" id="L40">        Thread shutdownHook = new Thread(() -&gt; {</span>
-<span class="nc" id="L41">            synchronized (outputLock) {</span>
-<span class="nc bnc" id="L42" title="All 2 branches missed.">                if (outputFinished.get()) {</span>
-<span class="nc" id="L43">                    return;</span>
+<span class="fc" id="L46">        Thread shutdownHook = new Thread(() -&gt; {</span>
+<span class="nc" id="L47">            synchronized (outputLock) {</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">                if (outputFinished.get()) {</span>
+<span class="nc" id="L49">                    return;</span>
                 }
-<span class="nc" id="L45">                outputFinished.set(true);</span>
-<span class="nc" id="L46">                String solution = latestFormattedSolution.get();</span>
-<span class="nc bnc" id="L47" title="All 2 branches missed.">                if (solution != null) {</span>
-<span class="nc" id="L48">                    System.out.println(&quot;s SATISFIABLE&quot;);</span>
-<span class="nc" id="L49">                    System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
+<span class="nc" id="L51">                outputFinished.set(true);</span>
+<span class="nc" id="L52">                String solution = latestFormattedSolution.get();</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                if (solution != null) {</span>
+<span class="nc" id="L54">                    System.out.println(&quot;s SATISFIABLE&quot;);</span>
+<span class="nc" id="L55">                    System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
                 } else {
-<span class="nc" id="L51">                    System.out.println(&quot;s UNKNOWN&quot;);</span>
+<span class="nc" id="L57">                    System.out.println(&quot;s UNKNOWN&quot;);</span>
                 }
-<span class="nc" id="L53">                System.out.flush();</span>
-<span class="nc" id="L54">            }</span>
-<span class="nc" id="L55">        }, &quot;xcsp3-cli-shutdown&quot;);</span>
-<span class="fc" id="L56">        Runtime.getRuntime().addShutdownHook(shutdownHook);</span>
+<span class="nc" id="L59">                System.out.flush();</span>
+<span class="nc" id="L60">            }</span>
+<span class="nc" id="L61">        }, &quot;xcsp3-cli-shutdown&quot;);</span>
+<span class="fc" id="L62">        Runtime.getRuntime().addShutdownHook(shutdownHook);</span>
 
-<span class="fc" id="L58">        try (XCSP3.XCSP3LoadedInstance instance = XCSP3.load(benchPath)) {</span>
-<span class="fc" id="L59">            objectiveRef.set(instance.objective());</span>
+<span class="fc" id="L64">        try (XCSP3.XCSP3LoadedInstance instance = XCSP3.load(benchPath)) {</span>
+<span class="fc" id="L65">            objectiveRef.set(instance.objective());</span>
 
-<span class="fc" id="L61">            int requestedLimitSeconds = findTimeLimitSeconds(args);</span>
-<span class="fc" id="L62">            int effectiveTimeLimitSeconds = computeEffectiveTimeLimitSeconds(requestedLimitSeconds, startMillis);</span>
-<span class="fc" id="L63">            OptionalLong randomSeed = findRandomSeed(args, benchPath);</span>
+<span class="fc" id="L67">            int requestedLimitSeconds = findTimeLimitSeconds(args);</span>
+<span class="fc" id="L68">            int effectiveTimeLimitSeconds = computeEffectiveTimeLimitSeconds(requestedLimitSeconds, startMillis);</span>
+<span class="fc" id="L69">            OptionalLong randomSeed = findRandomSeed(args, benchPath);</span>
 
-<span class="fc bfc" id="L65" title="All 2 branches covered.">            ModelingBlackBox.Result outcome = instance.objective() != null</span>
-<span class="fc" id="L66">                    ? ModelingBlackBox.optimize(</span>
-<span class="fc" id="L67">                            instance.md(),</span>
-<span class="fc" id="L68">                            instance.objective(),</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            ModelingBlackBox.Result outcome = instance.objective() != null</span>
+<span class="fc" id="L72">                    ? ModelingBlackBox.optimize(</span>
+<span class="fc" id="L73">                            instance.md(),</span>
+<span class="fc" id="L74">                            instance.objective(),</span>
                             effectiveTimeLimitSeconds,
                             cfg -&gt; {
-<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                                if (randomSeed.isPresent()) {</span>
-<span class="fc" id="L72">                                    configureOptimizeSeed(cfg, randomSeed.getAsLong());</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                                if (randomSeed.isPresent()) {</span>
+<span class="fc" id="L78">                                    configureOptimizeSeed(cfg, randomSeed.getAsLong());</span>
                                 }
-<span class="fc" id="L74">                                cfg.onIncumbent((sol, objVal) -&gt; {</span>
-<span class="fc" id="L75">                                    synchronized (outputLock) {</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                                        if (outputFinished.get()) {</span>
-<span class="nc" id="L77">                                            return;</span>
+<span class="fc" id="L80">                                cfg.onIncumbent((sol, objVal) -&gt; {</span>
+<span class="fc" id="L81">                                    synchronized (outputLock) {</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                                        if (outputFinished.get()) {</span>
+<span class="nc" id="L83">                                            return;</span>
                                         }
-<span class="fc" id="L79">                                        latestFormattedSolution.set(instance.solutionGenerator().get());</span>
-<span class="pc bpc" id="L80" title="2 of 4 branches missed.">                                        if (objVal != null &amp;&amp; !Objects.equals(lastPrintedObjective.get(), objVal)) {</span>
-<span class="fc" id="L81">                                            lastPrintedObjective.set(objVal);</span>
-<span class="fc" id="L82">                                            System.out.println(&quot;o &quot; + objVal);</span>
-<span class="fc" id="L83">                                            System.out.flush();</span>
+<span class="fc" id="L85">                                        latestFormattedSolution.set(instance.solutionGenerator().get());</span>
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">                                        if (objVal != null &amp;&amp; !Objects.equals(lastPrintedObjective.get(), objVal)) {</span>
+<span class="fc" id="L87">                                            lastPrintedObjective.set(objVal);</span>
+<span class="fc" id="L88">                                            System.out.println(&quot;o &quot; + objVal);</span>
+<span class="fc" id="L89">                                            System.out.flush();</span>
                                         }
-<span class="fc" id="L85">                                    }</span>
-<span class="fc" id="L86">                                });</span>
-<span class="fc" id="L87">                                return cfg;</span>
+<span class="fc" id="L91">                                    }</span>
+<span class="fc" id="L92">                                });</span>
+<span class="fc" id="L93">                                return cfg;</span>
                             })
-<span class="fc" id="L89">                    : ModelingBlackBox.solve(</span>
-<span class="fc" id="L90">                            instance.md(),</span>
+<span class="fc" id="L95">                    : ModelingBlackBox.solve(</span>
+<span class="fc" id="L96">                            instance.md(),</span>
                             effectiveTimeLimitSeconds,
                             cfg -&gt; {
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">                                if (randomSeed.isPresent()) {</span>
-<span class="fc" id="L94">                                    configureSolveSeed(cfg, randomSeed.getAsLong());</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                                if (randomSeed.isPresent()) {</span>
+<span class="fc" id="L100">                                    configureSolveSeed(cfg, randomSeed.getAsLong());</span>
                                 }
-<span class="fc" id="L96">                                cfg.onIncumbent((sol, objVal) -&gt; {</span>
-<span class="fc" id="L97">                                    synchronized (outputLock) {</span>
-<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                                        if (!outputFinished.get()) {</span>
-<span class="fc" id="L99">                                            latestFormattedSolution.set(instance.solutionGenerator().get());</span>
+<span class="fc" id="L102">                                cfg.onIncumbent((sol, objVal) -&gt; {</span>
+<span class="fc" id="L103">                                    synchronized (outputLock) {</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">                                        if (!outputFinished.get()) {</span>
+<span class="fc" id="L105">                                            latestFormattedSolution.set(instance.solutionGenerator().get());</span>
                                         }
-<span class="fc" id="L101">                                    }</span>
-<span class="fc" id="L102">                                });</span>
-<span class="fc" id="L103">                                return cfg;</span>
+<span class="fc" id="L107">                                    }</span>
+<span class="fc" id="L108">                                });</span>
+<span class="fc" id="L109">                                return cfg;</span>
                             });
 
-<span class="fc" id="L106">            synchronized (outputLock) {</span>
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">                if (!outputFinished.get()) {</span>
-<span class="fc" id="L108">                    outputFinished.set(true);</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">                    if (outcome.objectiveValue().isPresent()) {</span>
-<span class="fc" id="L110">                        Integer finalObj = outcome.objectiveValue().get();</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                        if (!Objects.equals(lastPrintedObjective.get(), finalObj)) {</span>
-<span class="nc" id="L112">                            System.out.println(&quot;o &quot; + finalObj);</span>
-<span class="nc" id="L113">                            System.out.flush();</span>
+<span class="fc" id="L112">            synchronized (outputLock) {</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                if (!outputFinished.get()) {</span>
+<span class="fc" id="L114">                    outputFinished.set(true);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                    if (outcome.objectiveValue().isPresent()) {</span>
+<span class="fc" id="L116">                        Integer finalObj = outcome.objectiveValue().get();</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                        if (!Objects.equals(lastPrintedObjective.get(), finalObj)) {</span>
+<span class="nc" id="L118">                            System.out.println(&quot;o &quot; + finalObj);</span>
+<span class="nc" id="L119">                            System.out.flush();</span>
                         }
                     }
 
-<span class="fc" id="L117">                    printFinalStatus(outcome.status(), instance.objective(), outcome.solution().isPresent());</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">                    if (outcome.solution().isPresent()) {</span>
-<span class="fc" id="L119">                        String solution = instance.formatSolution(outcome);</span>
-<span class="fc" id="L120">                        System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
+<span class="fc" id="L123">                    printFinalStatus(outcome.status(), instance.objective(), outcome.solution().isPresent());</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                    if (outcome.solution().isPresent()) {</span>
+<span class="fc" id="L125">                        String solution = instance.formatSolution(outcome);</span>
+<span class="fc" id="L126">                        System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
                     }
-<span class="fc" id="L122">                    System.out.flush();</span>
+<span class="fc" id="L128">                    System.out.flush();</span>
                 }
-<span class="fc" id="L124">            }</span>
-<span class="nc" id="L125">        } catch (InconsistencyException e) {</span>
-<span class="nc" id="L126">            synchronized (outputLock) {</span>
-<span class="nc bnc" id="L127" title="All 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
-<span class="nc" id="L128">                    System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
-<span class="nc" id="L129">                    System.out.flush();</span>
+<span class="fc" id="L130">            }</span>
+<span class="nc" id="L131">        } catch (InconsistencyException e) {</span>
+<span class="nc" id="L132">            synchronized (outputLock) {</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
+<span class="nc" id="L134">                    System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
+<span class="nc" id="L135">                    System.out.flush();</span>
                 }
-<span class="nc" id="L131">            }</span>
-<span class="fc" id="L132">        } catch (NotImplementedException e) {</span>
-<span class="fc" id="L133">            synchronized (outputLock) {</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
-<span class="fc" id="L135">                    System.out.println(&quot;s UNSUPPORTED&quot;);</span>
-<span class="fc" id="L136">                    System.out.println(&quot;c &quot; + sanitizeForComment(e.getMessage()));</span>
-<span class="fc" id="L137">                    System.out.flush();</span>
+<span class="nc" id="L137">            }</span>
+<span class="fc" id="L138">        } catch (NotImplementedException e) {</span>
+<span class="fc" id="L139">            synchronized (outputLock) {</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
+<span class="fc" id="L141">                    System.out.println(&quot;s UNSUPPORTED&quot;);</span>
+<span class="fc" id="L142">                    System.out.println(&quot;c &quot; + sanitizeForComment(e.getMessage()));</span>
+<span class="fc" id="L143">                    System.out.flush();</span>
                 }
-<span class="fc" id="L139">            }</span>
-<span class="fc" id="L140">        } catch (Throwable t) {</span>
-<span class="fc" id="L141">            synchronized (outputLock) {</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
-<span class="fc" id="L143">                    String solution = latestFormattedSolution.get();</span>
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                    if (solution != null) {</span>
-<span class="nc" id="L145">                        System.out.println(&quot;s SATISFIABLE&quot;);</span>
-<span class="nc" id="L146">                        System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
+<span class="fc" id="L145">            }</span>
+<span class="fc" id="L146">        } catch (Throwable t) {</span>
+<span class="fc" id="L147">            synchronized (outputLock) {</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">                if (!outputFinished.getAndSet(true)) {</span>
+<span class="fc" id="L149">                    String solution = latestFormattedSolution.get();</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">                    if (solution != null) {</span>
+<span class="nc" id="L151">                        System.out.println(&quot;s SATISFIABLE&quot;);</span>
+<span class="nc" id="L152">                        System.out.println(&quot;v &quot; + normalizeSolution(solution));</span>
                     } else {
-<span class="fc" id="L148">                        System.out.println(&quot;s UNKNOWN&quot;);</span>
-<span class="fc" id="L149">                        System.out.println(&quot;c &quot; + t.getClass().getSimpleName() + &quot;: &quot; + sanitizeForComment(t.getMessage()));</span>
+<span class="fc" id="L154">                        System.out.println(&quot;s UNKNOWN&quot;);</span>
+<span class="fc" id="L155">                        System.out.println(&quot;c &quot; + t.getClass().getSimpleName() + &quot;: &quot; + sanitizeForComment(t.getMessage()));</span>
                     }
-<span class="fc" id="L151">                    System.out.flush();</span>
+<span class="fc" id="L157">                    System.out.flush();</span>
                 }
-<span class="fc" id="L153">            }</span>
+<span class="fc" id="L159">            }</span>
         } finally {
             try {
-<span class="fc" id="L156">                Runtime.getRuntime().removeShutdownHook(shutdownHook);</span>
-<span class="nc" id="L157">            } catch (IllegalStateException ignored) {</span>
+<span class="fc" id="L162">                Runtime.getRuntime().removeShutdownHook(shutdownHook);</span>
+<span class="nc" id="L163">            } catch (IllegalStateException ignored) {</span>
                 // JVM is already shutting down.
-<span class="fc" id="L159">            }</span>
+<span class="fc" id="L165">            }</span>
         }
-<span class="fc" id="L161">    }</span>
+<span class="fc" id="L167">    }</span>
 
     private static int computeEffectiveTimeLimitSeconds(int requestedLimitSeconds, long startMillis) {
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (requestedLimitSeconds == Integer.MAX_VALUE) {</span>
-<span class="fc" id="L165">            return Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (requestedLimitSeconds == Integer.MAX_VALUE) {</span>
+<span class="fc" id="L171">            return Integer.MAX_VALUE;</span>
         }
-<span class="fc" id="L167">        long elapsedMillis = Math.max(0L, System.currentTimeMillis() - startMillis);</span>
-<span class="fc bfc" id="L168" title="All 2 branches covered.">        long safetyMarginMillis = requestedLimitSeconds &gt;= 5 ? 800L : 0L;</span>
-<span class="fc" id="L169">        long remainingMillis = requestedLimitSeconds * 1000L - elapsedMillis - safetyMarginMillis;</span>
-<span class="fc" id="L170">        return (int) Math.max(1L, remainingMillis / 1000L);</span>
+<span class="fc" id="L173">        long elapsedMillis = Math.max(0L, System.currentTimeMillis() - startMillis);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        long safetyMarginMillis = requestedLimitSeconds &gt;= 5 ? 800L : 0L;</span>
+<span class="fc" id="L175">        long remainingMillis = requestedLimitSeconds * 1000L - elapsedMillis - safetyMarginMillis;</span>
+<span class="fc" id="L176">        return (int) Math.max(1L, remainingMillis / 1000L);</span>
     }
 
     private static int findTimeLimitSeconds(String[] args) {
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (String arg : args) {</span>
-<span class="fc" id="L175">            String lower = arg.toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (!lower.startsWith(&quot;--time-limit=&quot;)) {</span>
-<span class="fc" id="L177">                continue;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="fc" id="L181">            String lower = arg.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (!lower.startsWith(&quot;--time-limit=&quot;)) {</span>
+<span class="fc" id="L183">                continue;</span>
             }
-<span class="fc" id="L179">            String raw = arg.substring(arg.indexOf('=') + 1).trim();</span>
-<span class="pc bpc" id="L180" title="1 of 2 branches missed.">            if (raw.isEmpty()) {</span>
-<span class="nc" id="L181">                continue;</span>
+<span class="fc" id="L185">            String raw = arg.substring(arg.indexOf('=') + 1).trim();</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">            if (raw.isEmpty()) {</span>
+<span class="nc" id="L187">                continue;</span>
             }
             try {
                 // Competition wrappers typically pass integer seconds; tolerate decimals too.
-<span class="fc" id="L185">                int parsed = (int) Math.ceil(Double.parseDouble(raw));</span>
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">                if (parsed &gt; 0) {</span>
-<span class="fc" id="L187">                    return parsed;</span>
+<span class="fc" id="L191">                int parsed = (int) Math.ceil(Double.parseDouble(raw));</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">                if (parsed &gt; 0) {</span>
+<span class="fc" id="L193">                    return parsed;</span>
                 }
-<span class="fc" id="L189">            } catch (NumberFormatException ignored) {</span>
+<span class="fc" id="L195">            } catch (NumberFormatException ignored) {</span>
                 // Ignore malformed time-limit and fallback below.
-<span class="nc" id="L191">            }</span>
+<span class="nc" id="L197">            }</span>
         }
-<span class="fc" id="L193">        return Integer.MAX_VALUE;</span>
+<span class="fc" id="L199">        return Integer.MAX_VALUE;</span>
     }
 
     private static String findBenchPath(String[] args) {
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        for (String arg : args) {</span>
-<span class="fc" id="L198">            String lower = arg.toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">            if (lower.startsWith(&quot;--mem-limit=&quot;)</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">                    || lower.startsWith(&quot;--time-limit=&quot;)</span>
-<span class="fc bfc" id="L201" title="All 2 branches covered.">                    || lower.startsWith(&quot;--tmpdir=&quot;)</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">                    || lower.startsWith(&quot;--seed=&quot;)) {</span>
-<span class="fc" id="L203">                continue;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="fc" id="L204">            String lower = arg.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            if (lower.startsWith(&quot;--mem-limit=&quot;)</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">                    || lower.startsWith(&quot;--time-limit=&quot;)</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                    || lower.startsWith(&quot;--tmpdir=&quot;)</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                    || lower.startsWith(&quot;--seed=&quot;)) {</span>
+<span class="fc" id="L209">                continue;</span>
             }
-<span class="pc bpc" id="L205" title="1 of 2 branches missed.">            if (!arg.startsWith(&quot;-&quot;)) {</span>
-<span class="fc" id="L206">                return arg;</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">            if (!arg.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L212">                return arg;</span>
             }
         }
-<span class="fc" id="L209">        return null;</span>
+<span class="fc" id="L215">        return null;</span>
     }
 
     private static OptionalLong findRandomSeed(String[] args, String benchPath) {
-<span class="fc bfc" id="L213" title="All 2 branches covered.">        for (String arg : args) {</span>
-<span class="fc" id="L214">            String lower = arg.toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">            if (!lower.startsWith(&quot;--seed=&quot;)) {</span>
-<span class="fc" id="L216">                continue;</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="fc" id="L220">            String lower = arg.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (!lower.startsWith(&quot;--seed=&quot;)) {</span>
+<span class="fc" id="L222">                continue;</span>
             }
-<span class="fc" id="L218">            String raw = arg.substring(arg.indexOf('=') + 1).trim();</span>
-<span class="fc" id="L219">            OptionalLong seed = parseSeed(raw);</span>
-<span class="pc bpc" id="L220" title="1 of 2 branches missed.">            if (seed.isPresent()) {</span>
-<span class="fc" id="L221">                return seed;</span>
+<span class="fc" id="L224">            String raw = arg.substring(arg.indexOf('=') + 1).trim();</span>
+<span class="fc" id="L225">            OptionalLong seed = parseSeed(raw);</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">            if (seed.isPresent()) {</span>
+<span class="fc" id="L227">                return seed;</span>
             }
         }
 
-<span class="fc" id="L225">        boolean seenBenchPath = false;</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (String arg : args) {</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (arg.startsWith(&quot;-&quot;)) {</span>
-<span class="fc" id="L228">                continue;</span>
+<span class="fc" id="L231">        boolean seenBenchPath = false;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (arg.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L234">                continue;</span>
             }
-<span class="pc bpc" id="L230" title="1 of 4 branches missed.">            if (!seenBenchPath &amp;&amp; arg.equals(benchPath)) {</span>
-<span class="fc" id="L231">                seenBenchPath = true;</span>
-<span class="fc" id="L232">                continue;</span>
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">            if (!seenBenchPath &amp;&amp; arg.equals(benchPath)) {</span>
+<span class="fc" id="L237">                seenBenchPath = true;</span>
+<span class="fc" id="L238">                continue;</span>
             }
-<span class="fc" id="L234">            OptionalLong seed = parseSeed(arg.trim());</span>
-<span class="pc bpc" id="L235" title="1 of 2 branches missed.">            if (seed.isPresent()) {</span>
-<span class="fc" id="L236">                return seed;</span>
+<span class="fc" id="L240">            OptionalLong seed = parseSeed(arg.trim());</span>
+<span class="pc bpc" id="L241" title="1 of 2 branches missed.">            if (seed.isPresent()) {</span>
+<span class="fc" id="L242">                return seed;</span>
             }
         }
-<span class="fc" id="L239">        return OptionalLong.empty();</span>
+<span class="fc" id="L245">        return OptionalLong.empty();</span>
     }
 
     private static OptionalLong parseSeed(String raw) {
-<span class="pc bpc" id="L243" title="2 of 4 branches missed.">        if (raw == null || raw.isBlank()) {</span>
-<span class="nc" id="L244">            return OptionalLong.empty();</span>
+<span class="pc bpc" id="L249" title="2 of 4 branches missed.">        if (raw == null || raw.isBlank()) {</span>
+<span class="nc" id="L250">            return OptionalLong.empty();</span>
         }
         try {
-<span class="fc" id="L247">            return OptionalLong.of(Long.parseLong(raw));</span>
-<span class="nc" id="L248">        } catch (NumberFormatException ignored) {</span>
-<span class="nc" id="L249">            return OptionalLong.empty();</span>
+<span class="fc" id="L253">            return OptionalLong.of(Long.parseLong(raw));</span>
+<span class="nc" id="L254">        } catch (NumberFormatException ignored) {</span>
+<span class="nc" id="L255">            return OptionalLong.empty();</span>
         }
     }
 
     private static ModelingBlackBox.SolveConfig configureSolveSeed(ModelingBlackBox.SolveConfig cfg, long seed) {
-<span class="fc" id="L254">        BlackBoxSearch.RestartPhaseOptions restartDefaults = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
-<span class="fc" id="L255">        BlackBoxSearch.ExhaustivePhaseOptions exhaustiveDefaults = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
-<span class="fc" id="L256">        return cfg</span>
-<span class="fc" id="L257">                .restart(new BlackBoxSearch.RestartPhaseOptions(</span>
-<span class="fc" id="L258">                        restartDefaults.baseFailureLimit(),</span>
-<span class="fc" id="L259">                        restartDefaults.randomSwapProbability(),</span>
+<span class="fc" id="L260">        BlackBoxSearch.RestartPhaseOptions restartDefaults = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
+<span class="fc" id="L261">        BlackBoxSearch.ExhaustivePhaseOptions exhaustiveDefaults = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
+<span class="fc" id="L262">        return cfg</span>
+<span class="fc" id="L263">                .restart(new BlackBoxSearch.RestartPhaseOptions(</span>
+<span class="fc" id="L264">                        restartDefaults.baseFailureLimit(),</span>
+<span class="fc" id="L265">                        restartDefaults.randomSwapProbability(),</span>
                         seed))
-<span class="fc" id="L261">                .exhaustive(new BlackBoxSearch.ExhaustivePhaseOptions(</span>
-<span class="fc" id="L262">                        exhaustiveDefaults.randomSwapProbability(),</span>
+<span class="fc" id="L267">                .exhaustive(new BlackBoxSearch.ExhaustivePhaseOptions(</span>
+<span class="fc" id="L268">                        exhaustiveDefaults.randomSwapProbability(),</span>
                         seed + 1));
     }
 
     private static ModelingBlackBox.OptimizeConfig configureOptimizeSeed(ModelingBlackBox.OptimizeConfig cfg, long seed) {
-<span class="fc" id="L267">        BlackBoxSearch.RestartPhaseOptions restartDefaults = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
-<span class="fc" id="L268">        BlackBoxSearch.LnsPhaseOptions lnsDefaults = BlackBoxSearch.LnsPhaseOptions.defaults();</span>
-<span class="fc" id="L269">        BlackBoxSearch.ExhaustivePhaseOptions exhaustiveDefaults = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
-<span class="fc" id="L270">        return cfg</span>
-<span class="fc" id="L271">                .restart(new BlackBoxSearch.RestartPhaseOptions(</span>
-<span class="fc" id="L272">                        restartDefaults.baseFailureLimit(),</span>
-<span class="fc" id="L273">                        restartDefaults.randomSwapProbability(),</span>
+<span class="fc" id="L273">        BlackBoxSearch.RestartPhaseOptions restartDefaults = BlackBoxSearch.RestartPhaseOptions.defaults();</span>
+<span class="fc" id="L274">        BlackBoxSearch.LnsPhaseOptions lnsDefaults = BlackBoxSearch.LnsPhaseOptions.defaults();</span>
+<span class="fc" id="L275">        BlackBoxSearch.ExhaustivePhaseOptions exhaustiveDefaults = BlackBoxSearch.ExhaustivePhaseOptions.defaults();</span>
+<span class="fc" id="L276">        return cfg</span>
+<span class="fc" id="L277">                .restart(new BlackBoxSearch.RestartPhaseOptions(</span>
+<span class="fc" id="L278">                        restartDefaults.baseFailureLimit(),</span>
+<span class="fc" id="L279">                        restartDefaults.randomSwapProbability(),</span>
                         seed))
-<span class="fc" id="L275">                .lns(new BlackBoxSearch.LnsPhaseOptions(</span>
-<span class="fc" id="L276">                        lnsDefaults.failureLimitPerRestart(),</span>
-<span class="fc" id="L277">                        lnsDefaults.freezeRatePercent(),</span>
-<span class="fc" id="L278">                        lnsDefaults.randomSwapProbability(),</span>
+<span class="fc" id="L281">                .lns(new BlackBoxSearch.LnsPhaseOptions(</span>
+<span class="fc" id="L282">                        lnsDefaults.failureLimitPerRestart(),</span>
+<span class="fc" id="L283">                        lnsDefaults.freezeRatePercent(),</span>
+<span class="fc" id="L284">                        lnsDefaults.randomSwapProbability(),</span>
                         seed + 1,
-<span class="fc" id="L280">                        lnsDefaults.fragmentSelectionStrategy()))</span>
-<span class="fc" id="L281">                .exhaustive(new BlackBoxSearch.ExhaustivePhaseOptions(</span>
-<span class="fc" id="L282">                        exhaustiveDefaults.randomSwapProbability(),</span>
+<span class="fc" id="L286">                        lnsDefaults.fragmentSelectionStrategy()))</span>
+<span class="fc" id="L287">                .exhaustive(new BlackBoxSearch.ExhaustivePhaseOptions(</span>
+<span class="fc" id="L288">                        exhaustiveDefaults.randomSwapProbability(),</span>
                         seed + 2));
     }
 
     private static void printFinalStatus(SearchStatus status, Objective objective, boolean hasSolution) {
-<span class="fc bfc" id="L287" title="All 2 branches covered.">        if (objective == null) {</span>
-<span class="pc bpc" id="L288" title="1 of 3 branches missed.">            switch (status) {</span>
-<span class="fc" id="L289">                case SAT, IMPROVED -&gt; System.out.println(&quot;s SATISFIABLE&quot;);</span>
-<span class="fc" id="L290">                case UNSAT -&gt; System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
-<span class="nc bnc" id="L291" title="All 2 branches missed.">                default -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        if (objective == null) {</span>
+<span class="pc bpc" id="L294" title="1 of 3 branches missed.">            switch (status) {</span>
+<span class="fc" id="L295">                case SAT, IMPROVED -&gt; System.out.println(&quot;s SATISFIABLE&quot;);</span>
+<span class="fc" id="L296">                case UNSAT -&gt; System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">                default -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
             }
-<span class="fc" id="L293">            return;</span>
+<span class="fc" id="L299">            return;</span>
         }
 
-<span class="pc bpc" id="L296" title="3 of 5 branches missed.">        switch (status) {</span>
-<span class="fc" id="L297">            case PROVEN_OPTIMAL -&gt; System.out.println(&quot;s OPTIMUM FOUND&quot;);</span>
-<span class="nc bnc" id="L298" title="All 2 branches missed.">            case IMPROVED, SAT, NOT_IMPROVED -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
-<span class="fc" id="L299">            case UNSAT -&gt; System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
-<span class="nc bnc" id="L300" title="All 2 branches missed.">            case UNKNOWN -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
+<span class="pc bpc" id="L302" title="3 of 5 branches missed.">        switch (status) {</span>
+<span class="fc" id="L303">            case PROVEN_OPTIMAL -&gt; System.out.println(&quot;s OPTIMUM FOUND&quot;);</span>
+<span class="nc bnc" id="L304" title="All 2 branches missed.">            case IMPROVED, SAT, NOT_IMPROVED -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
+<span class="fc" id="L305">            case UNSAT -&gt; System.out.println(&quot;s UNSATISFIABLE&quot;);</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">            case UNKNOWN -&gt; System.out.println(hasSolution ? &quot;s SATISFIABLE&quot; : &quot;s UNKNOWN&quot;);</span>
         }
-<span class="fc" id="L302">    }</span>
+<span class="fc" id="L308">    }</span>
 
 
     private static String buildSolution(String[] varIds, java.util.List&lt;Integer&gt; values) {
-<span class="nc bnc" id="L306" title="All 2 branches missed.">        if (varIds.length != values.size()) {</span>
-<span class="nc" id="L307">            throw new IllegalArgumentException(&quot;decision variable ids and values must have same size&quot;);</span>
+<span class="nc bnc" id="L312" title="All 2 branches missed.">        if (varIds.length != values.size()) {</span>
+<span class="nc" id="L313">            throw new IllegalArgumentException(&quot;decision variable ids and values must have same size&quot;);</span>
         }
-<span class="nc" id="L309">        StringBuilder b = new StringBuilder();</span>
-<span class="nc" id="L310">        b.append(&quot;&lt;instantiation&gt;\n\t&lt;list&gt;\n\t\t&quot;);</span>
-<span class="nc" id="L311">        b.append(String.join(&quot; &quot;, varIds));</span>
-<span class="nc" id="L312">        b.append(&quot;\n\t&lt;/list&gt;\n\t&lt;values&gt;\n\t\t&quot;);</span>
-<span class="nc" id="L313">        b.append(values.stream().map(String::valueOf).reduce((a, c) -&gt; a + &quot; &quot; + c).orElse(&quot;&quot;));</span>
-<span class="nc" id="L314">        b.append(&quot;\n\t&lt;/values&gt;\n&lt;/instantiation&gt;&quot;);</span>
-<span class="nc" id="L315">        return b.toString();</span>
+<span class="nc" id="L315">        StringBuilder b = new StringBuilder();</span>
+<span class="nc" id="L316">        b.append(&quot;&lt;instantiation&gt;\n\t&lt;list&gt;\n\t\t&quot;);</span>
+<span class="nc" id="L317">        b.append(String.join(&quot; &quot;, varIds));</span>
+<span class="nc" id="L318">        b.append(&quot;\n\t&lt;/list&gt;\n\t&lt;values&gt;\n\t\t&quot;);</span>
+<span class="nc" id="L319">        b.append(values.stream().map(String::valueOf).reduce((a, c) -&gt; a + &quot; &quot; + c).orElse(&quot;&quot;));</span>
+<span class="nc" id="L320">        b.append(&quot;\n\t&lt;/values&gt;\n&lt;/instantiation&gt;&quot;);</span>
+<span class="nc" id="L321">        return b.toString();</span>
     }
 
     private static String normalizeSolution(String solution) {
-<span class="fc" id="L319">        return solution.replace('\n', ' ').replaceAll(&quot;\\s+&quot;, &quot; &quot;).trim();</span>
+<span class="fc" id="L325">        return solution.replace('\n', ' ').replaceAll(&quot;\\s+&quot;, &quot; &quot;).trim();</span>
     }
 
     private static String sanitizeForComment(String text) {
-<span class="pc bpc" id="L323" title="1 of 4 branches missed.">        if (text == null || text.isBlank()) {</span>
-<span class="fc" id="L324">            return &quot;unexpected error&quot;;</span>
+<span class="pc bpc" id="L329" title="1 of 4 branches missed.">        if (text == null || text.isBlank()) {</span>
+<span class="fc" id="L330">            return &quot;unexpected error&quot;;</span>
         }
-<span class="fc" id="L326">        return text.replace('\n', ' ').replace('\r', ' ').trim();</span>
+<span class="fc" id="L332">        return text.replace('\n', ' ').replace('\r', ' ').trim();</span>
     }
 
 }

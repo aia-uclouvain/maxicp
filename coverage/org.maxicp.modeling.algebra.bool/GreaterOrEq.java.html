@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GreaterOrEq.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.bool</a> &gt; <span class="el_source">GreaterOrEq.java</span></div><h1>GreaterOrEq.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.algebra.bool;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GreaterOrEq.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.bool</a> &gt; <span class="el_source">GreaterOrEq.java</span></div><h1>GreaterOrEq.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.algebra.bool;
 
 import org.maxicp.modeling.algebra.Expression;
 import org.maxicp.modeling.algebra.NonLeafExpressionNode;
@@ -10,52 +16,52 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 
-<span class="fc" id="L13">public record GreaterOrEq(IntExpression a, IntExpression b) implements SymbolicBoolExpression, NonLeafExpressionNode {</span>
+<span class="fc" id="L19">public record GreaterOrEq(IntExpression a, IntExpression b) implements SymbolicBoolExpression, NonLeafExpressionNode {</span>
     public GreaterOrEq(IntExpression a, int b) {
-<span class="nc" id="L15">        this(a, new Constant(a.getModelProxy(), b));</span>
-<span class="nc" id="L16">    }</span>
+<span class="nc" id="L21">        this(a, new Constant(a.getModelProxy(), b));</span>
+<span class="nc" id="L22">    }</span>
 
     public GreaterOrEq(int a, IntExpression b) {
-<span class="nc" id="L19">        this(new Constant(b.getModelProxy(), a), b);</span>
-<span class="nc" id="L20">    }</span>
+<span class="nc" id="L25">        this(new Constant(b.getModelProxy(), a), b);</span>
+<span class="nc" id="L26">    }</span>
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="fc" id="L24">        return List.of(a, b);</span>
+<span class="fc" id="L30">        return List.of(a, b);</span>
     }
 
     @Override
     public boolean defaultEvaluateBool() throws VariableNotFixedException {
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (isTriviallyTrue())</span>
-<span class="fc" id="L30">            return true;</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (isTriviallyFalse())</span>
-<span class="fc" id="L32">            return false;</span>
-<span class="nc bnc" id="L33" title="All 2 branches missed.">        return a.evaluate() &gt;= b.evaluate();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (isTriviallyTrue())</span>
+<span class="fc" id="L36">            return true;</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (isTriviallyFalse())</span>
+<span class="fc" id="L38">            return false;</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        return a.evaluate() &gt;= b.evaluate();</span>
     }
 
     private boolean isTriviallyTrue() {
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        return a.min() &gt;= b.max();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        return a.min() &gt;= b.max();</span>
     }
 
     private boolean isTriviallyFalse() {
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        return a.max() &lt; b.min();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        return a.max() &lt; b.min();</span>
     }
 
     @Override
     public boolean isFixed() {
-<span class="pc bpc" id="L46" title="3 of 4 branches missed.">        if (a.isFixed() &amp;&amp; b.isFixed())</span>
-<span class="nc" id="L47">            return true;</span>
-<span class="fc bfc" id="L48" title="All 4 branches covered.">        return isTriviallyTrue() || isTriviallyFalse();</span>
+<span class="pc bpc" id="L52" title="3 of 4 branches missed.">        if (a.isFixed() &amp;&amp; b.isFixed())</span>
+<span class="nc" id="L53">            return true;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        return isTriviallyTrue() || isTriviallyFalse();</span>
     }
 
     @Override
     public IntExpression mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="fc" id="L53">        return new GreaterOrEq((IntExpression) f.apply(a), (IntExpression) f.apply(b));</span>
+<span class="fc" id="L59">        return new GreaterOrEq((IntExpression) f.apply(a), (IntExpression) f.apply(b));</span>
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L58">        return show();</span>
+<span class="fc" id="L64">        return show();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

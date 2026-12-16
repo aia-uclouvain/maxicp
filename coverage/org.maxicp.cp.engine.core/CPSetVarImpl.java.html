@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CPSetVarImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.core</a> &gt; <span class="el_source">CPSetVarImpl.java</span></div><h1>CPSetVarImpl.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -40,17 +41,17 @@ public class CPSetVarImpl implements CPSetVar {
      * @param cp the solver in which the variable is created
      * @param n  the number of values with {@code n &gt; 0}
      */
-<span class="fc" id="L43">    public CPSetVarImpl(CPSolver cp, int n) {</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (n &lt; 1) throw new InvalidParameterException(&quot;at least one setValue in the domain&quot;);</span>
-<span class="fc" id="L45">        this.cp = cp;</span>
-<span class="fc" id="L46">        this.domain = new StateTriPartition(cp.getStateManager(), n);</span>
-<span class="fc" id="L47">        this.card = CPFactory.makeIntVar(cp, 0, n);</span>
-<span class="fc" id="L48">        this.onDomain = new StateStack&lt;&gt;(cp.getStateManager());</span>
-<span class="fc" id="L49">        cp.post(new SetCard(this, card));</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L44">    public CPSetVarImpl(CPSolver cp, int n) {</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (n &lt; 1) throw new InvalidParameterException(&quot;at least one setValue in the domain&quot;);</span>
+<span class="fc" id="L46">        this.cp = cp;</span>
+<span class="fc" id="L47">        this.domain = new StateTriPartition(cp.getStateManager(), n);</span>
+<span class="fc" id="L48">        this.card = CPFactory.makeIntVar(cp, 0, n);</span>
+<span class="fc" id="L49">        this.onDomain = new StateStack&lt;&gt;(cp.getStateManager());</span>
+<span class="fc" id="L50">        cp.post(new SetCard(this, card));</span>
+<span class="fc" id="L51">    }</span>
 
     public int size() {
-<span class="fc" id="L53">        return domain.size();</span>
+<span class="fc" id="L54">        return domain.size();</span>
     }
 
     /**
@@ -60,22 +61,22 @@ public class CPSetVarImpl implements CPSetVar {
      * @param v the value to exclude
      */
     public void exclude(int v) {
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (domain.isIncluded(v)) {</span>
-<span class="fc" id="L64">            throw new InconsistencyException();</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (domain.isIncluded(v)) {</span>
+<span class="fc" id="L65">            throw new InconsistencyException();</span>
         }
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (domain.isPossible(v)) {</span>
-<span class="fc" id="L67">            domain.exclude(v);</span>
-<span class="fc" id="L68">            scheduleAll(onDomain);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (domain.isPossible(v)) {</span>
+<span class="fc" id="L68">            domain.exclude(v);</span>
+<span class="fc" id="L69">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L70">    }</span>
+<span class="fc" id="L71">    }</span>
 
     @Override
     public String toString() {
-<span class="nc" id="L74">        return card.toString() + &quot; &quot; + domain.toString();</span>
+<span class="nc" id="L75">        return card.toString() + &quot; &quot; + domain.toString();</span>
     }
 
     public CPIntVar card() {
-<span class="fc" id="L78">        return card;</span>
+<span class="fc" id="L79">        return card;</span>
     }
 
     /**
@@ -85,14 +86,14 @@ public class CPSetVarImpl implements CPSetVar {
      * @param v the value to include
      */
     public void include(int v) {
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (domain.isExcluded(v)) {</span>
-<span class="fc" id="L89">            throw new InconsistencyException();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (domain.isExcluded(v)) {</span>
+<span class="fc" id="L90">            throw new InconsistencyException();</span>
         }
-<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (domain.isPossible(v)) {</span>
-<span class="fc" id="L92">            domain.include(v);</span>
-<span class="fc" id="L93">            scheduleAll(onDomain);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (domain.isPossible(v)) {</span>
+<span class="fc" id="L93">            domain.include(v);</span>
+<span class="fc" id="L94">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L95">    }</span>
+<span class="fc" id="L96">    }</span>
 
     /**
      * Returns true if the set variable is fixed,
@@ -101,78 +102,78 @@ public class CPSetVarImpl implements CPSetVar {
      * @return true if the set variable is fixed, false otherwise
      */
     public boolean isFixed() {
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        return domain.nPossible() == 0;</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        return domain.nPossible() == 0;</span>
     }
 
     protected void scheduleAll(StateStack&lt;CPConstraint&gt; constraints) {
-<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++) {</span>
-<span class="fc" id="L109">            cp.schedule(constraints.get(i));</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; constraints.size(); i++) {</span>
+<span class="fc" id="L110">            cp.schedule(constraints.get(i));</span>
         }
-<span class="fc" id="L111">    }</span>
+<span class="fc" id="L112">    }</span>
 
     public void propagateOnDomainChange(CPConstraint c) {
-<span class="fc" id="L114">        onDomain.push(c);</span>
-<span class="fc" id="L115">    }</span>
+<span class="fc" id="L115">        onDomain.push(c);</span>
+<span class="fc" id="L116">    }</span>
 
     public CPSolver getSolver() {
-<span class="fc" id="L118">        return cp;</span>
+<span class="fc" id="L119">        return cp;</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="nc" id="L123">        return getSolver().getModelProxy();</span>
+<span class="nc" id="L124">        return getSolver().getModelProxy();</span>
     }
 
     public int nIncluded() {
-<span class="fc" id="L127">        return domain.nIncluded();</span>
+<span class="fc" id="L128">        return domain.nIncluded();</span>
     }
 
     public int nPossible() {
-<span class="fc" id="L131">        return domain.nPossible();</span>
+<span class="fc" id="L132">        return domain.nPossible();</span>
     }
 
     public int nExcluded() {
-<span class="fc" id="L135">        return domain.nExcluded();</span>
+<span class="fc" id="L136">        return domain.nExcluded();</span>
     }
 
     public void includeAll() {
-<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (domain.nPossible() &gt; 0) {</span>
-<span class="fc" id="L140">            domain.includeAllPossible();</span>
-<span class="fc" id="L141">            card.fix(domain.nIncluded());</span>
-<span class="fc" id="L142">            scheduleAll(onDomain);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (domain.nPossible() &gt; 0) {</span>
+<span class="fc" id="L141">            domain.includeAllPossible();</span>
+<span class="fc" id="L142">            card.fix(domain.nIncluded());</span>
+<span class="fc" id="L143">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L144">    }</span>
+<span class="fc" id="L145">    }</span>
 
     public void excludeAll() {
-<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (domain.nPossible() &gt; 0) {</span>
-<span class="fc" id="L148">            domain.excludeAllPossible();</span>
-<span class="fc" id="L149">            card.fix(domain.nIncluded());</span>
-<span class="fc" id="L150">            scheduleAll(onDomain);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (domain.nPossible() &gt; 0) {</span>
+<span class="fc" id="L149">            domain.excludeAllPossible();</span>
+<span class="fc" id="L150">            card.fix(domain.nIncluded());</span>
+<span class="fc" id="L151">            scheduleAll(onDomain);</span>
         }
-<span class="fc" id="L152">    }</span>
+<span class="fc" id="L153">    }</span>
 
     public int fillPossible(int[] dest) {
-<span class="fc" id="L155">        return domain.fillPossible(dest);</span>
+<span class="fc" id="L156">        return domain.fillPossible(dest);</span>
     }
 
     public int fillIncluded(int[] dest) {
-<span class="fc" id="L159">        return domain.fillIncluded(dest);</span>
+<span class="fc" id="L160">        return domain.fillIncluded(dest);</span>
     }
 
     public int fillExcluded(int[] dest) {
-<span class="fc" id="L163">        return domain.fillExcluded(dest);</span>
+<span class="fc" id="L164">        return domain.fillExcluded(dest);</span>
     }
 
     public boolean isPossible(int v) {
-<span class="fc" id="L167">        return domain.isPossible(v);</span>
+<span class="fc" id="L168">        return domain.isPossible(v);</span>
     }
 
     public boolean isIncluded(int v) {
-<span class="fc" id="L171">        return domain.isIncluded(v);</span>
+<span class="fc" id="L172">        return domain.isIncluded(v);</span>
     }
 
     public boolean isExcluded(int v) {
-<span class="fc" id="L175">        return domain.isExcluded(v);</span>
+<span class="fc" id="L176">        return domain.isExcluded(v);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

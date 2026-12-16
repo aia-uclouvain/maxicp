@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Element1DDC.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">Element1DDC.java</span></div><h1>Element1DDC.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints;
@@ -43,64 +44,64 @@ public class Element1DDC
      * @param z     the result variable
      */
     public Element1DDC(int[] array, CPIntVar y, CPIntVar z) {
-<span class="fc" id="L46">        super(y.getSolver());</span>
-<span class="fc" id="L47">        this.t = array;</span>
-<span class="fc" id="L48">        this.y = y;</span>
-<span class="fc" id="L49">        this.z = z;</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L47">        super(y.getSolver());</span>
+<span class="fc" id="L48">        this.t = array;</span>
+<span class="fc" id="L49">        this.y = y;</span>
+<span class="fc" id="L50">        this.z = z;</span>
+<span class="fc" id="L51">    }</span>
 
     @Override
     public void post() {
 
-<span class="fc" id="L55">        y.removeBelow(0);</span>
-<span class="fc" id="L56">        y.removeAbove(this.t.length - 1);</span>
+<span class="fc" id="L56">        y.removeBelow(0);</span>
+<span class="fc" id="L57">        y.removeAbove(this.t.length - 1);</span>
 
-<span class="fc" id="L58">        z.removeAbove(Arrays.stream(t).max().getAsInt());</span>
-<span class="fc" id="L59">        z.removeBelow(Arrays.stream(t).min().getAsInt());</span>
+<span class="fc" id="L59">        z.removeAbove(Arrays.stream(t).max().getAsInt());</span>
+<span class="fc" id="L60">        z.removeBelow(Arrays.stream(t).min().getAsInt());</span>
 
-<span class="fc" id="L61">        y.propagateOnDomainChange(this);</span>
-<span class="fc" id="L62">        z.propagateOnDomainChange(this);</span>
+<span class="fc" id="L62">        y.propagateOnDomainChange(this);</span>
+<span class="fc" id="L63">        z.propagateOnDomainChange(this);</span>
 
-<span class="fc" id="L64">        yValues = new int[y.size()];</span>
-<span class="fc" id="L65">        zValues = new int[z.size()];</span>
+<span class="fc" id="L65">        yValues = new int[y.size()];</span>
+<span class="fc" id="L66">        zValues = new int[z.size()];</span>
 
         // if a value t[i] not present in D(z), i must be removed from D(y)
-<span class="fc" id="L68">        int sizeY = y.fillArray(yValues);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (int i = 0; i &lt; sizeY; i++) {</span>
-<span class="fc" id="L70">            int val = yValues[i];</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (!z.contains(t[val])) {</span>
-<span class="fc" id="L72">                y.remove(val);</span>
+<span class="fc" id="L69">        int sizeY = y.fillArray(yValues);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int i = 0; i &lt; sizeY; i++) {</span>
+<span class="fc" id="L71">            int val = yValues[i];</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (!z.contains(t[val])) {</span>
+<span class="fc" id="L73">                y.remove(val);</span>
             }
         }
 
         // init supports of z values, indexed by value - offZ
-<span class="fc" id="L77">        offZ = z.min();</span>
-<span class="fc" id="L78">        this.supportCounter = new StateInt[z.max() - offZ + 1];</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; supportCounter.length; i++) {</span>
-<span class="fc" id="L80">            supportCounter[i] = this.getSolver().getStateManager().makeStateInt(0);</span>
+<span class="fc" id="L78">        offZ = z.min();</span>
+<span class="fc" id="L79">        this.supportCounter = new StateInt[z.max() - offZ + 1];</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int i = 0; i &lt; supportCounter.length; i++) {</span>
+<span class="fc" id="L81">            supportCounter[i] = this.getSolver().getStateManager().makeStateInt(0);</span>
         }
 
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; this.t.length; i++) {</span>
-<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (y.contains(i)) {</span>
-<span class="fc" id="L85">                StateInt counter = this.supportCounter[t[i] - offZ];</span>
-<span class="fc" id="L86">                counter.increment();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = 0; i &lt; this.t.length; i++) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (y.contains(i)) {</span>
+<span class="fc" id="L86">                StateInt counter = this.supportCounter[t[i] - offZ];</span>
+<span class="fc" id="L87">                counter.increment();</span>
             }
         }
 
         // if a value from D(z) is not present in t, it must be removed from D(z)
-<span class="fc" id="L91">        int sizeZ = z.fillArray(zValues);</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; sizeZ; i++) {</span>
-<span class="fc" id="L93">            int val = zValues[i];</span>
-<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (supportCounter[val - offZ].value() == 0) {</span>
-<span class="fc" id="L95">                z.remove(val);</span>
+<span class="fc" id="L92">        int sizeZ = z.fillArray(zValues);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; sizeZ; i++) {</span>
+<span class="fc" id="L94">            int val = zValues[i];</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (supportCounter[val - offZ].value() == 0) {</span>
+<span class="fc" id="L96">                z.remove(val);</span>
             }
         }
 
         // deltas are created after the initial filtering, already reflected in supportCounter
-<span class="fc" id="L100">        yDelta = y.delta(this);</span>
-<span class="fc" id="L101">        zDelta = z.delta(this);</span>
-<span class="fc" id="L102">        this.propagate();</span>
-<span class="fc" id="L103">    }</span>
+<span class="fc" id="L101">        yDelta = y.delta(this);</span>
+<span class="fc" id="L102">        zDelta = z.delta(this);</span>
+<span class="fc" id="L103">        this.propagate();</span>
+<span class="fc" id="L104">    }</span>
 
     @Override
     public void propagate() {
@@ -109,33 +110,33 @@ public class Element1DDC
         int i;
         int size;
 
-<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (zDelta.size() &gt; 0) {</span>
-<span class="fc" id="L113">            size = zDelta.fillArray(zValues);</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (i = 0; i &lt; size; i++) {</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (zDelta.size() &gt; 0) {</span>
+<span class="fc" id="L114">            size = zDelta.fillArray(zValues);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (i = 0; i &lt; size; i++) {</span>
                 // we could optimize this to maintain incrementally
                 // a struct with the indices(v) = {i in D(y) | T[i] = v}
-<span class="fc" id="L117">                val = this.zValues[i];</span>
-<span class="fc" id="L118">                int sizeY = y.fillArray(yValues);</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">                for (int j = 0; j &lt; sizeY; j++) {</span>
-<span class="fc" id="L120">                    int yVal = yValues[j];</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">                    if (t[yVal] == val ) {</span>
-<span class="fc" id="L122">                        y.remove(yVal);</span>
+<span class="fc" id="L118">                val = this.zValues[i];</span>
+<span class="fc" id="L119">                int sizeY = y.fillArray(yValues);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (int j = 0; j &lt; sizeY; j++) {</span>
+<span class="fc" id="L121">                    int yVal = yValues[j];</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                    if (t[yVal] == val ) {</span>
+<span class="fc" id="L123">                        y.remove(yVal);</span>
                     }
                 }
             }
         }
 
-<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (yDelta.size() &gt; 0) {</span>
-<span class="fc" id="L129">            size = yDelta.fillArray(this.yValues);</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L131">                val = yValues[i];</span>
-<span class="fc" id="L132">                StateInt counter = supportCounter[t[val]-offZ];</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">                if (counter.decrement() == 0) {</span>
-<span class="fc" id="L134">                    z.remove(t[val]);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (yDelta.size() &gt; 0) {</span>
+<span class="fc" id="L130">            size = yDelta.fillArray(this.yValues);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L132">                val = yValues[i];</span>
+<span class="fc" id="L133">                StateInt counter = supportCounter[t[val]-offZ];</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                if (counter.decrement() == 0) {</span>
+<span class="fc" id="L135">                    z.remove(t[val]);</span>
                 }
             }
         }
-<span class="fc" id="L138">    }</span>
+<span class="fc" id="L139">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

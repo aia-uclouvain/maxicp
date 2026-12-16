@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Factory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling</a> &gt; <span class="el_source">Factory.java</span></div><h1>Factory.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.modeling;
@@ -40,7 +41,7 @@ public final class Factory {
      * @return a new {@link ModelDispatcher} instance
      */
     static public ModelDispatcher makeModelDispatcher() {
-<span class="fc" id="L43">        return new ModelDispatcher();</span>
+<span class="fc" id="L44">        return new ModelDispatcher();</span>
     }
 
     // -------------- objectives -----------------------
@@ -53,9 +54,9 @@ public final class Factory {
      * @return the minimization {@link Objective}
      */
     public static Objective minimize(IntExpression x, boolean shared) {
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (shared)</span>
-<span class="nc" id="L57">            return new SharedMinimization(x);</span>
-<span class="fc" id="L58">        return new Minimization(x);</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        if (shared)</span>
+<span class="nc" id="L58">            return new SharedMinimization(x);</span>
+<span class="fc" id="L59">        return new Minimization(x);</span>
     }
 
     /**
@@ -65,7 +66,7 @@ public final class Factory {
      * @return the minimization {@link Objective}
      */
     public static Objective minimize(IntExpression x) {
-<span class="fc" id="L68">        return minimize(x, false);</span>
+<span class="fc" id="L69">        return minimize(x, false);</span>
     }
 
     /**
@@ -76,9 +77,9 @@ public final class Factory {
      * @return the maximization {@link Objective}
      */
     public static Objective maximize(IntExpression x, boolean shared) {
-<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (shared)</span>
-<span class="nc" id="L80">            return new SharedMaximization(x);</span>
-<span class="nc" id="L81">        return new Maximization(x);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (shared)</span>
+<span class="nc" id="L81">            return new SharedMaximization(x);</span>
+<span class="nc" id="L82">        return new Maximization(x);</span>
     }
 
     /**
@@ -88,7 +89,7 @@ public final class Factory {
      * @return the maximization {@link Objective}
      */
     public static Objective maximize(IntExpression x) {
-<span class="nc" id="L91">        return maximize(x, false);</span>
+<span class="nc" id="L92">        return maximize(x, false);</span>
     }
 
     // -------------- constraints -----------------------
@@ -105,7 +106,7 @@ public final class Factory {
      * @return a constant {@link IntExpression} equal to {@code v}
      */
     public static IntExpression cst(ModelProxy modelProxy, int v) {
-<span class="fc" id="L108">        return new Constant(modelProxy, v);</span>
+<span class="fc" id="L109">        return new Constant(modelProxy, v);</span>
     }
 
     /**
@@ -116,7 +117,7 @@ public final class Factory {
      * @return the expression {@code a + v}
      */
     static public IntExpression plus(IntExpression a, int v) {
-<span class="fc" id="L119">        return new Sum(a, new Constant(a.getModelProxy(), v));</span>
+<span class="fc" id="L120">        return new Sum(a, new Constant(a.getModelProxy(), v));</span>
     }
 
     /**
@@ -127,7 +128,7 @@ public final class Factory {
      * @return the expression {@code a + b}
      */
     static public IntExpression plus(IntExpression a, IntExpression b) {
-<span class="fc" id="L130">        return new Sum(a, b);</span>
+<span class="fc" id="L131">        return new Sum(a, b);</span>
     }
 
     /**
@@ -138,7 +139,7 @@ public final class Factory {
      * @return the expression {@code a - v}
      */
     static public IntExpression minus(IntExpression a, int v) {
-<span class="fc" id="L141">        return new Sum(a, new Constant(a.getModelProxy(), -v));</span>
+<span class="fc" id="L142">        return new Sum(a, new Constant(a.getModelProxy(), -v));</span>
     }
 
     /**
@@ -149,7 +150,7 @@ public final class Factory {
      * @return the expression {@code a - b}
      */
     static public IntExpression minus(IntExpression a, IntExpression b) {
-<span class="fc" id="L152">        return new Sum(a, minus(b));</span>
+<span class="fc" id="L153">        return new Sum(a, minus(b));</span>
     }
 
     /**
@@ -159,7 +160,7 @@ public final class Factory {
      * @return the expression {@code -a}
      */
     static public IntExpression minus(IntExpression a) {
-<span class="fc" id="L162">        return new UnaryMinus(a);</span>
+<span class="fc" id="L163">        return new UnaryMinus(a);</span>
     }
 
     /**
@@ -170,7 +171,7 @@ public final class Factory {
      * @return the expression {@code a * b}
      */
     static public IntExpression mul(IntExpression a, int b) {
-<span class="fc" id="L173">        return new CstMul(a, b);</span>
+<span class="fc" id="L174">        return new CstMul(a, b);</span>
     }
 
     /**
@@ -181,7 +182,7 @@ public final class Factory {
      * @return the expression {@code a / b}
      */
     static public IntExpression div(IntExpression a, int b) {
-<span class="fc" id="L184">        return div(a, new Constant(a.getModelProxy(), b));</span>
+<span class="fc" id="L185">        return div(a, new Constant(a.getModelProxy(), b));</span>
     }
 
     /**
@@ -192,7 +193,7 @@ public final class Factory {
      * @return the expression {@code b * a}
      */
     static public IntExpression mul(int b, IntExpression a) {
-<span class="fc" id="L195">        return new CstMul(a, b);</span>
+<span class="fc" id="L196">        return new CstMul(a, b);</span>
     }
 
     /**
@@ -203,7 +204,7 @@ public final class Factory {
      * @return the expression {@code x * b}
      */
     static public IntExpression mul(IntExpression x, BoolExpression b) {
-<span class="fc" id="L206">        return new MulBinary(x, b);</span>
+<span class="fc" id="L207">        return new MulBinary(x, b);</span>
     }
 
     /**
@@ -213,7 +214,7 @@ public final class Factory {
      * @return the product expression {@code x[0] * x[1] * ... * x[n-1]}
      */
     static public IntExpression mul(IntExpression... x) {
-<span class="fc" id="L216">        return new Mul(x);</span>
+<span class="fc" id="L217">        return new Mul(x);</span>
     }
 
     /**
@@ -223,7 +224,7 @@ public final class Factory {
      * @return the expression {@code |x|}
      */
     public static IntExpression abs(IntExpression x) {
-<span class="fc" id="L226">        return new Abs(x);</span>
+<span class="fc" id="L227">        return new Abs(x);</span>
     }
 
     /**
@@ -234,7 +235,7 @@ public final class Factory {
      * @return the expression {@code x / y}
      */
     public static IntExpression div(IntExpression x, IntExpression y) {
-<span class="fc" id="L237">        return new Div(x, y);</span>
+<span class="fc" id="L238">        return new Div(x, y);</span>
     }
 
     // ********************
@@ -248,7 +249,7 @@ public final class Factory {
      * @return the sum expression {@code x[0] + x[1] + ... + x[n-1]}
      */
     static public IntExpression sum(IntExpression... x) {
-<span class="fc" id="L251">        return new Sum(x);</span>
+<span class="fc" id="L252">        return new Sum(x);</span>
     }
 
     /**
@@ -258,7 +259,7 @@ public final class Factory {
      * @return the maximum expression {@code max(x)}
      */
     public static IntExpression max(IntExpression... x) {
-<span class="fc" id="L261">        return new Max(x);</span>
+<span class="fc" id="L262">        return new Max(x);</span>
     }
 
     /**
@@ -268,7 +269,7 @@ public final class Factory {
      * @return the minimum expression {@code min(x)}
      */
     public static IntExpression min(IntExpression... x) {
-<span class="nc" id="L271">        return new Min(x);</span>
+<span class="nc" id="L272">        return new Min(x);</span>
     }
 
     // ********************
@@ -283,7 +284,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a == b}
      */
     static public BoolExpression eq(IntExpression a, int b) {
-<span class="fc" id="L286">        return new Eq(a, new Constant(a.getModelProxy(), b));</span>
+<span class="fc" id="L287">        return new Eq(a, new Constant(a.getModelProxy(), b));</span>
     }
 
     /**
@@ -294,7 +295,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a == b}
      */
     static public BoolExpression eq(int a, IntExpression b) {
-<span class="fc" id="L297">        return new Eq(a, b);</span>
+<span class="fc" id="L298">        return new Eq(a, b);</span>
     }
 
     /**
@@ -305,7 +306,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a == b}
      */
     static public BoolExpression eq(IntExpression a, IntExpression b) {
-<span class="fc" id="L308">        return new Eq(a, b);</span>
+<span class="fc" id="L309">        return new Eq(a, b);</span>
     }
 
     /**
@@ -316,7 +317,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a != b}
      */
     static public BoolExpression neq(IntExpression a, int b) {
-<span class="fc" id="L319">        return new NotEq(a, new Constant(a.getModelProxy(), b));</span>
+<span class="fc" id="L320">        return new NotEq(a, new Constant(a.getModelProxy(), b));</span>
     }
 
     /**
@@ -327,7 +328,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a != b}
      */
     static public BoolExpression neq(int a, IntExpression b) {
-<span class="fc" id="L330">        return new NotEq(a, b);</span>
+<span class="fc" id="L331">        return new NotEq(a, b);</span>
     }
 
     /**
@@ -338,7 +339,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a != b}
      */
     static public BoolExpression neq(IntExpression a, IntExpression b) {
-<span class="fc" id="L341">        return new NotEq(a, b);</span>
+<span class="fc" id="L342">        return new NotEq(a, b);</span>
     }
 
     /**
@@ -349,7 +350,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt;= b}
      */
     static public BoolExpression le(IntExpression a, int b) {
-<span class="fc" id="L352">        return new LessOrEq(a, new Constant(a.getModelProxy(), b));</span>
+<span class="fc" id="L353">        return new LessOrEq(a, new Constant(a.getModelProxy(), b));</span>
     }
 
     /**
@@ -360,7 +361,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt;= b}
      */
     static public BoolExpression le(int a, IntExpression b) {
-<span class="nc" id="L363">        return new LessOrEq(a, b);</span>
+<span class="nc" id="L364">        return new LessOrEq(a, b);</span>
     }
 
     /**
@@ -371,7 +372,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt;= b}
      */
     static public BoolExpression le(IntExpression a, IntExpression b) {
-<span class="fc" id="L374">        return new LessOrEq(a, b);</span>
+<span class="fc" id="L375">        return new LessOrEq(a, b);</span>
     }
 
     /**
@@ -382,7 +383,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt; b}
      */
     static public BoolExpression lt(int a, IntExpression b) {
-<span class="nc" id="L385">        return new LessOrEq(new Constant(b.getModelProxy(), a + 1), b);</span>
+<span class="nc" id="L386">        return new LessOrEq(new Constant(b.getModelProxy(), a + 1), b);</span>
     }
 
     /**
@@ -393,7 +394,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt; b}
      */
     static public BoolExpression lt(IntExpression a, int b) {
-<span class="fc" id="L396">        return new LessOrEq(a, new Constant(a.getModelProxy(), b - 1));</span>
+<span class="fc" id="L397">        return new LessOrEq(a, new Constant(a.getModelProxy(), b - 1));</span>
     }
 
     /**
@@ -404,7 +405,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &lt; b}
      */
     static public BoolExpression lt(IntExpression a, IntExpression b) {
-<span class="fc" id="L407">        return new LessOrEq(a, Factory.minus(b, 1));</span>
+<span class="fc" id="L408">        return new LessOrEq(a, Factory.minus(b, 1));</span>
     }
 
     /**
@@ -415,7 +416,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt;= b}
      */
     static public BoolExpression ge(IntExpression a, int b) {
-<span class="fc" id="L418">        return new GreaterOrEq(a, new Constant(a.getModelProxy(), b));</span>
+<span class="fc" id="L419">        return new GreaterOrEq(a, new Constant(a.getModelProxy(), b));</span>
     }
 
     /**
@@ -426,7 +427,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt;= b}
      */
     static public BoolExpression ge(int a, IntExpression b) {
-<span class="nc" id="L429">        return new GreaterOrEq(a, b);</span>
+<span class="nc" id="L430">        return new GreaterOrEq(a, b);</span>
     }
 
     /**
@@ -437,7 +438,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt;= b}
      */
     static public BoolExpression ge(IntExpression a, IntExpression b) {
-<span class="fc" id="L440">        return new GreaterOrEq(a, b);</span>
+<span class="fc" id="L441">        return new GreaterOrEq(a, b);</span>
     }
 
     /**
@@ -448,7 +449,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt; b}
      */
     static public BoolExpression gt(IntExpression a, int b) {
-<span class="fc" id="L451">        return new GreaterOrEq(a, new Constant(a.getModelProxy(), b + 1));</span>
+<span class="fc" id="L452">        return new GreaterOrEq(a, new Constant(a.getModelProxy(), b + 1));</span>
     }
 
     /**
@@ -459,7 +460,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt; b}
      */
     static public BoolExpression gt(int a, IntExpression b) {
-<span class="nc" id="L462">        return new GreaterOrEq(new Constant(b.getModelProxy(), a - 1), b);</span>
+<span class="nc" id="L463">        return new GreaterOrEq(new Constant(b.getModelProxy(), a - 1), b);</span>
     }
 
     /**
@@ -470,7 +471,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code a &gt; b}
      */
     static public BoolExpression gt(IntExpression a, IntExpression b) {
-<span class="fc" id="L473">        return new GreaterOrEq(a, Factory.plus(b, 1));</span>
+<span class="fc" id="L474">        return new GreaterOrEq(a, Factory.plus(b, 1));</span>
     }
 
     // ********************
@@ -490,7 +491,7 @@ public final class Factory {
      * @return the negated boolean expression {@code !a}
      */
     public static BoolExpression not(BoolExpression a) {
-<span class="fc" id="L493">        return new Not(a);</span>
+<span class="fc" id="L494">        return new Not(a);</span>
     }
 
     /**
@@ -500,7 +501,7 @@ public final class Factory {
      * @return a boolean expression true iff all expressions in {@code t} are true
      */
     public static BoolExpression and(BoolExpression... t) {
-<span class="fc" id="L503">        return new And(t);</span>
+<span class="fc" id="L504">        return new And(t);</span>
     }
 
     /**
@@ -510,7 +511,7 @@ public final class Factory {
      * @return a boolean expression true iff at least one expression in {@code t} is true
      */
     public static BoolExpression or(BoolExpression... t) {
-<span class="fc" id="L513">        return new Or(t);</span>
+<span class="fc" id="L514">        return new Or(t);</span>
     }
 
     /**
@@ -521,7 +522,7 @@ public final class Factory {
      * @return {@code a =&gt; b}
      */
     public static BoolExpression implies(BoolExpression a, BoolExpression b) {
-<span class="nc" id="L524">        return or(not(a), b);</span>
+<span class="nc" id="L525">        return or(not(a), b);</span>
     }
 
     /**
@@ -532,7 +533,7 @@ public final class Factory {
      * @return a boolean expression true iff {@code end(a) &lt;= start(b)} when both are present
      */
     public static BoolExpression endBeforeStart(IntervalVar a, IntervalVar b) {
-<span class="fc" id="L535">        return new EndBeforeStart(a, b);</span>
+<span class="fc" id="L536">        return new EndBeforeStart(a, b);</span>
     }
 
     // ********************
@@ -547,7 +548,7 @@ public final class Factory {
      * @return the element expression {@code T[y]}
      */
     public static IntExpression get(int[] T, IntExpression y) {
-<span class="fc" id="L550">        return new Element1D(T, y);</span>
+<span class="fc" id="L551">        return new Element1D(T, y);</span>
     }
 
     /**
@@ -558,7 +559,7 @@ public final class Factory {
      * @return the element expression {@code T[y]}
      */
     public static IntExpression get(IntExpression[] T, IntExpression y) {
-<span class="fc" id="L561">        return new Element1DVar(T, y);</span>
+<span class="fc" id="L562">        return new Element1DVar(T, y);</span>
     }
 
     /**
@@ -570,7 +571,7 @@ public final class Factory {
      * @return the element expression {@code T[x][y]}
      */
     public static IntExpression get(int[][] T, IntExpression x, IntExpression y) {
-<span class="fc" id="L573">        return new Element2D(T, x, y);</span>
+<span class="fc" id="L574">        return new Element2D(T, x, y);</span>
     }
 
     /**
@@ -582,7 +583,7 @@ public final class Factory {
      * @return the element expression {@code T[x][y]}
      */
     public static IntExpression get(IntExpression[][] T, IntExpression x, IntExpression y) {
-<span class="fc" id="L585">        return new Element2DVar(T, x, y);</span>
+<span class="fc" id="L586">        return new Element2DVar(T, x, y);</span>
     }
 
     /**
@@ -593,7 +594,7 @@ public final class Factory {
      * @return a {@link LexLe} constraint enforcing {@code x &lt;=_lex y}
      */
     public static Constraint lexLe(IntExpression[] x, IntExpression[] y) {
-<span class="fc" id="L596">        return new LexLe(x, y, false);</span>
+<span class="fc" id="L597">        return new LexLe(x, y, false);</span>
     }
 
     /**
@@ -604,7 +605,7 @@ public final class Factory {
      * @return a {@link LexLe} constraint enforcing {@code x &lt;_lex y}
      */
     public static Constraint lexLt(IntExpression[] x, IntExpression[] y) {
-<span class="fc" id="L607">        return new LexLe(x, y, true);</span>
+<span class="fc" id="L608">        return new LexLe(x, y, true);</span>
     }
 
     /**
@@ -617,7 +618,7 @@ public final class Factory {
      * @return an {@link Among} constraint
      */
     public static Constraint among(IntExpression[] x, Set&lt;Integer&gt; values, IntExpression count) {
-<span class="nc" id="L620">        return new Among(x, values, count);</span>
+<span class="nc" id="L621">        return new Among(x, values, count);</span>
     }
 
     /**
@@ -628,7 +629,7 @@ public final class Factory {
      * @return a {@link SubCircuit} constraint
      */
     public static Constraint subCircuit(IntExpression... x) {
-<span class="nc" id="L631">        return new SubCircuit(x);</span>
+<span class="nc" id="L632">        return new SubCircuit(x);</span>
     }
 
     /**
@@ -640,7 +641,7 @@ public final class Factory {
      * @return a {@link CardinalityMin} constraint
      */
     public static Constraint cardinalityMin(IntExpression[] x, int[] minCard) {
-<span class="fc" id="L643">        return new CardinalityMin(x, minCard);</span>
+<span class="fc" id="L644">        return new CardinalityMin(x, minCard);</span>
     }
 
     /**
@@ -652,7 +653,7 @@ public final class Factory {
      * @return a {@link CardinalityMax} constraint
      */
     public static Constraint cardinalityMax(IntExpression[] x, int[] maxCard) {
-<span class="fc" id="L655">        return new CardinalityMax(x, maxCard);</span>
+<span class="fc" id="L656">        return new CardinalityMax(x, maxCard);</span>
     }
 
     // ********************
@@ -668,7 +669,7 @@ public final class Factory {
      * @return an {@link AllDifferent} constraint
      */
     public static Constraint allDifferent(IntExpression... x) {
-<span class="fc" id="L671">        return new AllDifferent(x);</span>
+<span class="fc" id="L672">        return new AllDifferent(x);</span>
     }
 
     /**
@@ -681,7 +682,7 @@ public final class Factory {
      * @return a {@link BinPacking} constraint
      */
     public static Constraint binPacking(IntExpression[] x, int[] weights, IntExpression[] loads) {
-<span class="nc" id="L684">        return new BinPacking(x, weights, loads);</span>
+<span class="nc" id="L685">        return new BinPacking(x, weights, loads);</span>
     }
 
     // ********************
@@ -696,7 +697,7 @@ public final class Factory {
      * @return a {@link Circuit} constraint
      */
     public static Constraint circuit(IntExpression... x) {
-<span class="fc" id="L699">        return new Circuit(x);</span>
+<span class="fc" id="L700">        return new Circuit(x);</span>
     }
 
     // ********************
@@ -713,7 +714,7 @@ public final class Factory {
      * @return a {@link Table} constraint
      */
     public static Constraint table(IntExpression[] x, int[][] array, Optional&lt;Integer&gt; starred) {
-<span class="nc" id="L716">        return new Table(x, array, starred);</span>
+<span class="nc" id="L717">        return new Table(x, array, starred);</span>
     }
 
     /**
@@ -726,7 +727,7 @@ public final class Factory {
      * @return a {@link NegTable} constraint
      */
     public static Constraint negTable(IntExpression[] x, int[][] array, Optional&lt;Integer&gt; starred) {
-<span class="nc" id="L729">        return new NegTable(x, array, starred);</span>
+<span class="nc" id="L730">        return new NegTable(x, array, starred);</span>
     }
 
     // ********************
@@ -750,7 +751,7 @@ public final class Factory {
      * @return a {@link org.maxicp.modeling.constraints.Cumulative} constraint
      */
     public static Constraint cumulative(IntExpression[] start, int[] duration, int[] demand, int capa) {
-<span class="nc" id="L753">        return new org.maxicp.modeling.constraints.Cumulative(start, duration, demand, capa);</span>
+<span class="nc" id="L754">        return new org.maxicp.modeling.constraints.Cumulative(start, duration, demand, capa);</span>
     }
 
     /**
@@ -766,7 +767,7 @@ public final class Factory {
      */
     public static Constraint cumulative(IntExpression[] start, IntExpression[] duration, IntExpression[] end,
             IntExpression[] demand, IntExpression capa) {
-<span class="nc" id="L769">        return new org.maxicp.modeling.constraints.Cumulative(start, duration, end, demand, capa);</span>
+<span class="nc" id="L770">        return new org.maxicp.modeling.constraints.Cumulative(start, duration, end, demand, capa);</span>
     }
 
     /**
@@ -777,7 +778,7 @@ public final class Factory {
      * @return a {@link Disjunctive} constraint
      */
     public static Constraint disjunctive(IntExpression[] start, int[] duration) {
-<span class="nc" id="L780">        return new Disjunctive(start, duration);</span>
+<span class="nc" id="L781">        return new Disjunctive(start, duration);</span>
     }
 
     /**
@@ -788,7 +789,7 @@ public final class Factory {
      * @return a {@link Disjunctive} constraint
      */
     public static Constraint disjunctive(IntExpression[] start, IntExpression[] duration) {
-<span class="nc" id="L791">        return new Disjunctive(start, duration);</span>
+<span class="nc" id="L792">        return new Disjunctive(start, duration);</span>
     }
 
     /**
@@ -800,7 +801,7 @@ public final class Factory {
      * @return a {@link Distance} constraint
      */
     public static Constraint distance(SeqVar seqVar, int[][] distanceMatrix, IntExpression distance) {
-<span class="fc" id="L803">        return new Distance(seqVar, distanceMatrix, distance);</span>
+<span class="fc" id="L804">        return new Distance(seqVar, distanceMatrix, distance);</span>
     }
 
     /**
@@ -811,7 +812,7 @@ public final class Factory {
      * @return a {@link Require} constraint
      */
     public static Constraint require(SeqVar seqVar, int node) {
-<span class="fc" id="L814">        return new Require(seqVar, node);</span>
+<span class="fc" id="L815">        return new Require(seqVar, node);</span>
     }
 
     /**
@@ -823,7 +824,7 @@ public final class Factory {
      * @return an {@link Insert} constraint
      */
     public static Constraint insert(SeqVar seqVar, int prev, int node) {
-<span class="fc" id="L826">        return new Insert(seqVar, prev, node);</span>
+<span class="fc" id="L827">        return new Insert(seqVar, prev, node);</span>
     }
 
     /**
@@ -834,7 +835,7 @@ public final class Factory {
      * @return an {@link Exclude} constraint
      */
     public static Constraint exclude(SeqVar seqVar, int node) {
-<span class="fc" id="L837">        return new Exclude(seqVar, node);</span>
+<span class="fc" id="L838">        return new Exclude(seqVar, node);</span>
     }
 
     /**
@@ -848,7 +849,7 @@ public final class Factory {
      * @return a {@link NotBetween} constraint
      */
     public static Constraint notBetween(SeqVar seqVar, int pred, int node, int succ) {
-<span class="fc" id="L851">        return new NotBetween(seqVar, pred, node, succ);</span>
+<span class="fc" id="L852">        return new NotBetween(seqVar, pred, node, succ);</span>
     }
 
     /**
@@ -860,7 +861,7 @@ public final class Factory {
      * @return a {@link TransitionTimes} constraint
      */
     public static Constraint transitionTimes(SeqVar seqVar, IntExpression[] time, int[][] dist) {
-<span class="nc" id="L863">        return new TransitionTimes(seqVar, time, dist);</span>
+<span class="nc" id="L864">        return new TransitionTimes(seqVar, time, dist);</span>
     }
 
     /**
@@ -874,7 +875,7 @@ public final class Factory {
      * @return a {@link TransitionTimes} constraint
      */
     public static Constraint transitionTimes(SeqVar seqVar, IntExpression[] time, int[][] dist, int[] serviceTime) {
-<span class="fc" id="L877">        return new TransitionTimes(seqVar, time, dist, serviceTime);</span>
+<span class="fc" id="L878">        return new TransitionTimes(seqVar, time, dist, serviceTime);</span>
     }
 
     /**
@@ -888,7 +889,7 @@ public final class Factory {
      * @return a sequence {@link org.maxicp.modeling.constraints.seqvar.Cumulative} constraint
      */
     public static Constraint cumulative(SeqVar seqVar, int[] starts, int[] ends, int[] load, int capacity) {
-<span class="fc" id="L891">        return new org.maxicp.modeling.constraints.seqvar.Cumulative(seqVar, starts, ends, load, capacity);</span>
+<span class="fc" id="L892">        return new org.maxicp.modeling.constraints.seqvar.Cumulative(seqVar, starts, ends, load, capacity);</span>
     }
 
     /**
@@ -899,7 +900,7 @@ public final class Factory {
      * @return a {@link org.maxicp.modeling.constraints.scheduling.NoOverlap} constraint
      */
     public static Constraint noOverlap(IntervalVar... intervals) {
-<span class="fc" id="L902">        return new org.maxicp.modeling.constraints.scheduling.NoOverlap(intervals);</span>
+<span class="fc" id="L903">        return new org.maxicp.modeling.constraints.scheduling.NoOverlap(intervals);</span>
     }
 
     /**
@@ -913,7 +914,7 @@ public final class Factory {
      */
     public static Constraint noOverlap(IntervalVar[] intervals, IntExpression[] posOfInterval,
             IntExpression[] intervalInPos) {
-<span class="fc" id="L916">        return new org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition(intervals, posOfInterval,</span>
+<span class="fc" id="L917">        return new org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition(intervals, posOfInterval,</span>
                 intervalInPos, null);
     }
 
@@ -929,147 +930,356 @@ public final class Factory {
      */
     public static Constraint noOverlap(IntervalVar[] intervals, IntExpression[] posOfInterval,
             IntExpression[] intervalInPos, int[][] minTransition) {
-<span class="fc" id="L932">        return new org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition(intervals, posOfInterval,</span>
+<span class="fc" id="L933">        return new org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition(intervals, posOfInterval,</span>
                 intervalInPos, minTransition);
     }
 
-    public static Constraint alternative(IntervalVar real, IntervalVar... alternatives) {
-<span class="fc" id="L937">        return new org.maxicp.modeling.constraints.scheduling.Alternative(real,</span>
-<span class="fc" id="L938">                new IntVarRangeImpl(real.getModelProxy(), 0, 1), alternatives);</span>
-    }
-
-    public static Constraint alternative(IntervalVar real, IntExpression n, IntervalVar... alternatives) {
-<span class="nc" id="L942">        return new org.maxicp.modeling.constraints.scheduling.Alternative(real, n, alternatives);</span>
-    }
-
-    public static Constraint length(IntervalVar var, int length) {
-<span class="fc" id="L946">        return new org.maxicp.modeling.constraints.scheduling.Length(var, length);</span>
-    }
-
-    // public static Constraint present(IntervalVar var) {
-    // return new org.maxicp.modeling.constraints.scheduling.Present(var);
-    // }
-
-    public static BoolExpression present(IntervalVar var) {
-<span class="fc" id="L954">        return new org.maxicp.modeling.algebra.bool.Present(var);</span>
-    }
-
-    public static Constraint start(IntervalVar var, int start) {
-<span class="fc" id="L958">        return new org.maxicp.modeling.constraints.scheduling.Start(var, start);</span>
-    }
-
-    /*
-     * public static Constraint startAfter(IntervalVar var, int start) {
-     * return new org.maxicp.modeling.constraints.scheduling.StartAfter(var, start);
-     * }
-     * 
+    /**
+     * Creates an alternative constraint enforcing that if {@code real} is present,
+     * exactly one of {@code alternatives} is present and synchronized with {@code real}.
+     *
+     * @param real         the main interval variable
+     * @param alternatives the alternative interval variables
+     * @return an alternative constraint
      */
+    public static Constraint alternative(IntervalVar real, IntervalVar... alternatives) {
+<span class="fc" id="L946">        return new org.maxicp.modeling.constraints.scheduling.Alternative(real,</span>
+<span class="fc" id="L947">                new IntVarRangeImpl(real.getModelProxy(), 0, 1), alternatives);</span>
+    }
 
+    /**
+     * Creates an alternative constraint with cardinality {@code n}.
+     *
+     * @param real         the main interval variable
+     * @param n            the number of alternative intervals to select when {@code real} is present
+     * @param alternatives the alternative interval variables
+     * @return an alternative constraint
+     */
+    public static Constraint alternative(IntervalVar real, IntExpression n, IntervalVar... alternatives) {
+<span class="nc" id="L959">        return new org.maxicp.modeling.constraints.scheduling.Alternative(real, n, alternatives);</span>
+    }
+
+    /**
+     * Creates a constraint fixing the length (duration) of an interval variable.
+     *
+     * @param var    the interval variable
+     * @param length the required length
+     * @return a length constraint
+     */
+    public static Constraint length(IntervalVar var, int length) {
+<span class="fc" id="L970">        return new org.maxicp.modeling.constraints.scheduling.Length(var, length);</span>
+    }
+
+    /**
+     * Returns a boolean expression representing whether an interval variable is present.
+     *
+     * @param var the interval variable
+     * @return a boolean expression true iff {@code var} is present
+     */
+    public static BoolExpression present(IntervalVar var) {
+<span class="fc" id="L980">        return new org.maxicp.modeling.algebra.bool.Present(var);</span>
+    }
+
+    /**
+     * Creates a constraint fixing the start time of an interval variable.
+     *
+     * @param var   the interval variable
+     * @param start the required start time
+     * @return a start constraint
+     */
+    public static Constraint start(IntervalVar var, int start) {
+<span class="fc" id="L991">        return new org.maxicp.modeling.constraints.scheduling.Start(var, start);</span>
+    }
+
+    /**
+     * Returns an integer expression equal to the start time of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the start time or fallback value
+     */
     public static IntExpression startOr(IntervalVar interval, int v) {
-<span class="fc" id="L969">        return new org.maxicp.modeling.algebra.integer.IntervalStartOrValue(interval, v);</span>
+<span class="fc" id="L1003">        return new org.maxicp.modeling.algebra.integer.IntervalStartOrValue(interval, v);</span>
     }
 
+    /**
+     * Returns an integer expression representing the start time of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the start time
+     */
     public static IntExpression start(IntervalVar interval) {
-<span class="fc" id="L973">        return new org.maxicp.modeling.algebra.integer.IntervalStart(interval);</span>
+<span class="fc" id="L1013">        return new org.maxicp.modeling.algebra.integer.IntervalStart(interval);</span>
     }
 
+    /**
+     * Returns an integer expression equal to the end time of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the end time or fallback value
+     */
     public static IntExpression endOr(IntervalVar interval, int v) {
-<span class="fc" id="L977">        return new org.maxicp.modeling.algebra.integer.IntervalEndOrValue(interval, v);</span>
+<span class="fc" id="L1025">        return new org.maxicp.modeling.algebra.integer.IntervalEndOrValue(interval, v);</span>
     }
 
+    /**
+     * Returns an integer expression representing the end time of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the end time
+     */
     public static IntExpression end(IntervalVar interval) {
-<span class="fc" id="L981">        return new org.maxicp.modeling.algebra.integer.IntervalEnd(interval);</span>
+<span class="fc" id="L1035">        return new org.maxicp.modeling.algebra.integer.IntervalEnd(interval);</span>
     }
 
+    /**
+     * Returns an integer expression representing the length of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the length
+     */
     public static IntExpression length(IntervalVar interval) {
-<span class="fc" id="L985">        return new org.maxicp.modeling.algebra.integer.IntervalLength(interval);</span>
+<span class="fc" id="L1045">        return new org.maxicp.modeling.algebra.integer.IntervalLength(interval);</span>
     }
 
+    /**
+     * Returns an integer expression equal to the length of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the length or fallback value
+     */
     public static IntExpression lengthOr(IntervalVar interval, int v) {
-<span class="fc" id="L989">        return new org.maxicp.modeling.algebra.integer.IntervalLengthOrValue(interval, v);</span>
+<span class="fc" id="L1057">        return new org.maxicp.modeling.algebra.integer.IntervalLengthOrValue(interval, v);</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) &lt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound expression on the end time
+     * @return a boolean expression for the end-before relation
+     */
     public static BoolExpression endBefore(IntervalVar intervalVar, IntExpression value) {
-<span class="fc" id="L993">        return new org.maxicp.modeling.algebra.bool.EndBefore(intervalVar, value);</span>
+<span class="fc" id="L1068">        return new org.maxicp.modeling.algebra.bool.EndBefore(intervalVar, value);</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) &gt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound expression on the end time
+     * @return a boolean expression for the end-after relation
+     */
     public static BoolExpression endAfter(IntervalVar intervalVar, IntExpression value) {
-<span class="nc" id="L997">        return new EndAfter(intervalVar, value);</span>
+<span class="nc" id="L1079">        return new EndAfter(intervalVar, value);</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) &gt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound on the end time
+     * @return a boolean expression for the end-after relation
+     */
     public static BoolExpression endAfter(IntervalVar intervalVar, int value) {
-<span class="fc" id="L1001">        return new EndAfter(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
+<span class="fc" id="L1090">        return new EndAfter(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) &lt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound expression on the start time
+     * @return a boolean expression for the start-before relation
+     */
     public static BoolExpression startBefore(IntervalVar intervalVar, IntExpression value) {
-<span class="fc" id="L1005">        return new StartBefore(intervalVar, value);</span>
+<span class="fc" id="L1101">        return new StartBefore(intervalVar, value);</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) &lt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound on the start time
+     * @return a boolean expression for the start-before relation
+     */
     public static BoolExpression startBefore(IntervalVar intervalVar, int value) {
-<span class="fc" id="L1009">        return new StartBefore(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
+<span class="fc" id="L1112">        return new StartBefore(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) &gt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound expression on the start time
+     * @return a boolean expression for the start-after relation
+     */
     public static BoolExpression startAfter(IntervalVar intervalVar, IntExpression value) {
-<span class="nc" id="L1013">        return new StartAfter(intervalVar, value);</span>
+<span class="nc" id="L1123">        return new StartAfter(intervalVar, value);</span>
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) &gt;= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound on the start time
+     * @return a boolean expression for the start-after relation
+     */
     public static BoolExpression startAfter(IntervalVar intervalVar, int value) {
-<span class="fc" id="L1017">        return new StartAfter(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
+<span class="fc" id="L1134">        return new StartAfter(intervalVar, cst(intervalVar.getModelProxy(), value));</span>
     }
 
+    /**
+     * Creates a flat (zero-height) cumulative function.
+     *
+     * @return a flat cumulative function
+     */
     public static CumulFunction flat() {
-<span class="fc" id="L1021">        return new org.maxicp.modeling.algebra.scheduling.FlatCumulFunction();</span>
+<span class="fc" id="L1143">        return new org.maxicp.modeling.algebra.scheduling.FlatCumulFunction();</span>
     }
 
+    /**
+     * Creates a pulse cumulative function of fixed height for an interval variable.
+     *
+     * @param interval the interval variable
+     * @param height   the pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, int height) {
-<span class="fc" id="L1025">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);</span>
+<span class="fc" id="L1154">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);</span>
     }
 
+    /**
+     * Creates a pulse cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum pulse height
+     * @param hMax     the maximum pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, int hMin, int hMax) {
-<span class="fc" id="L1029">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, hMin, hMax);</span>
+<span class="fc" id="L1166">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, hMin, hMax);</span>
     }
 
+    /**
+     * Creates a pulse cumulative function with variable height.
+     *
+     * @param interval the interval variable
+     * @param height   the integer expression representing the pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, IntExpression height) {
-<span class="nc" id="L1033">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);</span>
+<span class="nc" id="L1177">        return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);</span>
     }
 
+    /**
+     * Creates a cumulative function equal to the sum of the given cumulative functions.
+     *
+     * @param functions the cumulative functions to sum
+     * @return the summed cumulative function
+     */
     public static CumulFunction sum(CumulFunction... functions) {
-<span class="fc" id="L1037">        return new org.maxicp.modeling.algebra.scheduling.SumCumulFunction(functions);</span>
+<span class="fc" id="L1187">        return new org.maxicp.modeling.algebra.scheduling.SumCumulFunction(functions);</span>
     }
 
+    /**
+     * Creates a cumulative function equal to {@code left - right}.
+     *
+     * @param left  the left-hand side cumulative function
+     * @param right the right-hand side cumulative function
+     * @return the difference cumulative function
+     */
     public static CumulFunction minus(CumulFunction left, CumulFunction right) {
-<span class="nc" id="L1041">        return new org.maxicp.modeling.algebra.scheduling.MinusCumulFunction(left, right);</span>
+<span class="nc" id="L1198">        return new org.maxicp.modeling.algebra.scheduling.MinusCumulFunction(left, right);</span>
     }
 
+    /**
+     * Creates a step-at-end cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum step height
+     * @param hMax     the maximum step height
+     * @return a step-at-end cumulative function
+     */
     public static CumulFunction stepAtEnd(IntervalVar interval, int hMin, int hMax) {
-<span class="fc" id="L1045">        return new org.maxicp.modeling.algebra.scheduling.StepAtEndCumulFunction(interval, hMin, hMax);</span>
+<span class="fc" id="L1210">        return new org.maxicp.modeling.algebra.scheduling.StepAtEndCumulFunction(interval, hMin, hMax);</span>
     }
 
+    /**
+     * Creates a step-at-end cumulative function of fixed height.
+     *
+     * @param interval the interval variable
+     * @param height   the step height
+     * @return a step-at-end cumulative function
+     */
     public static CumulFunction stepAtEnd(IntervalVar interval, int height) {
-<span class="fc" id="L1049">        return stepAtEnd(interval, height, height);</span>
+<span class="fc" id="L1221">        return stepAtEnd(interval, height, height);</span>
     }
 
+    /**
+     * Creates a fixed step cumulative function of height {@code h} starting at time {@code from}.
+     *
+     * @param m    the model dispatcher
+     * @param from the start time of the step
+     * @param h    the step height
+     * @return a step cumulative function
+     */
     public static CumulFunction step(ModelDispatcher m, int from, int h) {
-<span class="fc" id="L1053">        int len = Constants.HORIZON - from;</span>
-<span class="fc" id="L1054">        IntervalVar dummy = new org.maxicp.modeling.symbolic.IntervalVarImpl(</span>
+<span class="fc" id="L1233">        int len = Constants.HORIZON - from;</span>
+<span class="fc" id="L1234">        IntervalVar dummy = new org.maxicp.modeling.symbolic.IntervalVarImpl(</span>
                 m, from, from, Constants.HORIZON, Constants.HORIZON, len, len, true);
-<span class="fc" id="L1056">        return pulse(dummy, h);</span>
+<span class="fc" id="L1236">        return pulse(dummy, h);</span>
     }
 
+    /**
+     * Creates a step-at-start cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum step height
+     * @param hMax     the maximum step height
+     * @return a step-at-start cumulative function
+     */
     public static CumulFunction stepAtStart(IntervalVar interval, int hMin, int hMax) {
-<span class="fc" id="L1060">        return new org.maxicp.modeling.algebra.scheduling.StepAtStartCumulFunction(interval, hMin, hMax);</span>
+<span class="fc" id="L1248">        return new org.maxicp.modeling.algebra.scheduling.StepAtStartCumulFunction(interval, hMin, hMax);</span>
     }
 
+    /**
+     * Creates a step-at-start cumulative function of fixed height.
+     *
+     * @param interval the interval variable
+     * @param height   the step height
+     * @return a step-at-start cumulative function
+     */
     public static CumulFunction stepAtStart(IntervalVar interval, int height) {
-<span class="fc" id="L1064">        return stepAtStart(interval, height, height);</span>
+<span class="fc" id="L1259">        return stepAtStart(interval, height, height);</span>
     }
 
+    /**
+     * Creates a constraint enforcing {@code function &lt;= limit} at all times.
+     *
+     * @param function the cumulative function
+     * @param limit    the maximum allowed resource level
+     * @return a less-or-equal cumulative constraint
+     */
     public static Constraint le(CumulFunction function, int limit) {
-<span class="fc" id="L1068">        return new LessOrEqual(function, limit);</span>
+<span class="fc" id="L1270">        return new LessOrEqual(function, limit);</span>
     }
 
+    /**
+     * Creates a constraint enforcing {@code heightMin &lt;= expression &lt;= heightMax} at all times.
+     *
+     * @param expression the cumulative function
+     * @param heightMin  the minimum allowed resource level
+     * @param heightMax  the maximum allowed resource level
+     * @return an {@link AlwaysIn} constraint
+     */
     public static Constraint alwaysIn(CumulFunction expression, int heightMin, int heightMax) {
-<span class="nc" id="L1072">        return new AlwaysIn(expression, heightMin, heightMax);</span>
+<span class="nc" id="L1282">        return new AlwaysIn(expression, heightMin, heightMax);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

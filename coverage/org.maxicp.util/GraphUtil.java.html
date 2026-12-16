@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GraphUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.util</a> &gt; <span class="el_source">GraphUtil.java</span></div><h1>GraphUtil.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.util;
@@ -13,7 +14,7 @@ import java.util.function.BiConsumer;
 /**
  * Algorithms and Graph interface
  */
-<span class="nc" id="L16">public class GraphUtil {</span>
+<span class="nc" id="L17">public class GraphUtil {</span>
 
     /**
      * Directed graph API
@@ -48,20 +49,20 @@ import java.util.function.BiConsumer;
      * @return a new graph such that every edge is reversed
      */
     public static Graph transpose(Graph graph) {
-<span class="fc" id="L51">        return new Graph() {</span>
+<span class="fc" id="L52">        return new Graph() {</span>
             @Override
             public int n() {
-<span class="nc" id="L54">                return graph.n();</span>
+<span class="nc" id="L55">                return graph.n();</span>
             }
 
             @Override
             public Iterable&lt;Integer&gt; in(int idx) {
-<span class="nc" id="L59">                return graph.out(idx);</span>
+<span class="nc" id="L60">                return graph.out(idx);</span>
             }
 
             @Override
             public Iterable&lt;Integer&gt; out(int idx) {
-<span class="fc" id="L64">                return graph.in(idx);</span>
+<span class="fc" id="L65">                return graph.in(idx);</span>
             }
         };
     }
@@ -76,62 +77,62 @@ import java.util.function.BiConsumer;
      */
     public static int[] stronglyConnectedComponents(Graph graph) {
         //Compute the suffix order
-<span class="fc" id="L79">        Stack&lt;Integer&gt; firstOrder = new Stack&lt;&gt;();</span>
-<span class="fc" id="L80">        int[] visited = new int[graph.n()];</span>
-<span class="fc" id="L81">        Arrays.fill(visited, 0);</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; graph.n(); i++) {</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (visited[i] == 0) {</span>
-<span class="fc" id="L84">                dfsNode(graph, (suffix, b) -&gt; {</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">                    if (suffix) firstOrder.push(b);</span>
-<span class="fc" id="L86">                }, visited, i);</span>
+<span class="fc" id="L80">        Stack&lt;Integer&gt; firstOrder = new Stack&lt;&gt;();</span>
+<span class="fc" id="L81">        int[] visited = new int[graph.n()];</span>
+<span class="fc" id="L82">        Arrays.fill(visited, 0);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; graph.n(); i++) {</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (visited[i] == 0) {</span>
+<span class="fc" id="L85">                dfsNode(graph, (suffix, b) -&gt; {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                    if (suffix) firstOrder.push(b);</span>
+<span class="fc" id="L87">                }, visited, i);</span>
             }
         }
 
         //Reverse the order, and do the dfs of the transposed graph
-<span class="fc" id="L91">        Arrays.fill(visited, 0);</span>
-<span class="fc" id="L92">        int[] scc = new int[graph.n()];</span>
-<span class="fc" id="L93">        AtomicInteger cpt = new AtomicInteger(0);</span>
-<span class="fc" id="L94">        Graph tranposed = GraphUtil.transpose(graph);</span>
+<span class="fc" id="L92">        Arrays.fill(visited, 0);</span>
+<span class="fc" id="L93">        int[] scc = new int[graph.n()];</span>
+<span class="fc" id="L94">        AtomicInteger cpt = new AtomicInteger(0);</span>
+<span class="fc" id="L95">        Graph tranposed = GraphUtil.transpose(graph);</span>
 
-<span class="fc bfc" id="L96" title="All 2 branches covered.">        while (!firstOrder.empty()) {</span>
-<span class="fc" id="L97">            int next = firstOrder.pop();</span>
-<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (visited[next] == 0) {</span>
-<span class="fc" id="L99">                cpt.incrementAndGet();</span>
-<span class="fc" id="L100">                dfsNode(tranposed, (suffix, x) -&gt; {</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">                    if (!suffix) scc[x] = cpt.get();</span>
-<span class="fc" id="L102">                }, visited, next);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        while (!firstOrder.empty()) {</span>
+<span class="fc" id="L98">            int next = firstOrder.pop();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (visited[next] == 0) {</span>
+<span class="fc" id="L100">                cpt.incrementAndGet();</span>
+<span class="fc" id="L101">                dfsNode(tranposed, (suffix, x) -&gt; {</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                    if (!suffix) scc[x] = cpt.get();</span>
+<span class="fc" id="L103">                }, visited, next);</span>
             }
-<span class="fc" id="L104">        }</span>
-<span class="fc" id="L105">        return scc;</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">        return scc;</span>
     }
 
     private static void dfsNode(Graph graph, BiConsumer&lt;Boolean, Integer&gt; action, int[] visited, int start) {
-<span class="fc" id="L109">        Stack&lt;Integer&gt; todo = new Stack&lt;&gt;();</span>
-<span class="fc" id="L110">        todo.add(start);</span>
+<span class="fc" id="L110">        Stack&lt;Integer&gt; todo = new Stack&lt;&gt;();</span>
+<span class="fc" id="L111">        todo.add(start);</span>
 
         // seen = 1
         // visited = 2
         // closed = 3
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        while (!todo.isEmpty()) {</span>
-<span class="fc" id="L116">            int cur = todo.peek();</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (visited[cur] == 0) {</span>
-<span class="fc" id="L118">                visited[cur] = 1; //seen</span>
-<span class="fc" id="L119">                action.accept(false, cur);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (int next : graph.out(cur)) {</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">                    if (visited[next] == 0) {</span>
-<span class="fc" id="L122">                        todo.add(next);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        while (!todo.isEmpty()) {</span>
+<span class="fc" id="L117">            int cur = todo.peek();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (visited[cur] == 0) {</span>
+<span class="fc" id="L119">                visited[cur] = 1; //seen</span>
+<span class="fc" id="L120">                action.accept(false, cur);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                for (int next : graph.out(cur)) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                    if (visited[next] == 0) {</span>
+<span class="fc" id="L123">                        todo.add(next);</span>
                     }
-<span class="fc" id="L124">                }</span>
-<span class="fc" id="L125">                visited[cur] = 2; //visited</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">            } else if (visited[cur] == 2) {</span>
-<span class="fc" id="L127">                action.accept(true, cur);</span>
-<span class="fc" id="L128">                visited[cur] = 3; //closed</span>
-<span class="fc" id="L129">                todo.pop();</span>
+<span class="fc" id="L125">                }</span>
+<span class="fc" id="L126">                visited[cur] = 2; //visited</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            } else if (visited[cur] == 2) {</span>
+<span class="fc" id="L128">                action.accept(true, cur);</span>
+<span class="fc" id="L129">                visited[cur] = 3; //closed</span>
+<span class="fc" id="L130">                todo.pop();</span>
             }
             else
-<span class="fc" id="L132">                todo.pop();</span>
-<span class="fc" id="L133">        }</span>
-<span class="fc" id="L134">    }</span>
+<span class="fc" id="L133">                todo.pop();</span>
+<span class="fc" id="L134">        }</span>
+<span class="fc" id="L135">    }</span>
 
     /**
      * Checks if a path exists between start and end
@@ -141,10 +142,10 @@ import java.util.function.BiConsumer;
      * @return true if a directed path from start to end exists, false otherwise
      */
     public static boolean pathExists(Graph graph, int start, int end) {
-<span class="fc" id="L144">        int[] visited = new int[graph.n()];</span>
-<span class="fc" id="L145">        Arrays.fill(visited, 0);</span>
-<span class="fc" id="L146">        dfsNode(graph,(v,n) -&gt; {},visited,start);</span>
-<span class="fc bfc" id="L147" title="All 2 branches covered.">        return visited[end] != 0;</span>
+<span class="fc" id="L145">        int[] visited = new int[graph.n()];</span>
+<span class="fc" id="L146">        Arrays.fill(visited, 0);</span>
+<span class="fc" id="L147">        dfsNode(graph,(v,n) -&gt; {},visited,start);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        return visited[end] != 0;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

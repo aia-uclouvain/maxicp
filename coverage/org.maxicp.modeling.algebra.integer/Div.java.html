@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Div.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">Div.java</span></div><h1>Div.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.algebra.integer;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Div.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.algebra.integer</a> &gt; <span class="el_source">Div.java</span></div><h1>Div.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.algebra.integer;
 
 import org.maxicp.modeling.algebra.Expression;
 import org.maxicp.modeling.algebra.NonLeafExpressionNode;
@@ -14,123 +20,123 @@ import java.util.function.Function;
  * @param x
  * @param y
  */
-<span class="fc" id="L17">public record Div(IntExpression x, IntExpression y) implements SymbolicIntExpression, NonLeafExpressionNode {</span>
+<span class="fc" id="L23">public record Div(IntExpression x, IntExpression y) implements SymbolicIntExpression, NonLeafExpressionNode {</span>
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="fc" id="L21">        return List.of(x,y);</span>
+<span class="fc" id="L27">        return List.of(x,y);</span>
     }
 
     @Override
     public Div mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="fc" id="L26">        return new Div((IntExpression) f.apply(x), (IntExpression) f.apply(y));</span>
+<span class="fc" id="L32">        return new Div((IntExpression) f.apply(x), (IntExpression) f.apply(y));</span>
     }
 
     @Override
     public int defaultEvaluate() throws VariableNotFixedException {
-<span class="fc" id="L31">        return x.evaluate() / y.evaluate();</span>
+<span class="fc" id="L37">        return x.evaluate() / y.evaluate();</span>
     }
 
     private static int safeDiv(int a, int b) {
-<span class="pc bpc" id="L35" title="3 of 4 branches missed.">        if (a == Integer.MIN_VALUE &amp;&amp; b == -1) {</span>
-<span class="nc" id="L36">            return Integer.MAX_VALUE;</span>
+<span class="pc bpc" id="L41" title="3 of 4 branches missed.">        if (a == Integer.MIN_VALUE &amp;&amp; b == -1) {</span>
+<span class="nc" id="L42">            return Integer.MAX_VALUE;</span>
         }
-<span class="fc" id="L38">        return a / b; // Java truncates toward 0</span>
+<span class="fc" id="L44">        return a / b; // Java truncates toward 0</span>
     }
 
     @Override
     public int defaultMin() {
-<span class="fc" id="L43">        int xmin = x.min();</span>
-<span class="fc" id="L44">        int xmax = x.max();</span>
-<span class="fc" id="L45">        int ymin = y.min();</span>
-<span class="fc" id="L46">        int ymax = y.max();</span>
+<span class="fc" id="L49">        int xmin = x.min();</span>
+<span class="fc" id="L50">        int xmax = x.max();</span>
+<span class="fc" id="L51">        int ymin = y.min();</span>
+<span class="fc" id="L52">        int ymax = y.max();</span>
 
-<span class="fc" id="L48">        int min = Integer.MAX_VALUE;</span>
+<span class="fc" id="L54">        int min = Integer.MAX_VALUE;</span>
 
         // Case 1: y entirely negative
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (ymax &lt; 0) {</span>
-<span class="fc" id="L52">            min = Math.min(min, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L53">            min = Math.min(min, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L54">            min = Math.min(min, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L55">            min = Math.min(min, safeDiv(xmax, ymax));</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (ymax &lt; 0) {</span>
+<span class="fc" id="L58">            min = Math.min(min, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L59">            min = Math.min(min, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L60">            min = Math.min(min, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L61">            min = Math.min(min, safeDiv(xmax, ymax));</span>
         }
         // Case 2: y entirely positive
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        else if (ymin &gt; 0) {</span>
-<span class="fc" id="L59">            min = Math.min(min, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L60">            min = Math.min(min, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L61">            min = Math.min(min, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L62">            min = Math.min(min, safeDiv(xmax, ymax));</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        else if (ymin &gt; 0) {</span>
+<span class="fc" id="L65">            min = Math.min(min, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L66">            min = Math.min(min, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L67">            min = Math.min(min, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L68">            min = Math.min(min, safeDiv(xmax, ymax));</span>
         }
         // Case 3: y spans zero → split
         else {
             // negative part [ymin, -1]
-<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (ymin &lt;= -1) {</span>
-<span class="fc" id="L68">                min = Math.min(min, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L69">                min = Math.min(min, safeDiv(xmin, -1));</span>
-<span class="fc" id="L70">                min = Math.min(min, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L71">                min = Math.min(min, safeDiv(xmax, -1));</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            if (ymin &lt;= -1) {</span>
+<span class="fc" id="L74">                min = Math.min(min, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L75">                min = Math.min(min, safeDiv(xmin, -1));</span>
+<span class="fc" id="L76">                min = Math.min(min, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L77">                min = Math.min(min, safeDiv(xmax, -1));</span>
             }
 
             // positive part [1, ymax]
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if (ymax &gt;= 1) {</span>
-<span class="fc" id="L76">                min = Math.min(min, safeDiv(xmin, 1));</span>
-<span class="fc" id="L77">                min = Math.min(min, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L78">                min = Math.min(min, safeDiv(xmax, 1));</span>
-<span class="fc" id="L79">                min = Math.min(min, safeDiv(xmax, ymax));</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (ymax &gt;= 1) {</span>
+<span class="fc" id="L82">                min = Math.min(min, safeDiv(xmin, 1));</span>
+<span class="fc" id="L83">                min = Math.min(min, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L84">                min = Math.min(min, safeDiv(xmax, 1));</span>
+<span class="fc" id="L85">                min = Math.min(min, safeDiv(xmax, ymax));</span>
             }
         }
 
-<span class="fc" id="L83">        return min;</span>
+<span class="fc" id="L89">        return min;</span>
     }
 
     @Override
     public int defaultMax() {
-<span class="fc" id="L88">        int xmin = x.min();</span>
-<span class="fc" id="L89">        int xmax = x.max();</span>
-<span class="fc" id="L90">        int ymin = y.min();</span>
-<span class="fc" id="L91">        int ymax = y.max();</span>
+<span class="fc" id="L94">        int xmin = x.min();</span>
+<span class="fc" id="L95">        int xmax = x.max();</span>
+<span class="fc" id="L96">        int ymin = y.min();</span>
+<span class="fc" id="L97">        int ymax = y.max();</span>
 
-<span class="fc" id="L93">        int max = Integer.MIN_VALUE;</span>
+<span class="fc" id="L99">        int max = Integer.MIN_VALUE;</span>
 
         // Case 1: y entirely negative
-<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (ymax &lt; 0) {</span>
-<span class="fc" id="L97">            max = Math.max(max, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L98">            max = Math.max(max, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L99">            max = Math.max(max, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L100">            max = Math.max(max, safeDiv(xmax, ymax));</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (ymax &lt; 0) {</span>
+<span class="fc" id="L103">            max = Math.max(max, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L104">            max = Math.max(max, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L105">            max = Math.max(max, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L106">            max = Math.max(max, safeDiv(xmax, ymax));</span>
         }
         // Case 2: y entirely positive
-<span class="fc bfc" id="L103" title="All 2 branches covered.">        else if (ymin &gt; 0) {</span>
-<span class="fc" id="L104">            max = Math.max(max, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L105">            max = Math.max(max, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L106">            max = Math.max(max, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L107">            max = Math.max(max, safeDiv(xmax, ymax));</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        else if (ymin &gt; 0) {</span>
+<span class="fc" id="L110">            max = Math.max(max, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L111">            max = Math.max(max, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L112">            max = Math.max(max, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L113">            max = Math.max(max, safeDiv(xmax, ymax));</span>
         }
         // Case 3: y spans zero → split
         else {
             // negative part [ymin, -1]
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (ymin &lt;= -1) {</span>
-<span class="fc" id="L113">                max = Math.max(max, safeDiv(xmin, ymin));</span>
-<span class="fc" id="L114">                max = Math.max(max, safeDiv(xmin, -1));</span>
-<span class="fc" id="L115">                max = Math.max(max, safeDiv(xmax, ymin));</span>
-<span class="fc" id="L116">                max = Math.max(max, safeDiv(xmax, -1));</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if (ymin &lt;= -1) {</span>
+<span class="fc" id="L119">                max = Math.max(max, safeDiv(xmin, ymin));</span>
+<span class="fc" id="L120">                max = Math.max(max, safeDiv(xmin, -1));</span>
+<span class="fc" id="L121">                max = Math.max(max, safeDiv(xmax, ymin));</span>
+<span class="fc" id="L122">                max = Math.max(max, safeDiv(xmax, -1));</span>
             }
 
             // positive part [1, ymax]
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            if (ymax &gt;= 1) {</span>
-<span class="fc" id="L121">                max = Math.max(max, safeDiv(xmin, 1));</span>
-<span class="fc" id="L122">                max = Math.max(max, safeDiv(xmin, ymax));</span>
-<span class="fc" id="L123">                max = Math.max(max, safeDiv(xmax, 1));</span>
-<span class="fc" id="L124">                max = Math.max(max, safeDiv(xmax, ymax));</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (ymax &gt;= 1) {</span>
+<span class="fc" id="L127">                max = Math.max(max, safeDiv(xmin, 1));</span>
+<span class="fc" id="L128">                max = Math.max(max, safeDiv(xmin, ymax));</span>
+<span class="fc" id="L129">                max = Math.max(max, safeDiv(xmax, 1));</span>
+<span class="fc" id="L130">                max = Math.max(max, safeDiv(xmax, ymax));</span>
             }
         }
 
-<span class="fc" id="L128">        return max;</span>
+<span class="fc" id="L134">        return max;</span>
     }
 
     @Override
     public String toString() {
-<span class="nc" id="L133">        return show();</span>
+<span class="nc" id="L139">        return show();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

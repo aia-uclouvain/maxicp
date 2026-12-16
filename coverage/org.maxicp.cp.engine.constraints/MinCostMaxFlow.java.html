@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinCostMaxFlow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">MinCostMaxFlow.java</span></div><h1>MinCostMaxFlow.java</h1><pre class="source lang-java linenums">package org.maxicp.cp.engine.constraints;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinCostMaxFlow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">MinCostMaxFlow.java</span></div><h1>MinCostMaxFlow.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.cp.engine.constraints;
 
 import java.util.Arrays;
 
@@ -21,14 +27,14 @@ public class MinCostMaxFlow {
     private final int[] dad;
     private final int[] dist, pi;
 
-<span class="fc" id="L24">    private final int INF</span>
+<span class="fc" id="L30">    private final int INF</span>
             = Integer.MAX_VALUE;
     private final int H;
 
     private int totalCost;
     private int totalFlow;
 
-<span class="fc" id="L31">    private final int[] result= new int[2];</span>
+<span class="fc" id="L37">    private final int[] result= new int[2];</span>
 
 
 
@@ -38,26 +44,26 @@ public class MinCostMaxFlow {
      * @param H        the maximum cost bound
      * @param numNodes the total number of nodes in the flow network
      */
-<span class="fc" id="L41">    public MinCostMaxFlow(int H, int numNodes) {</span>
-<span class="fc" id="L42">        this.numNodes = numNodes;</span>
-<span class="fc" id="L43">        this.H = H;</span>
+<span class="fc" id="L47">    public MinCostMaxFlow(int H, int numNodes) {</span>
+<span class="fc" id="L48">        this.numNodes = numNodes;</span>
+<span class="fc" id="L49">        this.H = H;</span>
 
-<span class="fc" id="L45">        this.found = new boolean[numNodes];</span>
-<span class="fc" id="L46">        this.flow = new int[numNodes][numNodes];</span>
-<span class="fc" id="L47">        this.dist = new int[numNodes + 1];</span>
-<span class="fc" id="L48">        this.dad = new int[numNodes];</span>
-<span class="fc" id="L49">        this.pi = new int[numNodes];</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L51">        this.found = new boolean[numNodes];</span>
+<span class="fc" id="L52">        this.flow = new int[numNodes][numNodes];</span>
+<span class="fc" id="L53">        this.dist = new int[numNodes + 1];</span>
+<span class="fc" id="L54">        this.dad = new int[numNodes];</span>
+<span class="fc" id="L55">        this.pi = new int[numNodes];</span>
+<span class="fc" id="L56">    }</span>
 
     public boolean run(int source, int dest, int[][] capMaxNetworkFlow, int[][] costNetworkFlow) {
-<span class="fc" id="L53">        this.cost = costNetworkFlow;</span>
-<span class="fc" id="L54">        this.capMax = capMaxNetworkFlow;</span>
-<span class="fc" id="L55">        getMaxFlowByMaxCapacity(source, dest, numNodes);</span>
+<span class="fc" id="L59">        this.cost = costNetworkFlow;</span>
+<span class="fc" id="L60">        this.capMax = capMaxNetworkFlow;</span>
+<span class="fc" id="L61">        getMaxFlowByMaxCapacity(source, dest, numNodes);</span>
 
-<span class="fc" id="L57">        totalFlow = result[0];</span>
-<span class="fc" id="L58">        totalCost = result[1];</span>
+<span class="fc" id="L63">        totalFlow = result[0];</span>
+<span class="fc" id="L64">        totalCost = result[1];</span>
 
-<span class="fc" id="L60">        return true;</span>
+<span class="fc" id="L66">        return true;</span>
     }
 
 
@@ -65,94 +71,94 @@ public class MinCostMaxFlow {
     // have a flow from the src to sink
     private boolean searchByMaxCapacity(int source, int dest) {
         // Initialise found[] to false
-<span class="fc" id="L68">        Arrays.fill(found, false);</span>
+<span class="fc" id="L74">        Arrays.fill(found, false);</span>
 
         // Initialise the dist[] to INF
-<span class="fc" id="L71">        Arrays.fill(dist, INF);</span>
+<span class="fc" id="L77">        Arrays.fill(dist, INF);</span>
 
         // Distance from the source node
-<span class="fc" id="L74">        dist[source] = 0;</span>
+<span class="fc" id="L80">        dist[source] = 0;</span>
 
         // Iterate until src reaches N
-<span class="fc bfc" id="L77" title="All 2 branches covered.">        while (source != numNodes) {</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        while (source != numNodes) {</span>
 
-<span class="fc" id="L79">            int best = numNodes;</span>
-<span class="fc" id="L80">            found[source] = true;</span>
+<span class="fc" id="L85">            int best = numNodes;</span>
+<span class="fc" id="L86">            found[source] = true;</span>
 
-<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (int k = 0; k &lt; numNodes; k++) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int k = 0; k &lt; numNodes; k++) {</span>
 
                 // If already found
-<span class="fc bfc" id="L85" title="All 2 branches covered.">                if (found[k])</span>
-<span class="fc" id="L86">                    continue;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                if (found[k])</span>
+<span class="fc" id="L92">                    continue;</span>
 
                 // Evaluate while flow
                 // is still in supply
-<span class="fc bfc" id="L90" title="All 2 branches covered.">                if (flow[k][source] != 0) {</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                if (flow[k][source] != 0) {</span>
 
                     // Obtain the total value
-<span class="fc" id="L93">                    int val</span>
+<span class="fc" id="L99">                    int val</span>
                             = (int) (dist[source] + pi[source]
                             - pi[k] - cost[k][source]);
 
                     // If dist[k] is &gt; minimum value
-<span class="fc bfc" id="L98" title="All 2 branches covered.">                    if (dist[k] &gt; val) {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                    if (dist[k] &gt; val) {</span>
 
                         // Update
-<span class="fc" id="L101">                        dist[k] = val;</span>
-<span class="fc" id="L102">                        dad[k] = source;</span>
+<span class="fc" id="L107">                        dist[k] = val;</span>
+<span class="fc" id="L108">                        dad[k] = source;</span>
                     }
                 }
 
-<span class="fc bfc" id="L106" title="All 2 branches covered.">                if (flow[source][k] &lt; capMax[source][k]) {</span>
-<span class="fc" id="L107">                    int val = (int) (dist[source] + pi[source]</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (flow[source][k] &lt; capMax[source][k]) {</span>
+<span class="fc" id="L113">                    int val = (int) (dist[source] + pi[source]</span>
                             - pi[k] + cost[source][k]);
 
                     // If dist[k] is &gt; minimum value
-<span class="fc bfc" id="L111" title="All 2 branches covered.">                    if (dist[k] &gt; val) {</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                    if (dist[k] &gt; val) {</span>
 
                         // Update
-<span class="fc" id="L114">                        dist[k] = val;</span>
-<span class="fc" id="L115">                        dad[k] = source;</span>
+<span class="fc" id="L120">                        dist[k] = val;</span>
+<span class="fc" id="L121">                        dad[k] = source;</span>
                     }
                 }
 
-<span class="fc bfc" id="L119" title="All 2 branches covered.">                if (dist[k] &lt; dist[best])</span>
-<span class="fc" id="L120">                    best = k;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (dist[k] &lt; dist[best])</span>
+<span class="fc" id="L126">                    best = k;</span>
             }
 
             // Update src to best for
             // next iteration
-<span class="fc" id="L125">            source = best;</span>
-<span class="fc" id="L126">        }</span>
+<span class="fc" id="L131">            source = best;</span>
+<span class="fc" id="L132">        }</span>
 
-<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int k = 0; k &lt; numNodes; k++)</span>
-<span class="fc" id="L129">            pi[k]</span>
-<span class="fc" id="L130">                    = Math.min(pi[k] + dist[k],</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int k = 0; k &lt; numNodes; k++)</span>
+<span class="fc" id="L135">            pi[k]</span>
+<span class="fc" id="L136">                    = Math.min(pi[k] + dist[k],</span>
                     INF);
 
         // Return the value obtained at sink
-<span class="fc" id="L134">        return found[dest];</span>
+<span class="fc" id="L140">        return found[dest];</span>
     }
 
     // Function to obtain the maximum Flow
     private void getMaxFlowByMaxCapacity(int source, int dest, int maxFlowAuthorized) {
-<span class="fc" id="L139">        Arrays.fill(found, false);</span>
-<span class="fc" id="L140">        Arrays.fill(dist, 0);</span>
-<span class="fc" id="L141">        Arrays.fill(dad, 0);</span>
-<span class="fc" id="L142">        Arrays.fill(pi, 0);</span>
+<span class="fc" id="L145">        Arrays.fill(found, false);</span>
+<span class="fc" id="L146">        Arrays.fill(dist, 0);</span>
+<span class="fc" id="L147">        Arrays.fill(dad, 0);</span>
+<span class="fc" id="L148">        Arrays.fill(pi, 0);</span>
 
-<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (int k = 0; k &lt; numNodes; k++) {</span>
-<span class="fc" id="L145">            Arrays.fill(flow[k], 0);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (int k = 0; k &lt; numNodes; k++) {</span>
+<span class="fc" id="L151">            Arrays.fill(flow[k], 0);</span>
         }
 
 
-<span class="fc" id="L149">        int totflow = 0, totcost = 0;</span>
+<span class="fc" id="L155">        int totflow = 0, totcost = 0;</span>
 
         // If a path exist from src to sink
-<span class="fc bfc" id="L152" title="All 2 branches covered.">        while (searchByMaxCapacity(source, dest)) {</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        while (searchByMaxCapacity(source, dest)) {</span>
 
             // Set the default amount
-<span class="fc" id="L155">            int amt = 1; //INF;</span>
+<span class="fc" id="L161">            int amt = 1; //INF;</span>
 //            for (int x = dest; x != source; x = dad[x])
 //
 //                amt = Math.min(amt,
@@ -161,39 +167,39 @@ public class MinCostMaxFlow {
 //                                : capMax[dad[x]][x]
 //                                - flow[dad[x]][x]);
 
-<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (int x = dest; x != source; x = dad[x]) {</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            for (int x = dest; x != source; x = dad[x]) {</span>
 
-<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (flow[x][dad[x]] != 0) {</span>
-<span class="fc" id="L167">                    flow[x][dad[x]] -= amt;</span>
-<span class="fc" id="L168">                    totcost -= amt * cost[x][dad[x]];</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                if (flow[x][dad[x]] != 0) {</span>
+<span class="fc" id="L173">                    flow[x][dad[x]] -= amt;</span>
+<span class="fc" id="L174">                    totcost -= amt * cost[x][dad[x]];</span>
                 } else {
-<span class="fc" id="L170">                    flow[dad[x]][x] += amt;</span>
-<span class="fc" id="L171">                    totcost += amt * cost[dad[x]][x];</span>
+<span class="fc" id="L176">                    flow[dad[x]][x] += amt;</span>
+<span class="fc" id="L177">                    totcost += amt * cost[dad[x]][x];</span>
                 }
             }
-<span class="fc" id="L174">            totflow += amt;</span>
+<span class="fc" id="L180">            totflow += amt;</span>
 
-<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (totflow == maxFlowAuthorized) {</span>
-<span class="nc" id="L177">                break;</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">            if (totflow == maxFlowAuthorized) {</span>
+<span class="nc" id="L183">                break;</span>
             }
-<span class="fc" id="L179">        }</span>
+<span class="fc" id="L185">        }</span>
 
         // Return pair total cost and sink
-<span class="fc" id="L182">        result[0] = totflow;</span>
-<span class="fc" id="L183">        result[1] = totcost;</span>
+<span class="fc" id="L188">        result[0] = totflow;</span>
+<span class="fc" id="L189">        result[1] = totcost;</span>
 //        return result;
-<span class="fc" id="L185">    }</span>
+<span class="fc" id="L191">    }</span>
 
     public int getTotalCost() {
-<span class="fc" id="L188">        return totalCost;</span>
+<span class="fc" id="L194">        return totalCost;</span>
     }
 
     public int getTotalFlow() {
-<span class="fc" id="L192">        return totalFlow;</span>
+<span class="fc" id="L198">        return totalFlow;</span>
     }
 
     public int[][] getFlow() {
-<span class="fc" id="L196">        return flow;</span>
+<span class="fc" id="L202">        return flow;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

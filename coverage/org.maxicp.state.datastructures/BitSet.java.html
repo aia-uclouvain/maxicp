@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BitSet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.state.datastructures</a> &gt; <span class="el_source">BitSet.java</span></div><h1>BitSet.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.state.datastructures;
@@ -19,10 +20,10 @@ public class BitSet {
      * Initializes a bit-set.
      * All the bits are initially unset. The set it represents is thus empty.
      */
-<span class="fc" id="L22">    public BitSet(int nWords) {</span>
-<span class="fc" id="L23">        words = new long[nWords];</span>
-<span class="fc" id="L24">        nbWords = nWords;</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L23">    public BitSet(int nWords) {</span>
+<span class="fc" id="L24">        words = new long[nWords];</span>
+<span class="fc" id="L25">        nbWords = nWords;</span>
+<span class="fc" id="L26">    }</span>
 
     /**
      * Copy a bitset.
@@ -31,8 +32,8 @@ public class BitSet {
      * @param anotherBitSet bitset to be copied
      */
     public BitSet(BitSet anotherBitSet) {
-<span class="fc" id="L34">        this(anotherBitSet,false);</span>
-<span class="fc" id="L35">    }</span>
+<span class="fc" id="L35">        this(anotherBitSet,false);</span>
+<span class="fc" id="L36">    }</span>
 
     /**
      * Copy or share a bitset.
@@ -41,10 +42,10 @@ public class BitSet {
      * @param anotherBitSet bitset to be copied/shared
      * @param shared true if the internal representation is meant to be shared between multiple bitsets
      */
-<span class="fc" id="L44">    public BitSet(BitSet anotherBitSet, boolean shared) {</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        words = shared ? anotherBitSet.words : anotherBitSet.words.clone();</span>
-<span class="fc" id="L46">        nbWords = anotherBitSet.nbWords;</span>
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L45">    public BitSet(BitSet anotherBitSet, boolean shared) {</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        words = shared ? anotherBitSet.words : anotherBitSet.words.clone();</span>
+<span class="fc" id="L47">        nbWords = anotherBitSet.nbWords;</span>
+<span class="fc" id="L48">    }</span>
 
     /**
      * Set the ith bit up (value 1).
@@ -52,8 +53,8 @@ public class BitSet {
      * @param i the bit to set
      */
     public void set(int i) {
-<span class="fc" id="L55">        words[i &gt;&gt;&gt; 6] |= 1L &lt;&lt; i; // &lt;&lt; is a cyclic shift, (1L &lt;&lt; 64) == 1L</span>
-<span class="fc" id="L56">    }</span>
+<span class="fc" id="L56">        words[i &gt;&gt;&gt; 6] |= 1L &lt;&lt; i; // &lt;&lt; is a cyclic shift, (1L &lt;&lt; 64) == 1L</span>
+<span class="fc" id="L57">    }</span>
 
     /**
      * Set the ith bit down (value 0).
@@ -61,15 +62,15 @@ public class BitSet {
      * @param i the bit to set
      */
     public void unset(int i) {
-<span class="fc" id="L64">        words[i &gt;&gt;&gt; 6] &amp;= ~(1L &lt;&lt; i);</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc" id="L65">        words[i &gt;&gt;&gt; 6] &amp;= ~(1L &lt;&lt; i);</span>
+<span class="fc" id="L66">    }</span>
 
     /**
      * Unset all the bits
      */
     public void clear() {
-<span class="fc" id="L71">        Arrays.fill(words, 0L);</span>
-<span class="fc" id="L72">    }</span>
+<span class="fc" id="L72">        Arrays.fill(words, 0L);</span>
+<span class="fc" id="L73">    }</span>
 
     /**
      * Makes the union with another bit-set but
@@ -78,10 +79,10 @@ public class BitSet {
      * @param other the other bit-set to make the union with
      */
     public void union(BitSet other) {
-<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
-<span class="fc" id="L82">            words[i] |= other.words[i];</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
+<span class="fc" id="L83">            words[i] |= other.words[i];</span>
         }
-<span class="fc" id="L84">    }</span>
+<span class="fc" id="L85">    }</span>
 
     /**
      * Makes the intersection with another bit-set but
@@ -90,24 +91,24 @@ public class BitSet {
      * @param other the other bit-set to make the intersection with
      */
     public void intersect(BitSet other) {
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
-<span class="fc" id="L94">            words[i] &amp;= other.words[i];</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
+<span class="fc" id="L95">            words[i] &amp;= other.words[i];</span>
         }
-<span class="fc" id="L96">    }</span>
+<span class="fc" id="L97">    }</span>
 
     public void invert() {
-<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
-<span class="fc" id="L100">            words[i] = ~words[i];</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int i = 0; i &lt; words.length; i++) {</span>
+<span class="fc" id="L101">            words[i] = ~words[i];</span>
         }
-<span class="fc" id="L102">    }</span>
+<span class="fc" id="L103">    }</span>
 
     @Override
     public String toString() {
-<span class="fc" id="L106">        String res = &quot;&quot;;</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; nbWords; i++) {</span>
-<span class="fc" id="L108">            res += &quot; w&quot; + words[i] + &quot;=&quot; + Long.toBinaryString(words[i]);</span>
+<span class="fc" id="L107">        String res = &quot;&quot;;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 0; i &lt; nbWords; i++) {</span>
+<span class="fc" id="L109">            res += &quot; w&quot; + words[i] + &quot;=&quot; + Long.toBinaryString(words[i]);</span>
         }
-<span class="fc" id="L110">        return res;</span>
+<span class="fc" id="L111">        return res;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

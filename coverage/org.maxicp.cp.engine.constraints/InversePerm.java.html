@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InversePerm.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">InversePerm.java</span></div><h1>InversePerm.java</h1><pre class="source lang-java linenums">package org.maxicp.cp.engine.constraints;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InversePerm.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints</a> &gt; <span class="el_source">InversePerm.java</span></div><h1>InversePerm.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.cp.engine.constraints;
 
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPIntVar;
@@ -11,7 +17,7 @@ import java.util.Arrays;
  * InversePerm is a constraint that enforces that one permutation is the inverse of another.
  * This means that if x[i] = j, then y[j] = i for all i and j in the domain of the variables.
  */
-<span class="fc" id="L14">public class InversePerm extends AbstractCPConstraint {</span>
+<span class="fc" id="L20">public class InversePerm extends AbstractCPConstraint {</span>
 
     private CPIntVar[] x;
     private CPIntVar[] y;
@@ -27,76 +33,76 @@ import java.util.Arrays;
      * @param y the second array of integer variables representing the inverse permutation
      */
     public InversePerm(CPIntVar[] x, CPIntVar[] y) {
-<span class="fc" id="L30">        super(x[0].getSolver());</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        assert(x.length == y.length);</span>
-<span class="fc" id="L32">        this.x = x;</span>
-<span class="fc" id="L33">        this.y = y;</span>
-<span class="fc" id="L34">        this.values = new int[x.length];</span>
-<span class="fc" id="L35">        this.deltaX = new DeltaCPIntVar[x.length];</span>
-<span class="fc" id="L36">        this.deltaY = new DeltaCPIntVar[y.length];</span>
-<span class="fc" id="L37">    }</span>
+<span class="fc" id="L36">        super(x[0].getSolver());</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        assert(x.length == y.length);</span>
+<span class="fc" id="L38">        this.x = x;</span>
+<span class="fc" id="L39">        this.y = y;</span>
+<span class="fc" id="L40">        this.values = new int[x.length];</span>
+<span class="fc" id="L41">        this.deltaX = new DeltaCPIntVar[x.length];</span>
+<span class="fc" id="L42">        this.deltaY = new DeltaCPIntVar[y.length];</span>
+<span class="fc" id="L43">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L41">        getSolver().post(new AllDifferentDC(x));</span>
-<span class="fc" id="L42">        getSolver().post(new AllDifferentDC(y));</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L44">            x[i].removeBelow(0);</span>
-<span class="fc" id="L45">            x[i].removeAbove(x.length - 1);</span>
-<span class="fc" id="L46">            y[i].removeBelow(0);</span>
-<span class="fc" id="L47">            y[i].removeAbove(y.length - 1);</span>
+<span class="fc" id="L47">        getSolver().post(new AllDifferentDC(x));</span>
+<span class="fc" id="L48">        getSolver().post(new AllDifferentDC(y));</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L50">            x[i].removeBelow(0);</span>
+<span class="fc" id="L51">            x[i].removeAbove(x.length - 1);</span>
+<span class="fc" id="L52">            y[i].removeBelow(0);</span>
+<span class="fc" id="L53">            y[i].removeAbove(y.length - 1);</span>
         }
         // deltas are created once the domains are within the index range
-<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L51">            deltaX[i] = x[i].delta(this);</span>
-<span class="fc" id="L52">            deltaY[i] = y[i].delta(this);</span>
-<span class="fc" id="L53">            x[i].propagateOnDomainChange(this);</span>
-<span class="fc" id="L54">            y[i].propagateOnDomainChange(this);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L57">            deltaX[i] = x[i].delta(this);</span>
+<span class="fc" id="L58">            deltaY[i] = y[i].delta(this);</span>
+<span class="fc" id="L59">            x[i].propagateOnDomainChange(this);</span>
+<span class="fc" id="L60">            y[i].propagateOnDomainChange(this);</span>
         }
         // first filtering
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (x[i].isFixed()) {</span>
-<span class="fc" id="L59">                y[x[i].min()].fix(i);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (x[i].isFixed()) {</span>
+<span class="fc" id="L65">                y[x[i].min()].fix(i);</span>
             } else {
-<span class="fc" id="L61">                int nX = x[i].fillArray(values);</span>
-<span class="fc bfc" id="L62" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">                    if (!y[values[j]].contains(i)) {</span>
-<span class="fc" id="L64">                        x[i].remove(values[j]);</span>
+<span class="fc" id="L67">                int nX = x[i].fillArray(values);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                    if (!y[values[j]].contains(i)) {</span>
+<span class="fc" id="L70">                        x[i].remove(values[j]);</span>
                     }
                 }
             }
-<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (y[i].isFixed()) {</span>
-<span class="fc" id="L69">                x[y[i].min()].fix(i);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (y[i].isFixed()) {</span>
+<span class="fc" id="L75">                x[y[i].min()].fix(i);</span>
             } else {
-<span class="fc" id="L71">                int nY = y[i].fillArray(values);</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">                    if (!x[values[j]].contains(i)) {</span>
-<span class="fc" id="L74">                        y[i].remove(values[j]);</span>
+<span class="fc" id="L77">                int nY = y[i].fillArray(values);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                    if (!x[values[j]].contains(i)) {</span>
+<span class="fc" id="L80">                        y[i].remove(values[j]);</span>
                     }
                 }
             }
         }
 
-<span class="fc" id="L80">        propagate();</span>
-<span class="fc" id="L81">    }</span>
+<span class="fc" id="L86">        propagate();</span>
+<span class="fc" id="L87">    }</span>
 
     @Override
     public void propagate() {
         // filtering based on deltas
-<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (deltaX[i].changed()) {</span>
-<span class="fc" id="L88">                int nX = deltaX[i].fillArray(values);</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
-<span class="fc" id="L90">                    y[values[j]].remove(i);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (deltaX[i].changed()) {</span>
+<span class="fc" id="L94">                int nX = deltaX[i].fillArray(values);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
+<span class="fc" id="L96">                    y[values[j]].remove(i);</span>
                 }
             }
-<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (deltaY[i].changed()) {</span>
-<span class="fc" id="L94">                int nY = deltaY[i].fillArray(values);</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
-<span class="fc" id="L96">                    x[values[j]].remove(i);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (deltaY[i].changed()) {</span>
+<span class="fc" id="L100">                int nY = deltaY[i].fillArray(values);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
+<span class="fc" id="L102">                    x[values[j]].remove(i);</span>
                 }
             }
         }
-<span class="fc" id="L100">    }</span>
+<span class="fc" id="L106">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

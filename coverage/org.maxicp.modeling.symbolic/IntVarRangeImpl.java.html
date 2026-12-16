@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IntVarRangeImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.symbolic</a> &gt; <span class="el_source">IntVarRangeImpl.java</span></div><h1>IntVarRangeImpl.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.modeling.symbolic;
@@ -8,71 +9,71 @@ package org.maxicp.modeling.symbolic;
 import org.maxicp.modeling.ModelProxy;
 import org.maxicp.modeling.algebra.VariableNotFixedException;
 
-<span class="fc" id="L11">public class IntVarRangeImpl implements SymbolicIntVar {</span>
+<span class="fc" id="L12">public class IntVarRangeImpl implements SymbolicIntVar {</span>
 
     private final int min;
     private final int max;
     private final ModelProxy modelProxy;
     private final String id;
 
-<span class="fc" id="L18">    public IntVarRangeImpl(ModelProxy modelProxy, String id, int min, int max) {</span>
-<span class="fc" id="L19">        this.min = min;</span>
-<span class="fc" id="L20">        this.max = max;</span>
-<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        assert min &lt;= max;</span>
-<span class="fc" id="L22">        this.id = id;</span>
-<span class="fc" id="L23">        this.modelProxy = modelProxy;</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L19">    public IntVarRangeImpl(ModelProxy modelProxy, String id, int min, int max) {</span>
+<span class="fc" id="L20">        this.min = min;</span>
+<span class="fc" id="L21">        this.max = max;</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        assert min &lt;= max;</span>
+<span class="fc" id="L23">        this.id = id;</span>
+<span class="fc" id="L24">        this.modelProxy = modelProxy;</span>
+<span class="fc" id="L25">    }</span>
 
     public IntVarRangeImpl(ModelProxy modelProxy, int min, int max) {
-<span class="fc" id="L27">        this(modelProxy, null, min, max);</span>
-<span class="fc" id="L28">    }</span>
+<span class="fc" id="L28">        this(modelProxy, null, min, max);</span>
+<span class="fc" id="L29">    }</span>
 
     @Override
     public int defaultEvaluate() throws VariableNotFixedException {
-<span class="fc bfc" id="L32" title="All 2 branches covered.">        if(defaultMin() == defaultMax()) return defaultMin();</span>
-<span class="fc" id="L33">        throw new VariableNotFixedException();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if(defaultMin() == defaultMax()) return defaultMin();</span>
+<span class="fc" id="L34">        throw new VariableNotFixedException();</span>
     }
 
     @Override
     public int defaultMin() {
-<span class="fc" id="L38">        return this.min;</span>
+<span class="fc" id="L39">        return this.min;</span>
     }
 
     @Override
     public int defaultMax() {
-<span class="fc" id="L43">        return this.max;</span>
+<span class="fc" id="L44">        return this.max;</span>
     }
 
     @Override
     public int defaultSize() {
-<span class="fc" id="L48">        return max-min+1;</span>
+<span class="fc" id="L49">        return max-min+1;</span>
     }
 
     @Override
     public boolean defaultContains(int v) {
-<span class="fc bfc" id="L53" title="All 4 branches covered.">        return min &lt;= v &amp;&amp; v &lt;= max;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        return min &lt;= v &amp;&amp; v &lt;= max;</span>
     }
 
     @Override
     public int defaultFillArray(int[] array) {
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int i = 0; i &lt; defaultSize(); i++)</span>
-<span class="fc" id="L59">            array[i] = min + i;</span>
-<span class="fc" id="L60">        return defaultSize();</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int i = 0; i &lt; defaultSize(); i++)</span>
+<span class="fc" id="L60">            array[i] = min + i;</span>
+<span class="fc" id="L61">        return defaultSize();</span>
     }
 
     @Override
     public String toString() {
-<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (getModelProxy().isConcrete()) {</span>
-<span class="nc" id="L66">            return getModelProxy().getConcreteModel().getConcreteVar(this).toString();</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (getModelProxy().isConcrete()) {</span>
+<span class="nc" id="L67">            return getModelProxy().getConcreteModel().getConcreteVar(this).toString();</span>
         }
-<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if(id != null)</span>
-<span class="nc" id="L69">            return id;</span>
-<span class="fc" id="L70">        return &quot;{&quot;+defaultMin()+&quot;..&quot;+defaultMax()+&quot;}&quot;;</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if(id != null)</span>
+<span class="nc" id="L70">            return id;</span>
+<span class="fc" id="L71">        return &quot;{&quot;+defaultMin()+&quot;..&quot;+defaultMax()+&quot;}&quot;;</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L75">        return modelProxy;</span>
+<span class="fc" id="L76">        return modelProxy;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

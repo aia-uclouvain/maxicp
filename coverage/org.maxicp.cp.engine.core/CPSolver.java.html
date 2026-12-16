@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CPSolver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.core</a> &gt; <span class="el_source">CPSolver.java</span></div><h1>CPSolver.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -14,6 +15,10 @@ import org.maxicp.search.blackbox.BlackBoxSearch;
 import org.maxicp.state.StateManaged;
 import org.maxicp.util.exception.InconsistencyException;
 
+/**
+ * Core Constraint Programming solver interface managing constraint posting,
+ * fix-point propagation, objectives, and reversible state.
+ */
 public interface CPSolver extends StateManaged {
 
     /**
@@ -86,53 +91,67 @@ public interface CPSolver extends StateManaged {
      * Forces the boolean variable to be true and then
      * optionally computes the fix-point.
      *
-     * @param b the variable that must be set to true
+     * @param b               the variable that must be set to true
+     * @param enforceFixPoint whether to compute the fix-point after posting
      */
     void post(CPBoolVar b, boolean enforceFixPoint);
 
     /**
-     * Gives the ModelProxy associated with this CPSolver, if any
+     * Returns the {@link ModelProxy} associated with this {@code CPSolver}, if any.
+     *
+     * @return the associated model proxy, or {@code null} if none
      */
     ModelProxy getModelProxy();
 
     /**
      * Creates a black-box search that automatically discovers the solver's decision variables.
+     *
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch() {
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
-<span class="fc" id="L103">            return md.blackBoxSearch();</span>
-        }
-<span class="nc" id="L105">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
-    }
-
-    /**
-     * Creates a black-box search over the specified integer variables.
-     */
-    default BlackBoxSearch blackBoxSearch(CPIntVar... vars) {
-<span class="nc bnc" id="L112" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
-<span class="nc" id="L113">            return md.blackBoxSearch(vars);</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
+<span class="fc" id="L113">            return md.blackBoxSearch();</span>
         }
 <span class="nc" id="L115">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
     }
 
     /**
+     * Creates a black-box search over the specified integer variables.
+     *
+     * @param vars the integer decision variables
+     * @return a configured {@link BlackBoxSearch} instance
+     */
+    default BlackBoxSearch blackBoxSearch(CPIntVar... vars) {
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
+<span class="nc" id="L126">            return md.blackBoxSearch(vars);</span>
+        }
+<span class="nc" id="L128">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
+    }
+
+    /**
      * Creates a black-box search over the specified interval variables.
+     *
+     * @param intervals the interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch(CPIntervalVar... intervals) {
-<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
-<span class="nc" id="L123">            return md.blackBoxSearch(intervals);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
+<span class="nc" id="L139">            return md.blackBoxSearch(intervals);</span>
         }
-<span class="nc" id="L125">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
+<span class="nc" id="L141">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
     }
 
     /**
      * Creates a black-box search over the specified 2D matrix of interval variables.
+     *
+     * @param intervals the 2D array of interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch(CPIntervalVar[][] intervals) {
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
-<span class="nc" id="L133">            return md.blackBoxSearch(intervals);</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        if (getModelProxy() instanceof ModelDispatcher md) {</span>
+<span class="nc" id="L152">            return md.blackBoxSearch(intervals);</span>
         }
-<span class="nc" id="L135">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
+<span class="nc" id="L154">        throw new UnsupportedOperationException(&quot;BlackBoxSearch requires a ModelDispatcher proxy&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

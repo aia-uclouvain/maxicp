@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>XCallbacksDecomp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.xcsp3</a> &gt; <span class="el_source">XCallbacksDecomp.java</span></div><h1>XCallbacksDecomp.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.xcsp3;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>XCallbacksDecomp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.xcsp3</a> &gt; <span class="el_source">XCallbacksDecomp.java</span></div><h1>XCallbacksDecomp.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.xcsp3;
 
 import org.maxicp.util.exception.NotImplementedException;
 import org.xcsp.common.Condition;
@@ -24,26 +30,26 @@ import java.util.stream.Stream;
  * Taken from the source code of OscaR (the file having been written by the same author)
  */
 public abstract class XCallbacksDecomp implements XCallbacks2 {
-<span class="fc" id="L27">    protected boolean CONVERT_SYMBOLIC = true;</span>
+<span class="fc" id="L33">    protected boolean CONVERT_SYMBOLIC = true;</span>
     protected HashMap&lt;String, Integer&gt; symbolicValues;
     protected ArrayList&lt;String&gt; symbolicValuesReversed;
     protected HashMap&lt;String, XVariables.XVarInteger&gt; symbolicVariables;
 
-<span class="fc" id="L32">    protected String reservedArray = &quot;oscarReserved&quot;;</span>
+<span class="fc" id="L38">    protected String reservedArray = &quot;oscarReserved&quot;;</span>
     protected int currentReservedArrayIdx;
-<span class="fc" id="L34">    public XCallbacksDecomp() {</span>
-<span class="fc" id="L35">        symbolicValues = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L36">        symbolicValuesReversed = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L37">        symbolicVariables = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L38">        currentReservedArrayIdx = 0;</span>
-<span class="fc" id="L39">    }</span>
+<span class="fc" id="L40">    public XCallbacksDecomp() {</span>
+<span class="fc" id="L41">        symbolicValues = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L42">        symbolicValuesReversed = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L43">        symbolicVariables = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L44">        currentReservedArrayIdx = 0;</span>
+<span class="fc" id="L45">    }</span>
 
     /**
      * Generate a variable id that is unique and will not be sent in the solution
      */
     protected String generateReservedArrayIdx() {
-<span class="nc" id="L45">        currentReservedArrayIdx++;</span>
-<span class="nc" id="L46">        return reservedArray + &quot;[&quot; + Integer.toString(currentReservedArrayIdx) + &quot;]&quot;;</span>
+<span class="nc" id="L51">        currentReservedArrayIdx++;</span>
+<span class="nc" id="L52">        return reservedArray + &quot;[&quot; + Integer.toString(currentReservedArrayIdx) + &quot;]&quot;;</span>
     }
 
     /**
@@ -53,29 +59,29 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildVarSymbolic(XVariables.XVarSymbolic x, String[] values) {
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC) {</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC) {</span>
             // map all symbolic values to integer values
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            for(String v: values) {</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">                if(!symbolicValues.containsKey(v)) {</span>
-<span class="fc" id="L60">                    symbolicValuesReversed.add(v);</span>
-<span class="fc" id="L61">                    symbolicValues.put(v, symbolicValues.size());</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for(String v: values) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if(!symbolicValues.containsKey(v)) {</span>
+<span class="fc" id="L66">                    symbolicValuesReversed.add(v);</span>
+<span class="fc" id="L67">                    symbolicValues.put(v, symbolicValues.size());</span>
                 }
             }
 
             // compute the effective domain
-<span class="fc" id="L66">            int[] domain = Arrays.stream(values).mapToInt(v -&gt; symbolicValues.get(v)).toArray();</span>
+<span class="fc" id="L72">            int[] domain = Arrays.stream(values).mapToInt(v -&gt; symbolicValues.get(v)).toArray();</span>
 
             // create a std XVarInteger
-<span class="fc" id="L69">            XVariables.XVarInteger var = (XVariables.XVarInteger)XVariables.XVar.build(x.id, TypeVar.integer, new Domains.Dom(domain));</span>
-<span class="fc" id="L70">            buildVarInteger(var, domain);</span>
+<span class="fc" id="L75">            XVariables.XVarInteger var = (XVariables.XVarInteger)XVariables.XVar.build(x.id, TypeVar.integer, new Domains.Dom(domain));</span>
+<span class="fc" id="L76">            buildVarInteger(var, domain);</span>
 
             // store it for future reference
-<span class="fc" id="L73">            symbolicVariables.put(x.id, var);</span>
-<span class="fc" id="L74">        }</span>
+<span class="fc" id="L79">            symbolicVariables.put(x.id, var);</span>
+<span class="fc" id="L80">        }</span>
         else {
-<span class="nc" id="L76">            unimplementedCase(x.id);</span>
+<span class="nc" id="L82">            unimplementedCase(x.id);</span>
         }
-<span class="fc" id="L78">    }</span>
+<span class="fc" id="L84">    }</span>
 
     /**
      * All Different constraint on Symbolic variables.
@@ -84,11 +90,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrAllDifferent(String id, XVariables.XVarSymbolic[] lists) {
-<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="fc" id="L88">            buildCtrAllDifferent(id, Arrays.stream(lists).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new));</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L94">            buildCtrAllDifferent(id, Arrays.stream(lists).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new));</span>
         else
-<span class="nc" id="L90">            unimplementedCase(id);</span>
-<span class="fc" id="L91">    }</span>
+<span class="nc" id="L96">            unimplementedCase(id);</span>
+<span class="fc" id="L97">    }</span>
 
     /**
      * Extension constraint for Symbolic Variables
@@ -97,29 +103,29 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrExtension(String id, XVariables.XVarSymbolic x, String[] values, boolean positive, Set&lt;Types.TypeFlag&gt; flags) {
-<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="fc" id="L101">            buildCtrExtension(id, symbolicVariables.get(x.id), Arrays.stream(values).mapToInt(i -&gt; symbolicValues.get(i)).toArray(), positive, flags);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L107">            buildCtrExtension(id, symbolicVariables.get(x.id), Arrays.stream(values).mapToInt(i -&gt; symbolicValues.get(i)).toArray(), positive, flags);</span>
         else
-<span class="nc" id="L103">            unimplementedCase(id);</span>
-<span class="fc" id="L104">    }</span>
+<span class="nc" id="L109">            unimplementedCase(id);</span>
+<span class="fc" id="L110">    }</span>
 
     protected XNodeLeaf&lt;XVariables.XVarInteger&gt; convertSymbolicTreeLeaf(XNodeLeaf&lt;XVariables.XVarSymbolic&gt; leaf) {
-<span class="pc bpc" id="L107" title="2 of 4 branches missed.">        if(leaf.type == Types.TypeExpr.VAR &amp;&amp; leaf.value instanceof XVariables.XVarSymbolic)</span>
-<span class="fc" id="L108">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, symbolicVariables.get(((XVariables.XVarSymbolic)leaf.value).id));</span>
-<span class="nc bnc" id="L109" title="All 2 branches missed.">        if(leaf.type == Types.TypeExpr.SYMBOL)</span>
-<span class="nc" id="L110">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.LONG, (long)symbolicValues.get((String)leaf.value));</span>
-<span class="nc" id="L111">        return new XNodeLeaf&lt;&gt;(leaf.getType(), leaf.value);</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">        if(leaf.type == Types.TypeExpr.VAR &amp;&amp; leaf.value instanceof XVariables.XVarSymbolic)</span>
+<span class="fc" id="L114">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, symbolicVariables.get(((XVariables.XVarSymbolic)leaf.value).id));</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        if(leaf.type == Types.TypeExpr.SYMBOL)</span>
+<span class="nc" id="L116">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.LONG, (long)symbolicValues.get((String)leaf.value));</span>
+<span class="nc" id="L117">        return new XNodeLeaf&lt;&gt;(leaf.getType(), leaf.value);</span>
     }
 
     @SuppressWarnings(&quot;unchecked&quot;)
     protected XNodeParent&lt;XVariables.XVarInteger&gt; convertSymbolicTree(XNodeParent&lt;XVariables.XVarSymbolic&gt; syntaxTreeRoot) {
 
-<span class="fc" id="L117">        return new XNodeParent&lt;&gt;(syntaxTreeRoot.type, Arrays.stream(syntaxTreeRoot.sons).map(x -&gt; {</span>
-<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if(x instanceof XNodeParent)</span>
-<span class="nc" id="L119">                return convertSymbolicTree((XNodeParent&lt;XVariables.XVarSymbolic&gt;)x);</span>
+<span class="fc" id="L123">        return new XNodeParent&lt;&gt;(syntaxTreeRoot.type, Arrays.stream(syntaxTreeRoot.sons).map(x -&gt; {</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if(x instanceof XNodeParent)</span>
+<span class="nc" id="L125">                return convertSymbolicTree((XNodeParent&lt;XVariables.XVarSymbolic&gt;)x);</span>
             else
-<span class="fc" id="L121">                return convertSymbolicTreeLeaf((XNodeLeaf&lt;XVariables.XVarSymbolic&gt;)x);</span>
-<span class="fc" id="L122">        }).toArray(XNode[]::new));</span>
+<span class="fc" id="L127">                return convertSymbolicTreeLeaf((XNodeLeaf&lt;XVariables.XVarSymbolic&gt;)x);</span>
+<span class="fc" id="L128">        }).toArray(XNode[]::new));</span>
     }
 
     /**
@@ -129,11 +135,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrIntension(String id, XVariables.XVarSymbolic[] scope, XNodeParent&lt;XVariables.XVarSymbolic&gt; syntaxTreeRoot) {
-<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="fc" id="L133">            buildCtrIntension(id, Arrays.stream(scope).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new), convertSymbolicTree(syntaxTreeRoot));</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L139">            buildCtrIntension(id, Arrays.stream(scope).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new), convertSymbolicTree(syntaxTreeRoot));</span>
         else
-<span class="nc" id="L135">            unimplementedCase(id);</span>
-<span class="fc" id="L136">    }</span>
+<span class="nc" id="L141">            unimplementedCase(id);</span>
+<span class="fc" id="L142">    }</span>
 
     /**
      * Extension constraint for Symbolic Variables
@@ -142,11 +148,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrExtension(String id, XVariables.XVarSymbolic[] list, String[][] tuples, boolean positive, Set&lt;Types.TypeFlag&gt; flags) {
-<span class="fc" id="L145">        buildCtrExtension(id,</span>
-<span class="fc" id="L146">                Arrays.stream(list).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="fc" id="L147">                Arrays.stream(tuples).map(x -&gt; Arrays.stream(x).mapToInt(y -&gt; symbolicValues.get(y)).toArray()).toArray(int[][]::new),</span>
+<span class="fc" id="L151">        buildCtrExtension(id,</span>
+<span class="fc" id="L152">                Arrays.stream(list).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="fc" id="L153">                Arrays.stream(tuples).map(x -&gt; Arrays.stream(x).mapToInt(y -&gt; symbolicValues.get(y)).toArray()).toArray(int[][]::new),</span>
                 positive, flags);
-<span class="fc" id="L149">    }</span>
+<span class="fc" id="L155">    }</span>
 
     /**
      * All Diff Matrix.
@@ -156,38 +162,38 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrAllDifferentMatrix(String id, XVariables.XVarInteger[][] matrix) {
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        for(XVariables.XVarInteger[] line: matrix)</span>
-<span class="fc" id="L160">            this.buildCtrAllDifferent(id, line);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for(XVariables.XVarInteger[] line: matrix)</span>
+<span class="fc" id="L166">            this.buildCtrAllDifferent(id, line);</span>
 
-<span class="fc" id="L162">        IntStream.range(0, matrix[0].length).forEach(i -&gt; buildCtrAllDifferent(id, Arrays.stream(matrix).map(l -&gt; l[i]).toArray(XVariables.XVarInteger[]::new)));</span>
-<span class="fc" id="L163">    }</span>
+<span class="fc" id="L168">        IntStream.range(0, matrix[0].length).forEach(i -&gt; buildCtrAllDifferent(id, Arrays.stream(matrix).map(l -&gt; l[i]).toArray(XVariables.XVarInteger[]::new)));</span>
+<span class="fc" id="L169">    }</span>
 
     /**
      * Compute possible ends for given job starts and lenghts
      */
     protected XVariables.XVarInteger[] buildEndsFromStartAndLength(XVariables.XVarInteger[] starts, XVariables.XVarInteger[] lengths) {
-<span class="nc" id="L169">        XVariables.XVarInteger[] output = new XVariables.XVarInteger[starts.length];</span>
-<span class="nc bnc" id="L170" title="All 2 branches missed.">        for(int i = 0; i &lt; starts.length; i++) {</span>
-<span class="nc" id="L171">            int min = (int)(((Domains.Dom)starts[i].dom).firstValue() + ((Domains.Dom)lengths[i].dom).firstValue());</span>
-<span class="nc" id="L172">            int max = (int)(((Domains.Dom)starts[i].dom).lastValue() + ((Domains.Dom)lengths[i].dom).lastValue());</span>
-<span class="nc" id="L173">            output[i] = (XVariables.XVarInteger)XVariables.XVar.build(generateReservedArrayIdx(), TypeVar.integer, new Domains.Dom(min, max));</span>
-<span class="nc" id="L174">            buildVarInteger(output[i], min, max);</span>
+<span class="nc" id="L175">        XVariables.XVarInteger[] output = new XVariables.XVarInteger[starts.length];</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        for(int i = 0; i &lt; starts.length; i++) {</span>
+<span class="nc" id="L177">            int min = (int)(((Domains.Dom)starts[i].dom).firstValue() + ((Domains.Dom)lengths[i].dom).firstValue());</span>
+<span class="nc" id="L178">            int max = (int)(((Domains.Dom)starts[i].dom).lastValue() + ((Domains.Dom)lengths[i].dom).lastValue());</span>
+<span class="nc" id="L179">            output[i] = (XVariables.XVarInteger)XVariables.XVar.build(generateReservedArrayIdx(), TypeVar.integer, new Domains.Dom(min, max));</span>
+<span class="nc" id="L180">            buildVarInteger(output[i], min, max);</span>
         }
-<span class="nc" id="L176">        return output;</span>
+<span class="nc" id="L182">        return output;</span>
     }
 
     /**
      * Compute possible ends for given job starts and lenghts
      */
     protected XVariables.XVarInteger[] buildEndsFromStartAndLength(XVariables.XVarInteger[] starts, int[] lengths) {
-<span class="nc" id="L183">        XVariables.XVarInteger[] output = new XVariables.XVarInteger[starts.length];</span>
-<span class="nc bnc" id="L184" title="All 2 branches missed.">        for(int i = 0; i &lt; starts.length; i++) {</span>
-<span class="nc" id="L185">            int min = (int)(((Domains.Dom)starts[i].dom).firstValue())+lengths[i];</span>
-<span class="nc" id="L186">            int max = (int)(((Domains.Dom)starts[i].dom).lastValue())+lengths[i];</span>
-<span class="nc" id="L187">            output[i] = (XVariables.XVarInteger)XVariables.XVar.build(generateReservedArrayIdx(), TypeVar.integer, new Domains.Dom(min, max));</span>
-<span class="nc" id="L188">            buildVarInteger(output[i], min, max);</span>
+<span class="nc" id="L189">        XVariables.XVarInteger[] output = new XVariables.XVarInteger[starts.length];</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">        for(int i = 0; i &lt; starts.length; i++) {</span>
+<span class="nc" id="L191">            int min = (int)(((Domains.Dom)starts[i].dom).firstValue())+lengths[i];</span>
+<span class="nc" id="L192">            int max = (int)(((Domains.Dom)starts[i].dom).lastValue())+lengths[i];</span>
+<span class="nc" id="L193">            output[i] = (XVariables.XVarInteger)XVariables.XVar.build(generateReservedArrayIdx(), TypeVar.integer, new Domains.Dom(min, max));</span>
+<span class="nc" id="L194">            buildVarInteger(output[i], min, max);</span>
         }
-<span class="nc" id="L190">        return output;</span>
+<span class="nc" id="L196">        return output;</span>
     }
 
     /**
@@ -195,32 +201,32 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrCumulative(String id, XVariables.XVarInteger[] origins, int[] lengths, int[] heights, Condition condition) {
-<span class="nc" id="L198">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
-<span class="nc" id="L199">    }</span>
+<span class="nc" id="L204">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
+<span class="nc" id="L205">    }</span>
 
     /**
      * Cumulative constraint. Infer the parameters ends from origins and length
      */
     @Override
     public void buildCtrCumulative(String id, XVariables.XVarInteger[] origins, int[] lengths, XVariables.XVarInteger[] heights, Condition condition) {
-<span class="nc" id="L206">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
-<span class="nc" id="L207">    }</span>
+<span class="nc" id="L212">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
+<span class="nc" id="L213">    }</span>
 
     /**
      * Cumulative constraint. Infer the parameters ends from origins and length
      */
     @Override
     public void buildCtrCumulative(String id, XVariables.XVarInteger[] origins, XVariables.XVarInteger[] lengths, int[] heights, Condition condition) {
-<span class="nc" id="L214">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
-<span class="nc" id="L215">    }</span>
+<span class="nc" id="L220">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
+<span class="nc" id="L221">    }</span>
 
     /**
      * Cumulative constraint. Infer the parameters ends from origins and length
      */
     @Override
     public void buildCtrCumulative(String id, XVariables.XVarInteger[] origins, XVariables.XVarInteger[] lengths, XVariables.XVarInteger[] heights, Condition condition) {
-<span class="nc" id="L222">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
-<span class="nc" id="L223">    }</span>
+<span class="nc" id="L228">        buildCtrCumulative(id, origins, lengths, buildEndsFromStartAndLength(origins, lengths), heights, condition);</span>
+<span class="nc" id="L229">    }</span>
 
     /**
      * Lex-matrix constraint.
@@ -233,48 +239,48 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrLexMatrix(String id, XVariables.XVarInteger[][] matrix, Types.TypeOperatorRel operator) {
-<span class="fc" id="L236">        buildCtrLex(id, matrix, operator);</span>
+<span class="fc" id="L242">        buildCtrLex(id, matrix, operator);</span>
 
-<span class="fc" id="L238">        XVariables.XVarInteger[][] mt = new XVariables.XVarInteger[matrix[0].length][matrix.length];</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">        for (int r = 0; r &lt; matrix.length; r++)</span>
-<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (int c = 0; c &lt; matrix[0].length; c++)</span>
-<span class="fc" id="L241">                mt[c][r] = matrix[r][c];</span>
+<span class="fc" id="L244">        XVariables.XVarInteger[][] mt = new XVariables.XVarInteger[matrix[0].length][matrix.length];</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        for (int r = 0; r &lt; matrix.length; r++)</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int c = 0; c &lt; matrix[0].length; c++)</span>
+<span class="fc" id="L247">                mt[c][r] = matrix[r][c];</span>
 
-<span class="fc" id="L243">        buildCtrLex(id, mt, operator);</span>
-<span class="fc" id="L244">    }</span>
+<span class="fc" id="L249">        buildCtrLex(id, mt, operator);</span>
+<span class="fc" id="L250">    }</span>
 
     @Override
     public void buildCtrNoOverlap(String id, XVariables.XVarInteger[][] origins, int[][] lengths, boolean zeroIgnored) {
         //TODO semantics of zeroIgnored ???
-<span class="nc bnc" id="L249" title="All 2 branches missed.">        if(origins[0].length == 2) //2D case</span>
-<span class="nc" id="L250">            buildCtrNoOverlap2D(id,</span>
-<span class="nc" id="L251">                    Arrays.stream(origins).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L252">                    Arrays.stream(lengths).mapToInt(e -&gt; e[0]).toArray(),</span>
-<span class="nc" id="L253">                    Arrays.stream(origins).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L254">                    Arrays.stream(lengths).mapToInt(e -&gt; e[1]).toArray());</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if(origins[0].length == 2) //2D case</span>
+<span class="nc" id="L256">            buildCtrNoOverlap2D(id,</span>
+<span class="nc" id="L257">                    Arrays.stream(origins).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="nc" id="L258">                    Arrays.stream(lengths).mapToInt(e -&gt; e[0]).toArray(),</span>
+<span class="nc" id="L259">                    Arrays.stream(origins).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="nc" id="L260">                    Arrays.stream(lengths).mapToInt(e -&gt; e[1]).toArray());</span>
         else
-<span class="nc" id="L256">            unimplementedCase();</span>
-<span class="nc" id="L257">    }</span>
+<span class="nc" id="L262">            unimplementedCase();</span>
+<span class="nc" id="L263">    }</span>
 
     @Override
     public void buildCtrNoOverlap(String id, XVariables.XVarInteger[][] origins, XVariables.XVarInteger[][] lengths, boolean zeroIgnored) {
-<span class="nc bnc" id="L261" title="All 2 branches missed.">        if(origins[0].length == 2) //2D case</span>
-<span class="nc" id="L262">            buildCtrNoOverlap2D(id,</span>
-<span class="nc" id="L263">                    Arrays.stream(origins).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L264">                    Arrays.stream(lengths).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L265">                    Arrays.stream(origins).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L266">                    Arrays.stream(lengths).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new));</span>
+<span class="nc bnc" id="L267" title="All 2 branches missed.">        if(origins[0].length == 2) //2D case</span>
+<span class="nc" id="L268">            buildCtrNoOverlap2D(id,</span>
+<span class="nc" id="L269">                    Arrays.stream(origins).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="nc" id="L270">                    Arrays.stream(lengths).map(e -&gt; e[0]).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="nc" id="L271">                    Arrays.stream(origins).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="nc" id="L272">                    Arrays.stream(lengths).map(e -&gt; e[1]).toArray(XVariables.XVarInteger[]::new));</span>
         else
-<span class="nc" id="L268">            unimplementedCase();</span>
-<span class="nc" id="L269">    }</span>
+<span class="nc" id="L274">            unimplementedCase();</span>
+<span class="nc" id="L275">    }</span>
 
     public void buildCtrNoOverlap2D(String id, XVariables.XVarInteger[] x, XVariables.XVarInteger[] dx, XVariables.XVarInteger[] y, XVariables.XVarInteger[] dy) {
-<span class="nc" id="L272">        unimplementedCase();</span>
-<span class="nc" id="L273">    }</span>
+<span class="nc" id="L278">        unimplementedCase();</span>
+<span class="nc" id="L279">    }</span>
 
     public void buildCtrNoOverlap2D(String id, XVariables.XVarInteger[] x, int[] dx, XVariables.XVarInteger[] y, int[] dy) {
-<span class="nc" id="L276">        unimplementedCase();</span>
-<span class="nc" id="L277">    }</span>
+<span class="nc" id="L282">        unimplementedCase();</span>
+<span class="nc" id="L283">    }</span>
 
     /**
      * AllDifferentList constraint.
@@ -286,31 +292,31 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrAllDifferentList(String id, XVariables.XVarInteger[][] lists) {
-<span class="nc bnc" id="L289" title="All 2 branches missed.">        for(int i = 0; i &lt; lists.length; i++) {</span>
-<span class="nc" id="L290">            XVariables.XVarInteger[] tuple1 = lists[i];</span>
-<span class="nc bnc" id="L291" title="All 2 branches missed.">            for(int j = i+1; j &lt; lists.length; j++) {</span>
-<span class="nc" id="L292">                XVariables.XVarInteger[] tuple2 = lists[j];</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        for(int i = 0; i &lt; lists.length; i++) {</span>
+<span class="nc" id="L296">            XVariables.XVarInteger[] tuple1 = lists[i];</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">            for(int j = i+1; j &lt; lists.length; j++) {</span>
+<span class="nc" id="L298">                XVariables.XVarInteger[] tuple2 = lists[j];</span>
 
-<span class="nc" id="L294">                XVariables.XVarInteger[] scope = new XVariables.XVarInteger[tuple1.length*2];</span>
-<span class="nc" id="L295">                System.arraycopy(tuple1, 0, scope, 0, tuple1.length);</span>
-<span class="nc" id="L296">                System.arraycopy(tuple2, 0, scope, tuple1.length, tuple1.length);</span>
+<span class="nc" id="L300">                XVariables.XVarInteger[] scope = new XVariables.XVarInteger[tuple1.length*2];</span>
+<span class="nc" id="L301">                System.arraycopy(tuple1, 0, scope, 0, tuple1.length);</span>
+<span class="nc" id="L302">                System.arraycopy(tuple2, 0, scope, tuple1.length, tuple1.length);</span>
 
 
-<span class="nc" id="L299">                XNodeParent&lt;XVariables.XVarInteger&gt;[] orVars = new XNodeParent[tuple1.length];</span>
+<span class="nc" id="L305">                XNodeParent&lt;XVariables.XVarInteger&gt;[] orVars = new XNodeParent[tuple1.length];</span>
 
-<span class="nc bnc" id="L301" title="All 2 branches missed.">                for(int k = 0; k &lt; tuple1.length; k++) {</span>
-<span class="nc" id="L302">                    XNodeLeaf&lt;XVariables.XVar&gt; v1 = new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, tuple1[k]);</span>
-<span class="nc" id="L303">                    XNodeLeaf&lt;XVariables.XVar&gt; v2 = new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, tuple2[k]);</span>
-<span class="nc" id="L304">                    orVars[k] = new XNodeParent&lt;&gt;(Types.TypeExpr.NE, new XNode[]{v1, v2});</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">                for(int k = 0; k &lt; tuple1.length; k++) {</span>
+<span class="nc" id="L308">                    XNodeLeaf&lt;XVariables.XVar&gt; v1 = new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, tuple1[k]);</span>
+<span class="nc" id="L309">                    XNodeLeaf&lt;XVariables.XVar&gt; v2 = new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, tuple2[k]);</span>
+<span class="nc" id="L310">                    orVars[k] = new XNodeParent&lt;&gt;(Types.TypeExpr.NE, new XNode[]{v1, v2});</span>
                 }
-<span class="nc" id="L306">                XNodeParent&lt;XVariables.XVarInteger&gt; or = new XNodeParent&lt;&gt;(Types.TypeExpr.OR, orVars);</span>
+<span class="nc" id="L312">                XNodeParent&lt;XVariables.XVarInteger&gt; or = new XNodeParent&lt;&gt;(Types.TypeExpr.OR, orVars);</span>
 
-<span class="nc" id="L308">                CChild[] childs = new CChild[] { new CChild(Types.TypeChild.function,or)};</span>
-<span class="nc" id="L309">                implem().ctrLoaderInteger.load(new XConstraints.XCtr(Types.TypeCtr.intension,childs));</span>
+<span class="nc" id="L314">                CChild[] childs = new CChild[] { new CChild(Types.TypeChild.function,or)};</span>
+<span class="nc" id="L315">                implem().ctrLoaderInteger.load(new XConstraints.XCtr(Types.TypeCtr.intension,childs));</span>
                 // todo: should be a buildCtrClause instead of or
             }
         }
-<span class="nc" id="L313">    }</span>
+<span class="nc" id="L319">    }</span>
 
     /**
      * Helper for buildCtrAllDifferentList.
@@ -398,37 +404,37 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     public String generateInstantiationWithSymbolic(String[] allVariables, int[] allValues) {
         // Remove variables that have been generated
-<span class="nc" id="L401">        ArrayList&lt;String&gt; variables = new ArrayList&lt;&gt;();</span>
-<span class="nc" id="L402">        ArrayList&lt;Integer&gt; values = new ArrayList&lt;&gt;();</span>
-<span class="nc bnc" id="L403" title="All 2 branches missed.">        for(int i = 0; i &lt; allVariables.length; i++) {</span>
-<span class="nc bnc" id="L404" title="All 2 branches missed.">            if(!allVariables[i].startsWith(reservedArray)) {</span>
-<span class="nc" id="L405">                variables.add(allVariables[i]);</span>
-<span class="nc" id="L406">                values.add(allValues[i]);</span>
+<span class="nc" id="L407">        ArrayList&lt;String&gt; variables = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L408">        ArrayList&lt;Integer&gt; values = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L409" title="All 2 branches missed.">        for(int i = 0; i &lt; allVariables.length; i++) {</span>
+<span class="nc bnc" id="L410" title="All 2 branches missed.">            if(!allVariables[i].startsWith(reservedArray)) {</span>
+<span class="nc" id="L411">                variables.add(allVariables[i]);</span>
+<span class="nc" id="L412">                values.add(allValues[i]);</span>
             }
         }
 
-<span class="nc" id="L410">        StringBuilder builder = new StringBuilder();</span>
-<span class="nc" id="L411">        builder.append(&quot;&lt;instantiation&gt;\n\t&lt;list&gt;\n\t\t&quot;);</span>
-<span class="nc" id="L412">        builder.append(String.join(&quot; &quot;, variables));</span>
-<span class="nc" id="L413">        builder.append(&quot;\n\t&lt;/list&gt;\n\t&lt;values&gt;\n\t\t&quot;);</span>
-<span class="nc bnc" id="L414" title="All 2 branches missed.">        for(int i = 0; i &lt; values.size(); i++) {</span>
-<span class="nc bnc" id="L415" title="All 2 branches missed.">            if(symbolicVariables.containsKey(variables.get(i)))</span>
-<span class="nc" id="L416">                builder.append(symbolicValuesReversed.get(values.get(i)));</span>
+<span class="nc" id="L416">        StringBuilder builder = new StringBuilder();</span>
+<span class="nc" id="L417">        builder.append(&quot;&lt;instantiation&gt;\n\t&lt;list&gt;\n\t\t&quot;);</span>
+<span class="nc" id="L418">        builder.append(String.join(&quot; &quot;, variables));</span>
+<span class="nc" id="L419">        builder.append(&quot;\n\t&lt;/list&gt;\n\t&lt;values&gt;\n\t\t&quot;);</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">        for(int i = 0; i &lt; values.size(); i++) {</span>
+<span class="nc bnc" id="L421" title="All 2 branches missed.">            if(symbolicVariables.containsKey(variables.get(i)))</span>
+<span class="nc" id="L422">                builder.append(symbolicValuesReversed.get(values.get(i)));</span>
             else
-<span class="nc" id="L418">                builder.append(values.get(i));</span>
-<span class="nc" id="L419">            builder.append(' ');</span>
+<span class="nc" id="L424">                builder.append(values.get(i));</span>
+<span class="nc" id="L425">            builder.append(' ');</span>
         }
-<span class="nc" id="L421">        builder.append(&quot;\n\t&lt;/values&gt;\n&lt;/instantiation&gt;&quot;);</span>
-<span class="nc" id="L422">        return builder.toString();</span>
+<span class="nc" id="L427">        builder.append(&quot;\n\t&lt;/values&gt;\n&lt;/instantiation&gt;&quot;);</span>
+<span class="nc" id="L428">        return builder.toString();</span>
     }
 
     @Override
     public Object unimplementedCase(Object... objects) {
         // no output here: stdout is reserved for the competition protocol
-<span class="fc" id="L428">        StackTraceElement caller = Thread.currentThread().getStackTrace()[2];</span>
-<span class="fc" id="L429">        String context = Stream.of(objects).filter(Objects::nonNull).map(Object::toString).collect(Collectors.joining(&quot; &quot;));</span>
-<span class="fc" id="L430">        throw new NotImplementedException(&quot;Missing implementation of %s (context: %s)&quot;</span>
-<span class="fc" id="L431">                .formatted(caller.getMethodName(), context));</span>
+<span class="fc" id="L434">        StackTraceElement caller = Thread.currentThread().getStackTrace()[2];</span>
+<span class="fc" id="L435">        String context = Stream.of(objects).filter(Objects::nonNull).map(Object::toString).collect(Collectors.joining(&quot; &quot;));</span>
+<span class="fc" id="L436">        throw new NotImplementedException(&quot;Missing implementation of %s (context: %s)&quot;</span>
+<span class="fc" id="L437">                .formatted(caller.getMethodName(), context));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractConcurrentSearchMethod.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search</a> &gt; <span class="el_source">AbstractConcurrentSearchMethod.java</span></div><h1>AbstractConcurrentSearchMethod.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -31,26 +32,26 @@ public abstract class AbstractConcurrentSearchMethod extends AbstractSearchMetho
         void cancel(Throwable ex);
     };
 
-<span class="nc" id="L34">    private record StopMessage(CompletableFuture&lt;NullType&gt; future) implements Message {</span>
+<span class="nc" id="L35">    private record StopMessage(CompletableFuture&lt;NullType&gt; future) implements Message {</span>
         @Override
         public void cancel(Throwable ex) {
-<span class="nc" id="L37">            future.completeExceptionally(ex);</span>
-<span class="nc" id="L38">        }</span>
+<span class="nc" id="L38">            future.completeExceptionally(ex);</span>
+<span class="nc" id="L39">        }</span>
     };
 
-<span class="nc" id="L41">    private record StealMessage(CompletableFuture&lt;SymbolicModel&gt; future) implements Message {</span>
+<span class="nc" id="L42">    private record StealMessage(CompletableFuture&lt;SymbolicModel&gt; future) implements Message {</span>
         @Override
         public void cancel(Throwable ex) {
-<span class="nc" id="L44">            future.completeExceptionally(ex);</span>
-<span class="nc" id="L45">        }</span>
+<span class="nc" id="L45">            future.completeExceptionally(ex);</span>
+<span class="nc" id="L46">        }</span>
     };
 
     public AbstractConcurrentSearchMethod(StateManager sm, Supplier&lt;SymbolicModel[]&gt; branching) {
-<span class="fc" id="L49">        super(sm, branching);</span>
-<span class="fc" id="L50">        statistics = null;</span>
-<span class="fc" id="L51">        onNodeVisit = null;</span>
-<span class="fc" id="L52">        queue = new LinkedBlockingQueue&lt;&gt;();</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L50">        super(sm, branching);</span>
+<span class="fc" id="L51">        statistics = null;</span>
+<span class="fc" id="L52">        onNodeVisit = null;</span>
+<span class="fc" id="L53">        queue = new LinkedBlockingQueue&lt;&gt;();</span>
+<span class="fc" id="L54">    }</span>
 
     /**
      * @return true if there are no more nodes to visit
@@ -87,9 +88,9 @@ public abstract class AbstractConcurrentSearchMethod extends AbstractSearchMetho
      * The function is allowed to return null if and only if there is no Model left to visit.
      */
     public Future&lt;SymbolicModel&gt; steal() {
-<span class="nc" id="L90">        CompletableFuture&lt;SymbolicModel&gt; future = new CompletableFuture&lt;&gt;();</span>
-<span class="nc" id="L91">        queue.add(new StealMessage(future));</span>
-<span class="nc" id="L92">        return future;</span>
+<span class="nc" id="L91">        CompletableFuture&lt;SymbolicModel&gt; future = new CompletableFuture&lt;&gt;();</span>
+<span class="nc" id="L92">        queue.add(new StealMessage(future));</span>
+<span class="nc" id="L93">        return future;</span>
     }
 
     /**
@@ -97,45 +98,45 @@ public abstract class AbstractConcurrentSearchMethod extends AbstractSearchMetho
      * @return a Fu
      */
     public Future&lt;NullType&gt; stop() {
-<span class="nc" id="L100">        CompletableFuture&lt;NullType&gt; future = new CompletableFuture&lt;&gt;();</span>
-<span class="nc" id="L101">        queue.add(new StopMessage(future));</span>
-<span class="nc" id="L102">        return future;</span>
+<span class="nc" id="L101">        CompletableFuture&lt;NullType&gt; future = new CompletableFuture&lt;&gt;();</span>
+<span class="nc" id="L102">        queue.add(new StopMessage(future));</span>
+<span class="nc" id="L103">        return future;</span>
     }
 
     private void processQueue() {
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        while (!queue.isEmpty()) {</span>
-<span class="nc" id="L107">            Message message = queue.poll();</span>
-<span class="nc bnc" id="L108" title="All 2 branches missed.">            switch (message) {</span>
-<span class="nc" id="L109">                case StealMessage stealMessage -&gt; stealMessage.future.complete(extractModel());</span>
-<span class="nc" id="L110">                case StopMessage stopMessage -&gt; {</span>
-<span class="nc bnc" id="L111" title="All 2 branches missed.">                    while (!queue.isEmpty()) {</span>
-<span class="nc" id="L112">                        Message bis = queue.poll();</span>
-<span class="nc" id="L113">                        bis.cancel(new StopSearchException());</span>
-<span class="nc" id="L114">                    }</span>
-<span class="nc" id="L115">                    stopMessage.future.complete(null);</span>
-<span class="nc" id="L116">                    throw new StopSearchException();</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        while (!queue.isEmpty()) {</span>
+<span class="nc" id="L108">            Message message = queue.poll();</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">            switch (message) {</span>
+<span class="nc" id="L110">                case StealMessage stealMessage -&gt; stealMessage.future.complete(extractModel());</span>
+<span class="nc" id="L111">                case StopMessage stopMessage -&gt; {</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">                    while (!queue.isEmpty()) {</span>
+<span class="nc" id="L113">                        Message bis = queue.poll();</span>
+<span class="nc" id="L114">                        bis.cancel(new StopSearchException());</span>
+<span class="nc" id="L115">                    }</span>
+<span class="nc" id="L116">                    stopMessage.future.complete(null);</span>
+<span class="nc" id="L117">                    throw new StopSearchException();</span>
                 }
             }
-<span class="nc" id="L119">        }</span>
-<span class="fc" id="L120">    }</span>
+<span class="nc" id="L120">        }</span>
+<span class="fc" id="L121">    }</span>
 
     @Override
     protected void startSolve(SearchStatistics statistics, Predicate&lt;SearchStatistics&gt; limit, Runnable onNodeVisit) {
-<span class="fc" id="L124">        this.statistics = statistics;</span>
-<span class="fc" id="L125">        this.onNodeVisit = onNodeVisit;</span>
-<span class="fc" id="L126">        sm.withNewState(() -&gt; {</span>
-<span class="fc" id="L127">            initSolve();</span>
+<span class="fc" id="L125">        this.statistics = statistics;</span>
+<span class="fc" id="L126">        this.onNodeVisit = onNodeVisit;</span>
+<span class="fc" id="L127">        sm.withNewState(() -&gt; {</span>
+<span class="fc" id="L128">            initSolve();</span>
             try {
-<span class="fc bfc" id="L129" title="All 2 branches covered.">                while(!done()) {</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">                    if (limit.test(statistics)) throw new StopSearchException();</span>
-<span class="fc" id="L131">                    processQueue();</span>
-<span class="fc" id="L132">                    processNextStep();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                while(!done()) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                    if (limit.test(statistics)) throw new StopSearchException();</span>
+<span class="fc" id="L132">                    processQueue();</span>
+<span class="fc" id="L133">                    processNextStep();</span>
                 }
             }
             finally {
-<span class="fc" id="L136">                finishSolve();</span>
+<span class="fc" id="L137">                finishSolve();</span>
             }
-<span class="fc" id="L138">        });</span>
-<span class="fc" id="L139">    }</span>
+<span class="fc" id="L139">        });</span>
+<span class="fc" id="L140">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Profile.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints.scheduling</a> &gt; <span class="el_source">Profile.java</span></div><h1>Profile.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints.scheduling;
@@ -14,10 +15,10 @@ import java.util.Arrays;
  */
 public class Profile {
     //TODO : class only used in some tests. Should we remove it?
-<span class="fc" id="L17">    private record Entry(int key, int value) implements Comparable&lt;Entry&gt; {</span>
+<span class="fc" id="L18">    private record Entry(int key, int value) implements Comparable&lt;Entry&gt; {</span>
         @Override
         public int compareTo(Entry other) {
-<span class="fc" id="L20">            return Integer.compare(key, other.key);</span>
+<span class="fc" id="L21">            return Integer.compare(key, other.key);</span>
         }
     }
 
@@ -30,7 +31,7 @@ public class Profile {
      * @return the cumulated profile is a contiguous sequence of {@link Rectangle}
      */
     public Rectangle[] rectangles() {
-<span class="fc" id="L33">        return profileRectangles;</span>
+<span class="fc" id="L34">        return profileRectangles;</span>
     }
 
     /**
@@ -38,33 +39,33 @@ public class Profile {
      *
      * @param rectangles the input rectangles to aggregate into a profile
      */
-<span class="fc" id="L41">    public Profile(Rectangle... rectangles) {</span>
-<span class="fc" id="L42">        ArrayList&lt;Rectangle&gt; profile = new ArrayList&lt;Rectangle&gt;();</span>
-<span class="fc" id="L43">        Entry[] points = new Entry[2 * rectangles.length + 2];</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = 0; i &lt; rectangles.length; i++) {</span>
-<span class="fc" id="L45">            Rectangle r = rectangles[i];</span>
-<span class="fc" id="L46">            points[i] = new Entry(r.start, r.height);</span>
-<span class="fc" id="L47">            points[rectangles.length + i] = new Entry(r.end, -r.height);</span>
+<span class="fc" id="L42">    public Profile(Rectangle... rectangles) {</span>
+<span class="fc" id="L43">        ArrayList&lt;Rectangle&gt; profile = new ArrayList&lt;Rectangle&gt;();</span>
+<span class="fc" id="L44">        Entry[] points = new Entry[2 * rectangles.length + 2];</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int i = 0; i &lt; rectangles.length; i++) {</span>
+<span class="fc" id="L46">            Rectangle r = rectangles[i];</span>
+<span class="fc" id="L47">            points[i] = new Entry(r.start, r.height);</span>
+<span class="fc" id="L48">            points[rectangles.length + i] = new Entry(r.end, -r.height);</span>
         }
-<span class="fc" id="L49">        points[2 * rectangles.length] = new Entry(Integer.MIN_VALUE, 0);</span>
-<span class="fc" id="L50">        points[2 * rectangles.length + 1] = new Entry(Integer.MAX_VALUE, 0);</span>
+<span class="fc" id="L50">        points[2 * rectangles.length] = new Entry(Integer.MIN_VALUE, 0);</span>
+<span class="fc" id="L51">        points[2 * rectangles.length + 1] = new Entry(Integer.MAX_VALUE, 0);</span>
 
-<span class="fc" id="L52">        Arrays.sort(points);</span>
+<span class="fc" id="L53">        Arrays.sort(points);</span>
 
-<span class="fc" id="L54">        int sweepHeight = 0;</span>
-<span class="fc" id="L55">        int sweepTime = points[0].key;</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (Entry e : points) {</span>
-<span class="fc" id="L57">            int t = e.key;</span>
-<span class="fc" id="L58">            int h = e.value;</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (t != sweepTime) {</span>
+<span class="fc" id="L55">        int sweepHeight = 0;</span>
+<span class="fc" id="L56">        int sweepTime = points[0].key;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (Entry e : points) {</span>
+<span class="fc" id="L58">            int t = e.key;</span>
+<span class="fc" id="L59">            int h = e.value;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (t != sweepTime) {</span>
                 //System.out.println(sweep_t+&quot; &quot;+t);
-<span class="fc" id="L61">                profile.add(new Rectangle(sweepTime, t, sweepHeight));</span>
-<span class="fc" id="L62">                sweepTime = t;</span>
+<span class="fc" id="L62">                profile.add(new Rectangle(sweepTime, t, sweepHeight));</span>
+<span class="fc" id="L63">                sweepTime = t;</span>
             }
-<span class="fc" id="L64">            sweepHeight += h;</span>
+<span class="fc" id="L65">            sweepHeight += h;</span>
         }
-<span class="fc" id="L66">        this.profileRectangles = profile.toArray(new Rectangle[0]);</span>
-<span class="fc" id="L67">    }</span>
+<span class="fc" id="L67">        this.profileRectangles = profile.toArray(new Rectangle[0]);</span>
+<span class="fc" id="L68">    }</span>
 
     /**
      * Retrieves the rectangle index of the profile that overlaps a given time.
@@ -73,11 +74,11 @@ public class Profile {
      * @return the rectangle index r of the profile such that {@code r.start &lt;= t} and {@code r.end &gt; t}
      */
     public int rectangleIndex(int t) {
-<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0; i &lt; profileRectangles.length; i++) {</span>
-<span class="pc bpc" id="L77" title="1 of 4 branches missed.">            if (profileRectangles[i].start &lt;= t &amp;&amp; profileRectangles[i].end &gt; t)</span>
-<span class="fc" id="L78">                return i;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 0; i &lt; profileRectangles.length; i++) {</span>
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">            if (profileRectangles[i].start &lt;= t &amp;&amp; profileRectangles[i].end &gt; t)</span>
+<span class="fc" id="L79">                return i;</span>
         }
-<span class="fc" id="L80">        return -1;</span>
+<span class="fc" id="L81">        return -1;</span>
     }
 
     /**
@@ -86,7 +87,7 @@ public class Profile {
      * @return the number of rectangles in the profile
      */
     public int size() {
-<span class="fc" id="L89">        return profileRectangles.length;</span>
+<span class="fc" id="L90">        return profileRectangles.length;</span>
     }
 
     /**
@@ -95,50 +96,50 @@ public class Profile {
      * @see #rectangleIndex(int)
      */
     public Rectangle get(int i) {
-<span class="fc" id="L98">        return profileRectangles[i];</span>
+<span class="fc" id="L99">        return profileRectangles[i];</span>
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L103">        return Arrays.toString(profileRectangles);</span>
+<span class="fc" id="L104">        return Arrays.toString(profileRectangles);</span>
     }
 
     /**
      * Represents a rectangle which is part of the {@link Profile} datastructure
      */
-<span class="fc" id="L109">    public static class Rectangle {</span>
+<span class="fc" id="L110">    public static class Rectangle {</span>
         private final int start;
         private final long dur;
         private final int height;
         private final int end;
 
-<span class="fc" id="L115">        Rectangle(int start, int end, int height) {</span>
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            assert (end &gt; start);</span>
-<span class="fc" id="L117">            this.start = start;</span>
-<span class="fc" id="L118">            this.end = end;</span>
-<span class="fc" id="L119">            this.dur = ((long) end) - start;</span>
-<span class="fc" id="L120">            this.height = height;</span>
-<span class="fc" id="L121">        }</span>
+<span class="fc" id="L116">        Rectangle(int start, int end, int height) {</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">            assert (end &gt; start);</span>
+<span class="fc" id="L118">            this.start = start;</span>
+<span class="fc" id="L119">            this.end = end;</span>
+<span class="fc" id="L120">            this.dur = ((long) end) - start;</span>
+<span class="fc" id="L121">            this.height = height;</span>
+<span class="fc" id="L122">        }</span>
 
         int start() {
-<span class="fc" id="L124">            return start;</span>
+<span class="fc" id="L125">            return start;</span>
         }
 
         long dur() {
-<span class="fc" id="L128">            return dur;</span>
+<span class="fc" id="L129">            return dur;</span>
         }
 
         final int height() {
-<span class="fc" id="L132">            return height;</span>
+<span class="fc" id="L133">            return height;</span>
         }
 
         int end() {
-<span class="fc" id="L136">            return end;</span>
+<span class="fc" id="L137">            return end;</span>
         }
 
         @Override
         public String toString() {
-<span class="fc" id="L141">            return &quot;[solve:&quot; + start + &quot; dur:&quot; + dur + &quot; end:&quot; + (end) + &quot;] h:&quot; + height;</span>
+<span class="fc" id="L142">            return &quot;[solve:&quot; + start + &quot; dur:&quot; + dur + &quot; end:&quot; + (end) + &quot;] h:&quot; + height;</span>
         }
     }
 }

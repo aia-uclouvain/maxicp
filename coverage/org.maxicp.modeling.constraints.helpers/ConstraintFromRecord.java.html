@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConstraintFromRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.constraints.helpers</a> &gt; <span class="el_source">ConstraintFromRecord.java</span></div><h1>ConstraintFromRecord.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.constraints.helpers;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConstraintFromRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.constraints.helpers</a> &gt; <span class="el_source">ConstraintFromRecord.java</span></div><h1>ConstraintFromRecord.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.constraints.helpers;
 
 import org.maxicp.modeling.Constraint;
 import org.maxicp.modeling.algebra.Expression;
@@ -43,167 +49,167 @@ public interface ConstraintFromRecord extends Constraint, CacheScope {
 
     @Override
     default Collection&lt;? extends Expression&gt; computeScope() {
-<span class="fc" id="L46">        return ConstraintFromRecordHelper.computeScope(this);</span>
+<span class="fc" id="L52">        return ConstraintFromRecordHelper.computeScope(this);</span>
     }
 }
 
-<span class="nc" id="L50">class ConstraintFromRecordHelper {</span>
+<span class="nc" id="L56">class ConstraintFromRecordHelper {</span>
     static Collection&lt;? extends Expression&gt; computeScope(ConstraintFromRecord record) {
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (!record.getClass().isRecord())</span>
-<span class="nc" id="L53">            throw new ClassCastException(&quot;A class implementing ConstraintFromRecord must be a record&quot;);</span>
-<span class="fc" id="L54">        ImmutableSet.Builder&lt;Expression&gt; fset = new ImmutableSet.Builder&lt;&gt;();</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (RecordComponent rc : record.getClass().getRecordComponents()) {</span>
-<span class="fc" id="L56">            rc.getAccessor().setAccessible(true);</span>
-<span class="fc" id="L57">            findTypeAndExtract(fset, record, rc);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (!record.getClass().isRecord())</span>
+<span class="nc" id="L59">            throw new ClassCastException(&quot;A class implementing ConstraintFromRecord must be a record&quot;);</span>
+<span class="fc" id="L60">        ImmutableSet.Builder&lt;Expression&gt; fset = new ImmutableSet.Builder&lt;&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (RecordComponent rc : record.getClass().getRecordComponents()) {</span>
+<span class="fc" id="L62">            rc.getAccessor().setAccessible(true);</span>
+<span class="fc" id="L63">            findTypeAndExtract(fset, record, rc);</span>
         }
-<span class="fc" id="L59">        return fset.build();</span>
+<span class="fc" id="L65">        return fset.build();</span>
     }
 
-<span class="fc" id="L62">    static ImmutableSet&lt;Type&gt; ignored = ImmutableSet.&lt;Type&gt;builder().add(</span>
+<span class="fc" id="L68">    static ImmutableSet&lt;Type&gt; ignored = ImmutableSet.&lt;Type&gt;builder().add(</span>
             boolean.class, int.class, long.class, float.class, double.class, char.class, short.class,
             Boolean.class, Integer.class, Long.class, Float.class, Double.class, Character.class, Short.class, String.class,
             boolean[].class, int[].class, long[].class, float[].class, double[].class, char[].class, short[].class, String[].class,
             boolean[][].class, int[][].class, long[][].class, float[][].class, double[][].class, char[][].class, short[][].class, String[][].class
-<span class="fc" id="L67">    ).build();</span>
+<span class="fc" id="L73">    ).build();</span>
 
     static void findTypeAndExtract(ImmutableSet.Builder&lt;Expression&gt; fset, ConstraintFromRecord record, RecordComponent rc) {
         try {
-<span class="fc" id="L71">            Type type = rc.getGenericType();</span>
+<span class="fc" id="L77">            Type type = rc.getGenericType();</span>
 
-<span class="fc bfc" id="L73" title="All 2 branches covered.">            if (rc.isAnnotationPresent(ConstraintFromRecord.IgnoreScope.class))</span>
-<span class="fc" id="L74">                return;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (rc.isAnnotationPresent(ConstraintFromRecord.IgnoreScope.class))</span>
+<span class="fc" id="L80">                return;</span>
 
-<span class="pc bpc" id="L76" title="1 of 3 branches missed.">            switch (type) {</span>
-<span class="fc" id="L77">                case ParameterizedType pt -&gt; {</span>
-<span class="fc" id="L78">                    Type rawType = pt.getRawType();</span>
+<span class="pc bpc" id="L82" title="1 of 3 branches missed.">            switch (type) {</span>
+<span class="fc" id="L83">                case ParameterizedType pt -&gt; {</span>
+<span class="fc" id="L84">                    Type rawType = pt.getRawType();</span>
                     // Ignore Optional&lt;*&gt; types (no Expression content)
-<span class="pc bpc" id="L80" title="2 of 4 branches missed.">                    if (rawType instanceof Class&lt;?&gt; &amp;&amp; Optional.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
-<span class="fc" id="L81">                        return;</span>
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">                    if (rawType instanceof Class&lt;?&gt; &amp;&amp; Optional.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
+<span class="fc" id="L87">                        return;</span>
                     }
-<span class="nc bnc" id="L83" title="All 4 branches missed.">                    if (rawType instanceof Class&lt;?&gt; &amp;&amp; Collection.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
-<span class="nc" id="L84">                        processCollection(fset, record, rc);</span>
-<span class="nc" id="L85">                        return;</span>
+<span class="nc bnc" id="L89" title="All 4 branches missed.">                    if (rawType instanceof Class&lt;?&gt; &amp;&amp; Collection.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
+<span class="nc" id="L90">                        processCollection(fset, record, rc);</span>
+<span class="nc" id="L91">                        return;</span>
                     }
-<span class="nc" id="L87">                }</span>
-<span class="fc" id="L88">                case Class&lt;?&gt; cls -&gt; {</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">                    if (Expression.class.isAssignableFrom(cls)) {</span>
-<span class="fc" id="L90">                        Expression e = (Expression) rc.getAccessor().invoke(record);</span>
-<span class="pc bpc" id="L91" title="1 of 2 branches missed.">                        if (e != null) fset.add(e);</span>
-<span class="fc" id="L92">                        return;</span>
-                    }
-
-<span class="fc bfc" id="L95" title="All 2 branches covered.">                    if (Expression[].class.isAssignableFrom(cls)) {</span>
-<span class="fc" id="L96">                        Expression[] arr = (Expression[]) rc.getAccessor().invoke(record);</span>
-<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                        if (arr != null) fset.add(arr);</span>
+<span class="nc" id="L93">                }</span>
+<span class="fc" id="L94">                case Class&lt;?&gt; cls -&gt; {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                    if (Expression.class.isAssignableFrom(cls)) {</span>
+<span class="fc" id="L96">                        Expression e = (Expression) rc.getAccessor().invoke(record);</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                        if (e != null) fset.add(e);</span>
 <span class="fc" id="L98">                        return;</span>
                     }
 
-<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                    if (Expression[][].class.isAssignableFrom(cls)) {</span>
-<span class="nc" id="L102">                        Expression[][] t = (Expression[][]) rc.getAccessor().invoke(record);</span>
-<span class="nc bnc" id="L103" title="All 2 branches missed.">                        if (t != null) {</span>
-<span class="nc bnc" id="L104" title="All 2 branches missed.">                            for (Expression[] tt : t)</span>
-<span class="nc bnc" id="L105" title="All 2 branches missed.">                                if (tt != null) fset.add(tt);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                    if (Expression[].class.isAssignableFrom(cls)) {</span>
+<span class="fc" id="L102">                        Expression[] arr = (Expression[]) rc.getAccessor().invoke(record);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                        if (arr != null) fset.add(arr);</span>
+<span class="fc" id="L104">                        return;</span>
+                    }
+
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">                    if (Expression[][].class.isAssignableFrom(cls)) {</span>
+<span class="nc" id="L108">                        Expression[][] t = (Expression[][]) rc.getAccessor().invoke(record);</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">                        if (t != null) {</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">                            for (Expression[] tt : t)</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">                                if (tt != null) fset.add(tt);</span>
                         }
-<span class="nc" id="L107">                        return;</span>
+<span class="nc" id="L113">                        return;</span>
                     }
 
-<span class="fc bfc" id="L110" title="All 2 branches covered.">                    if (CumulFunction.class.isAssignableFrom(cls)) {</span>
-<span class="fc" id="L111">                        CumulFunction cf = (CumulFunction) rc.getAccessor().invoke(record);</span>
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                        if (cf != null) extractCumulFunction(fset, cf);</span>
-<span class="fc" id="L113">                        return;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                    if (CumulFunction.class.isAssignableFrom(cls)) {</span>
+<span class="fc" id="L117">                        CumulFunction cf = (CumulFunction) rc.getAccessor().invoke(record);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                        if (cf != null) extractCumulFunction(fset, cf);</span>
+<span class="fc" id="L119">                        return;</span>
                     }
 
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                    if (CumulFunction[].class.isAssignableFrom(cls)) {</span>
-<span class="nc" id="L117">                        CumulFunction[] arr = (CumulFunction[]) rc.getAccessor().invoke(record);</span>
-<span class="nc bnc" id="L118" title="All 2 branches missed.">                        if (arr != null) {</span>
-<span class="nc bnc" id="L119" title="All 2 branches missed.">                            for (CumulFunction cf : arr) {</span>
-<span class="nc bnc" id="L120" title="All 2 branches missed.">                                if (cf != null) extractCumulFunction(fset, cf);</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                    if (CumulFunction[].class.isAssignableFrom(cls)) {</span>
+<span class="nc" id="L123">                        CumulFunction[] arr = (CumulFunction[]) rc.getAccessor().invoke(record);</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">                        if (arr != null) {</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">                            for (CumulFunction cf : arr) {</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">                                if (cf != null) extractCumulFunction(fset, cf);</span>
                             }
                         }
-<span class="nc" id="L123">                        return;</span>
+<span class="nc" id="L129">                        return;</span>
                     }
 
-<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                    if (ignored.contains(cls))</span>
-<span class="fc" id="L127">                        return;</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">                    if (ignored.contains(cls))</span>
+<span class="fc" id="L133">                        return;</span>
                 }
                 default -&gt; {
                     //ignore
                 }
             }
-<span class="nc" id="L133">            throw new IllegalArgumentException(&quot;Unknown argument type &quot; + type);</span>
-<span class="nc" id="L134">        } catch (IllegalAccessException | InvocationTargetException ex) {</span>
-<span class="nc" id="L135">            throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
+<span class="nc" id="L139">            throw new IllegalArgumentException(&quot;Unknown argument type &quot; + type);</span>
+<span class="nc" id="L140">        } catch (IllegalAccessException | InvocationTargetException ex) {</span>
+<span class="nc" id="L141">            throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
         }
     }
 
     static void processCollection(ImmutableSet.Builder&lt;Expression&gt; fset, ConstraintFromRecord record, RecordComponent rc) throws InvocationTargetException, IllegalAccessException {
-<span class="nc" id="L140">        ParameterizedType type = (ParameterizedType) rc.getGenericType();</span>
-<span class="nc bnc" id="L141" title="All 2 branches missed.">        assert Collection.class.isAssignableFrom((Class&lt;?&gt;) type.getRawType());</span>
-<span class="nc" id="L142">        Type[] ta = type.getActualTypeArguments();</span>
+<span class="nc" id="L146">        ParameterizedType type = (ParameterizedType) rc.getGenericType();</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        assert Collection.class.isAssignableFrom((Class&lt;?&gt;) type.getRawType());</span>
+<span class="nc" id="L148">        Type[] ta = type.getActualTypeArguments();</span>
         //For now we support only basic collections
-<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (ta.length != 1)</span>
-<span class="nc" id="L145">            throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (ta.length != 1)</span>
+<span class="nc" id="L151">            throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
 
-<span class="nc bnc" id="L147" title="All 3 branches missed.">        switch (ta[0]) {</span>
-<span class="nc" id="L148">            case Class&lt;?&gt; cls -&gt; {</span>
-<span class="nc bnc" id="L149" title="All 2 branches missed.">                if (Expression.class.isAssignableFrom((Class&lt;?&gt;) cls)) {</span>
-<span class="nc" id="L150">                    fset.addAll((Collection&lt;? extends Expression&gt;) rc.getAccessor().invoke(record));</span>
-<span class="nc" id="L151">                    return;</span>
+<span class="nc bnc" id="L153" title="All 3 branches missed.">        switch (ta[0]) {</span>
+<span class="nc" id="L154">            case Class&lt;?&gt; cls -&gt; {</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">                if (Expression.class.isAssignableFrom((Class&lt;?&gt;) cls)) {</span>
+<span class="nc" id="L156">                    fset.addAll((Collection&lt;? extends Expression&gt;) rc.getAccessor().invoke(record));</span>
+<span class="nc" id="L157">                    return;</span>
                 }
-<span class="nc" id="L153">                throw new IllegalArgumentException(&quot;Unknown argument type &quot; + rc);</span>
+<span class="nc" id="L159">                throw new IllegalArgumentException(&quot;Unknown argument type &quot; + rc);</span>
             }
-<span class="nc" id="L155">            case ParameterizedType pt -&gt; {</span>
-<span class="nc" id="L156">                Type rawType = pt.getRawType();</span>
-<span class="nc bnc" id="L157" title="All 4 branches missed.">                if (rawType instanceof Class&lt;?&gt; &amp;&amp; Collection.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
-<span class="nc" id="L158">                    Type[] tb = pt.getActualTypeArguments();</span>
-<span class="nc bnc" id="L159" title="All 6 branches missed.">                    if (tb.length == 1 &amp;&amp; tb[0] instanceof Class&lt;?&gt; &amp;&amp; Expression.class.isAssignableFrom((Class&lt;?&gt;) tb[0])) {</span>
-<span class="nc" id="L160">                        Collection&lt;Collection&lt;? extends Expression&gt;&gt; top = (Collection&lt;Collection&lt;? extends Expression&gt;&gt;) rc.getAccessor().invoke(record);</span>
-<span class="nc bnc" id="L161" title="All 2 branches missed.">                        for (Collection&lt;? extends Expression&gt; c : top)</span>
-<span class="nc" id="L162">                            fset.addAll(c);</span>
-<span class="nc" id="L163">                        return;</span>
+<span class="nc" id="L161">            case ParameterizedType pt -&gt; {</span>
+<span class="nc" id="L162">                Type rawType = pt.getRawType();</span>
+<span class="nc bnc" id="L163" title="All 4 branches missed.">                if (rawType instanceof Class&lt;?&gt; &amp;&amp; Collection.class.isAssignableFrom((Class&lt;?&gt;) rawType)) {</span>
+<span class="nc" id="L164">                    Type[] tb = pt.getActualTypeArguments();</span>
+<span class="nc bnc" id="L165" title="All 6 branches missed.">                    if (tb.length == 1 &amp;&amp; tb[0] instanceof Class&lt;?&gt; &amp;&amp; Expression.class.isAssignableFrom((Class&lt;?&gt;) tb[0])) {</span>
+<span class="nc" id="L166">                        Collection&lt;Collection&lt;? extends Expression&gt;&gt; top = (Collection&lt;Collection&lt;? extends Expression&gt;&gt;) rc.getAccessor().invoke(record);</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                        for (Collection&lt;? extends Expression&gt; c : top)</span>
+<span class="nc" id="L168">                            fset.addAll(c);</span>
+<span class="nc" id="L169">                        return;</span>
                     }
-<span class="nc" id="L165">                    throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
+<span class="nc" id="L171">                    throw new IllegalArgumentException(&quot;Unknown argument type&quot;);</span>
                 } else
-<span class="nc" id="L167">                    throw new IllegalArgumentException(&quot;Unknown argument type &quot; + pt);</span>
+<span class="nc" id="L173">                    throw new IllegalArgumentException(&quot;Unknown argument type &quot; + pt);</span>
             }
             default -&gt; {
-<span class="nc" id="L170">                throw new IllegalArgumentException(&quot;Unknown argument type &quot; + rc);</span>
+<span class="nc" id="L176">                throw new IllegalArgumentException(&quot;Unknown argument type &quot; + rc);</span>
             }
         }
     }
 
     static void extractCumulFunction(ImmutableSet.Builder&lt;Expression&gt; fset, CumulFunction cf) {
-<span class="pc bpc" id="L176" title="5 of 8 branches missed.">        switch (cf) {</span>
-<span class="fc" id="L177">            case PulseCumulFunction p -&gt; {</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">                if (p.interval != null) fset.add(p.interval);</span>
-<span class="pc bpc" id="L179" title="2 of 4 branches missed.">                if (p.height != null &amp;&amp; p.hMin != p.hMax) fset.add(p.height);</span>
+<span class="pc bpc" id="L182" title="5 of 8 branches missed.">        switch (cf) {</span>
+<span class="fc" id="L183">            case PulseCumulFunction p -&gt; {</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">                if (p.interval != null) fset.add(p.interval);</span>
+<span class="pc bpc" id="L185" title="2 of 4 branches missed.">                if (p.height != null &amp;&amp; p.hMin != p.hMax) fset.add(p.height);</span>
             }
-<span class="nc" id="L181">            case StepAtStartCumulFunction s -&gt; {</span>
-<span class="nc bnc" id="L182" title="All 2 branches missed.">                if (s.interval != null) fset.add(s.interval);</span>
+<span class="nc" id="L187">            case StepAtStartCumulFunction s -&gt; {</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">                if (s.interval != null) fset.add(s.interval);</span>
             }
-<span class="nc" id="L184">            case StepAtEndCumulFunction s -&gt; {</span>
-<span class="nc bnc" id="L185" title="All 2 branches missed.">                if (s.interval != null) fset.add(s.interval);</span>
+<span class="nc" id="L190">            case StepAtEndCumulFunction s -&gt; {</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                if (s.interval != null) fset.add(s.interval);</span>
             }
-<span class="nc" id="L187">            case PlusCumulFunction p -&gt; {</span>
-<span class="nc bnc" id="L188" title="All 2 branches missed.">                if (p.left() != null) extractCumulFunction(fset, p.left());</span>
-<span class="nc bnc" id="L189" title="All 2 branches missed.">                if (p.right() != null) extractCumulFunction(fset, p.right());</span>
+<span class="nc" id="L193">            case PlusCumulFunction p -&gt; {</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                if (p.left() != null) extractCumulFunction(fset, p.left());</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                if (p.right() != null) extractCumulFunction(fset, p.right());</span>
             }
-<span class="nc" id="L191">            case MinusCumulFunction m -&gt; {</span>
-<span class="nc bnc" id="L192" title="All 2 branches missed.">                if (m.left() != null) extractCumulFunction(fset, m.left());</span>
-<span class="nc bnc" id="L193" title="All 2 branches missed.">                if (m.right() != null) extractCumulFunction(fset, m.right());</span>
+<span class="nc" id="L197">            case MinusCumulFunction m -&gt; {</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">                if (m.left() != null) extractCumulFunction(fset, m.left());</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                if (m.right() != null) extractCumulFunction(fset, m.right());</span>
             }
-<span class="fc" id="L195">            case SumCumulFunction s -&gt; {</span>
-<span class="pc bpc" id="L196" title="1 of 2 branches missed.">                if (s.functions != null) {</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">                    for (CumulFunction sub : s.functions) {</span>
-<span class="pc bpc" id="L198" title="1 of 2 branches missed.">                        if (sub != null) extractCumulFunction(fset, sub);</span>
+<span class="fc" id="L201">            case SumCumulFunction s -&gt; {</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                if (s.functions != null) {</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                    for (CumulFunction sub : s.functions) {</span>
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">                        if (sub != null) extractCumulFunction(fset, sub);</span>
                     }
                 }
             }
-<span class="fc" id="L202">            case FlatCumulFunction ignored -&gt; {</span>
+<span class="fc" id="L208">            case FlatCumulFunction ignored -&gt; {</span>
             }
             default -&gt; {
             }
         }
-<span class="fc" id="L207">    }</span>
+<span class="fc" id="L213">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

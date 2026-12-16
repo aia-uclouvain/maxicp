@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LayeredGraph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.util.algo</a> &gt; <span class="el_source">LayeredGraph.java</span></div><h1>LayeredGraph.java</h1><pre class="source lang-java linenums">package org.maxicp.util.algo;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LayeredGraph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.util.algo</a> &gt; <span class="el_source">LayeredGraph.java</span></div><h1>LayeredGraph.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.util.algo;
 
 import java.util.*;
 
@@ -7,10 +13,10 @@ public final class LayeredGraph&lt;State&gt; {
     /* ---------- Node storage ---------- */
 
     // For each node, store incoming and outgoing edges
-<span class="fc" id="L10">    private final ArrayList&lt;EdgeList&gt; succ = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L11">    private final ArrayList&lt;EdgeList&gt; pred = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L16">    private final ArrayList&lt;EdgeList&gt; succ = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L17">    private final ArrayList&lt;EdgeList&gt; pred = new ArrayList&lt;&gt;();</span>
 
-<span class="fc" id="L13">    private final ArrayList&lt;State&gt; states = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L19">    private final ArrayList&lt;State&gt; states = new ArrayList&lt;&gt;();</span>
 
     /* ---------- Layers ---------- */
 
@@ -21,86 +27,86 @@ public final class LayeredGraph&lt;State&gt; {
     /* ---------- Uniqueness ---------- */
 
     // Map state → node index (per layer or global)
-<span class="fc" id="L24">    private final HashMap&lt;State, Integer&gt; stateToNode = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L30">    private final HashMap&lt;State, Integer&gt; stateToNode = new HashMap&lt;&gt;();</span>
 
-<span class="fc" id="L26">    public LayeredGraph(int nLayers) {</span>
-<span class="fc" id="L27">        this.layerStart = new int[nLayers + 1];</span>
-<span class="fc" id="L28">    }</span>
+<span class="fc" id="L32">    public LayeredGraph(int nLayers) {</span>
+<span class="fc" id="L33">        this.layerStart = new int[nLayers + 1];</span>
+<span class="fc" id="L34">    }</span>
 
     public State getState(int node) {
-<span class="fc" id="L31">        return states.get(node);</span>
+<span class="fc" id="L37">        return states.get(node);</span>
     }
 
     // node creation
     public int getOrCreateNode(State s) {
-<span class="fc" id="L36">        Integer idx = stateToNode.get(s);</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (idx != null) return idx;</span>
-<span class="fc" id="L38">        int id = states.size();</span>
-<span class="fc" id="L39">        states.add(s);</span>
-<span class="fc" id="L40">        succ.add(new EdgeList());</span>
-<span class="fc" id="L41">        pred.add(new EdgeList());</span>
-<span class="fc" id="L42">        stateToNode.put(s, id);</span>
-<span class="fc" id="L43">        return id;</span>
+<span class="fc" id="L42">        Integer idx = stateToNode.get(s);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (idx != null) return idx;</span>
+<span class="fc" id="L44">        int id = states.size();</span>
+<span class="fc" id="L45">        states.add(s);</span>
+<span class="fc" id="L46">        succ.add(new EdgeList());</span>
+<span class="fc" id="L47">        pred.add(new EdgeList());</span>
+<span class="fc" id="L48">        stateToNode.put(s, id);</span>
+<span class="fc" id="L49">        return id;</span>
     }
 
     // edge creation
     public void addEdge(int from, int to, int label) {
-<span class="fc" id="L48">        succ.get(from).add(to, label);</span>
-<span class="fc" id="L49">        pred.get(to).add(from, label);</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L54">        succ.get(from).add(to, label);</span>
+<span class="fc" id="L55">        pred.get(to).add(from, label);</span>
+<span class="fc" id="L56">    }</span>
 
     public EdgeList successors(int node) {
-<span class="nc" id="L53">        return succ.get(node);</span>
+<span class="nc" id="L59">        return succ.get(node);</span>
     }
 
     public EdgeList predecessors(int node) {
-<span class="fc" id="L57">        return pred.get(node);</span>
+<span class="fc" id="L63">        return pred.get(node);</span>
     }
 
     // layer management
     public void startLayer(int layer) {
-<span class="fc" id="L62">        layerStart[layer] = states.size();</span>
-<span class="fc" id="L63">    }</span>
+<span class="fc" id="L68">        layerStart[layer] = states.size();</span>
+<span class="fc" id="L69">    }</span>
 
     public void endLayer(int layer) {
-<span class="fc" id="L66">        layerStart[layer + 1] = states.size();</span>
-<span class="fc" id="L67">    }</span>
+<span class="fc" id="L72">        layerStart[layer + 1] = states.size();</span>
+<span class="fc" id="L73">    }</span>
 
     public int layerSize(int layer) {
-<span class="fc" id="L70">        return layerStart[layer + 1] - layerStart[layer];</span>
+<span class="fc" id="L76">        return layerStart[layer + 1] - layerStart[layer];</span>
     }
 
     public Iterable&lt;Integer&gt; nodesInLayer(int layer) {
-<span class="fc" id="L74">        int begin = layerStart[layer];</span>
-<span class="fc" id="L75">        int end   = layerStart[layer + 1];</span>
-<span class="fc" id="L76">        return () -&gt; new Iterator&lt;&gt;() {</span>
-<span class="fc" id="L77">            int cur = begin;</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">            public boolean hasNext() { return cur &lt; end; }</span>
-<span class="fc" id="L79">            public Integer next() { return cur++; }</span>
+<span class="fc" id="L80">        int begin = layerStart[layer];</span>
+<span class="fc" id="L81">        int end   = layerStart[layer + 1];</span>
+<span class="fc" id="L82">        return () -&gt; new Iterator&lt;&gt;() {</span>
+<span class="fc" id="L83">            int cur = begin;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            public boolean hasNext() { return cur &lt; end; }</span>
+<span class="fc" id="L85">            public Integer next() { return cur++; }</span>
         };
     }
 
-<span class="nc" id="L83">    public int layerBegin(int l) { return layerStart[l]; }</span>
-<span class="nc" id="L84">    public int layerEnd(int l) { return layerStart[l + 1]; }</span>
+<span class="nc" id="L89">    public int layerBegin(int l) { return layerStart[l]; }</span>
+<span class="nc" id="L90">    public int layerEnd(int l) { return layerStart[l + 1]; }</span>
 
-<span class="fc" id="L86">    public static final class EdgeList {</span>
-<span class="fc" id="L87">        private int[] node = new int[4];</span>
-<span class="fc" id="L88">        private int[] label = new int[4];</span>
-<span class="fc" id="L89">        private int size = 0;</span>
+<span class="fc" id="L92">    public static final class EdgeList {</span>
+<span class="fc" id="L93">        private int[] node = new int[4];</span>
+<span class="fc" id="L94">        private int[] label = new int[4];</span>
+<span class="fc" id="L95">        private int size = 0;</span>
 
         void add(int target, int label) {
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (size == node.length) {</span>
-<span class="fc" id="L93">                node = Arrays.copyOf(node, size * 2);</span>
-<span class="fc" id="L94">                this.label = Arrays.copyOf(this.label, size * 2);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (size == node.length) {</span>
+<span class="fc" id="L99">                node = Arrays.copyOf(node, size * 2);</span>
+<span class="fc" id="L100">                this.label = Arrays.copyOf(this.label, size * 2);</span>
             }
-<span class="fc" id="L96">            node[size] = target;</span>
-<span class="fc" id="L97">            this.label[size] = label;</span>
-<span class="fc" id="L98">            size++;</span>
-<span class="fc" id="L99">        }</span>
+<span class="fc" id="L102">            node[size] = target;</span>
+<span class="fc" id="L103">            this.label[size] = label;</span>
+<span class="fc" id="L104">            size++;</span>
+<span class="fc" id="L105">        }</span>
 
-<span class="fc" id="L101">        public int size() { return size; }</span>
-<span class="fc" id="L102">        public int node(int i) { return node[i]; }   // node</span>
-<span class="fc" id="L103">        public int label(int i) { return label[i]; }  // label</span>
+<span class="fc" id="L107">        public int size() { return size; }</span>
+<span class="fc" id="L108">        public int node(int i) { return node[i]; }   // node</span>
+<span class="fc" id="L109">        public int label(int i) { return label[i]; }  // label</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

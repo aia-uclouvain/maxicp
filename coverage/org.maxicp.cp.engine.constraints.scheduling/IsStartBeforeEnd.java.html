@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IsStartBeforeEnd.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints.scheduling</a> &gt; <span class="el_source">IsStartBeforeEnd.java</span></div><h1>IsStartBeforeEnd.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.constraints.scheduling;
@@ -33,47 +34,47 @@ public class IsStartBeforeEnd extends AbstractCPConstraint {
      * @see CPFactory#isStartBeforeEnd(CPIntervalVar, CPIntervalVar)
      */
     public IsStartBeforeEnd(CPIntervalVar a, CPIntervalVar b, CPBoolVar isBefore) {
-<span class="fc" id="L36">        super(a.getSolver());</span>
-<span class="fc" id="L37">        this.a = a;</span>
-<span class="fc" id="L38">        this.b = b;</span>
-<span class="fc" id="L39">        this.isBefore = isBefore;</span>
-<span class="fc" id="L40">        startABeforeEndB = new StartBeforeEnd(a, b);</span>
-<span class="fc" id="L41">        endBPlusOneBeforeStartA = new EndBeforeStart(CPFactory.delay(b, 1), a);</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L37">        super(a.getSolver());</span>
+<span class="fc" id="L38">        this.a = a;</span>
+<span class="fc" id="L39">        this.b = b;</span>
+<span class="fc" id="L40">        this.isBefore = isBefore;</span>
+<span class="fc" id="L41">        startABeforeEndB = new StartBeforeEnd(a, b);</span>
+<span class="fc" id="L42">        endBPlusOneBeforeStartA = new EndBeforeStart(CPFactory.delay(b, 1), a);</span>
+<span class="fc" id="L43">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L46">        propagate();</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (isActive()) {</span>
-<span class="fc" id="L48">            a.propagateOnChange(this);</span>
-<span class="fc" id="L49">            b.propagateOnChange(this);</span>
-<span class="fc" id="L50">            isBefore.propagateOnFix(this);</span>
+<span class="fc" id="L47">        propagate();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (isActive()) {</span>
+<span class="fc" id="L49">            a.propagateOnChange(this);</span>
+<span class="fc" id="L50">            b.propagateOnChange(this);</span>
+<span class="fc" id="L51">            isBefore.propagateOnFix(this);</span>
         }
-<span class="fc" id="L52">    }</span>
+<span class="fc" id="L53">    }</span>
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (isBefore.isTrue()) {  // start(a) &lt;= end(b)</span>
-<span class="fc" id="L57">            getSolver().post(startABeforeEndB, false);</span>
-<span class="fc" id="L58">            setActive(false);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        } else if (isBefore.isFalse()) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (isBefore.isTrue()) {  // start(a) &lt;= end(b)</span>
+<span class="fc" id="L58">            getSolver().post(startABeforeEndB, false);</span>
+<span class="fc" id="L59">            setActive(false);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        } else if (isBefore.isFalse()) {</span>
             // start(a) &gt; end(b)  &lt;-&gt;  end(b) &lt; start(a)  &lt;-&gt;  end(b+1) &lt; start(a)
-<span class="fc" id="L61">            getSolver().post(endBPlusOneBeforeStartA, false);</span>
-<span class="fc" id="L62">            setActive(false);</span>
+<span class="fc" id="L62">            getSolver().post(endBPlusOneBeforeStartA, false);</span>
+<span class="fc" id="L63">            setActive(false);</span>
         } else {
-<span class="pc bpc" id="L64" title="1 of 4 branches missed.">            if (a.isPresent() &amp;&amp; b.isPresent()) {</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (a.startMax() &lt;= b.endMin()) { // is start(a) &lt;= end(b) ?</span>
-<span class="fc" id="L66">                    isBefore.fix(true);</span>
-<span class="fc" id="L67">                    setActive(false);</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">                } else if (b.endMax() &lt; a.startMin()) {  // is start(a) &gt; end(b) ?</span>
-<span class="fc" id="L69">                    isBefore.fix(false);</span>
-<span class="fc" id="L70">                    setActive(false);</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">            if (a.isPresent() &amp;&amp; b.isPresent()) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                if (a.startMax() &lt;= b.endMin()) { // is start(a) &lt;= end(b) ?</span>
+<span class="fc" id="L67">                    isBefore.fix(true);</span>
+<span class="fc" id="L68">                    setActive(false);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                } else if (b.endMax() &lt; a.startMin()) {  // is start(a) &gt; end(b) ?</span>
+<span class="fc" id="L70">                    isBefore.fix(false);</span>
+<span class="fc" id="L71">                    setActive(false);</span>
                 }
             }
-<span class="pc bpc" id="L73" title="1 of 4 branches missed.">            if (a.isAbsent() || b.isAbsent()) {</span>
-<span class="fc" id="L74">                setActive(false);</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">            if (a.isAbsent() || b.isAbsent()) {</span>
+<span class="fc" id="L75">                setActive(false);</span>
             }
         }
-<span class="fc" id="L77">    }</span>
+<span class="fc" id="L78">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

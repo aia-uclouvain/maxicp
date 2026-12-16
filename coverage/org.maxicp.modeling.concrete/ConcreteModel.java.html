@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConcreteModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.concrete</a> &gt; <span class="el_source">ConcreteModel.java</span></div><h1>ConcreteModel.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.modeling.concrete;
@@ -33,7 +34,7 @@ public interface ConcreteModel extends Model, StateManaged {
 
     ConcreteIntervalVar getConcreteVar(IntervalExpression expr);
 
-<span class="fc" id="L36">    default void add(Constraint c) { add(c, true); }</span>
+<span class="fc" id="L37">    default void add(Constraint c) { add(c, true); }</span>
 
     void add(Constraint c, boolean enforceFixPoint);
 
@@ -46,7 +47,7 @@ public interface ConcreteModel extends Model, StateManaged {
      * @param m the model to jump to
      */
     void jumpTo(SymbolicModel m, boolean enforceFixPoint);
-<span class="fc" id="L49">    default void jumpTo(SymbolicModel m) { jumpTo(m, true); }</span>
+<span class="fc" id="L50">    default void jumpTo(SymbolicModel m) { jumpTo(m, true); }</span>
 
     /**
      * Similar function to jumpTo, but enforces a jump to a child model.
@@ -55,36 +56,36 @@ public interface ConcreteModel extends Model, StateManaged {
      */
     void jumpToChild(SymbolicModel m, boolean enforceFixPoint);
 
-<span class="fc" id="L58">    default void jumpToChild(SymbolicModel m) { jumpToChild(m, true); }</span>
+<span class="fc" id="L59">    default void jumpToChild(SymbolicModel m) { jumpToChild(m, true); }</span>
 
     Objective createObjective(org.maxicp.modeling.symbolic.Objective obj);
 
     default ConcurrentDFSearch concurrentDFSearch(Supplier&lt;SymbolicModel[]&gt; symbolicBranching) {
-<span class="fc" id="L63">        return new ConcurrentDFSearch(getModelProxy(), symbolicBranching);</span>
+<span class="fc" id="L64">        return new ConcurrentDFSearch(getModelProxy(), symbolicBranching);</span>
     }
 
     default DFSearch dfSearch(Supplier&lt;Runnable[]&gt; branching) {
-<span class="fc" id="L67">        return new DFSearch(getStateManager(), branching);</span>
+<span class="fc" id="L68">        return new DFSearch(getStateManager(), branching);</span>
     }
 
     default &lt;U extends Comparable&lt;U&gt;&gt; BestFirstSearch&lt;U&gt; bestFirstSearch(Supplier&lt;Runnable[]&gt; branching, Supplier&lt;U&gt; nodeEvaluator) {
-<span class="fc" id="L71">        return new BestFirstSearch&lt;U&gt;(getModelProxy(), branching, nodeEvaluator);</span>
+<span class="fc" id="L72">        return new BestFirstSearch&lt;U&gt;(getModelProxy(), branching, nodeEvaluator);</span>
     }
 
     default BlackBoxSearch blackBoxSearch() {
-<span class="fc" id="L75">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch();</span>
+<span class="fc" id="L76">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch();</span>
     }
 
     default BlackBoxSearch blackBoxSearch(IntExpression... vars) {
-<span class="nc" id="L79">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(vars);</span>
+<span class="nc" id="L80">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(vars);</span>
     }
 
     default BlackBoxSearch blackBoxSearch(IntervalVar... intervals) {
-<span class="nc" id="L83">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(intervals);</span>
+<span class="nc" id="L84">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(intervals);</span>
     }
 
     default BlackBoxSearch blackBoxSearch(IntervalVar[][] intervals) {
-<span class="nc" id="L87">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(intervals);</span>
+<span class="nc" id="L88">        return ((ModelDispatcher) getModelProxy()).blackBoxSearch(intervals);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

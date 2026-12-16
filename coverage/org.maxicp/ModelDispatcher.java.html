@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelDispatcher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp</a> &gt; <span class="el_source">ModelDispatcher.java</span></div><h1>ModelDispatcher.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp;
@@ -37,44 +38,62 @@ public class ModelDispatcher implements ModelProxyInstantiator, AutoCloseable, M
     private Model initialModel;
     private ThreadLocal&lt;Model&gt; currentModel;
     private final boolean rawSolver;
-<span class="fc" id="L40">    private final List&lt;IntVar&gt; registeredIntVars = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L41">    private final List&lt;IntervalVar&gt; registeredIntervalVars = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L41">    private final List&lt;IntVar&gt; registeredIntVars = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L42">    private final List&lt;IntervalVar&gt; registeredIntervalVars = new ArrayList&lt;&gt;();</span>
 
+    /**
+     * Creates a new {@code ModelDispatcher} backed by an empty symbolic model.
+     */
     public ModelDispatcher() {
-<span class="fc" id="L44">        this(false);</span>
-<span class="fc" id="L45">    }</span>
+<span class="fc" id="L48">        this(false);</span>
+<span class="fc" id="L49">    }</span>
 
-<span class="fc" id="L47">    public ModelDispatcher(boolean rawSolver) {</span>
-<span class="fc" id="L48">        this.rawSolver = rawSolver;</span>
-<span class="fc" id="L49">        initialModel = SymbolicModel.emptyModel(this);</span>
-<span class="fc" id="L50">        currentModel = new ThreadLocal&lt;&gt;();</span>
-<span class="fc" id="L51">        currentModel.set(initialModel);</span>
-<span class="fc" id="L52">    }</span>
+    /**
+     * Creates a new {@code ModelDispatcher}.
+     *
+     * @param rawSolver {@code true} if this dispatcher acts as a proxy for a raw {@code CPSolver}
+     */
+<span class="fc" id="L56">    public ModelDispatcher(boolean rawSolver) {</span>
+<span class="fc" id="L57">        this.rawSolver = rawSolver;</span>
+<span class="fc" id="L58">        initialModel = SymbolicModel.emptyModel(this);</span>
+<span class="fc" id="L59">        currentModel = new ThreadLocal&lt;&gt;();</span>
+<span class="fc" id="L60">        currentModel.set(initialModel);</span>
+<span class="fc" id="L61">    }</span>
 
+    /**
+     * Returns whether this dispatcher is backed by a raw solver.
+     *
+     * @return {@code true} if backed by a raw solver, {@code false} otherwise
+     */
     public boolean isRawSolver() {
-<span class="fc" id="L55">        return rawSolver;</span>
+<span class="fc" id="L69">        return rawSolver;</span>
     }
 
     /**
+     * Returns the current thread-local model, or the initial model if none is bound.
+     *
      * @return the current model
      */
     public Model getModel() {
-<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        Model m = currentModel != null ? currentModel.get() : null;</span>
-<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        return m != null ? m : initialModel;</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        Model m = currentModel != null ? currentModel.get() : null;</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        return m != null ? m : initialModel;</span>
     }
 
     /**
-     * Set the current model to m. m should have this base model as origin.
-     * @param m
+     * Sets the current model to {@code m}, which must originate from this dispatcher.
+     *
+     * @param &lt;T&gt; the concrete model subtype
+     * @param m   the model to set as current
+     * @return {@code m}
      */
     public &lt;T extends Model&gt; T setModel(T m) {
-<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        if (m != null &amp;&amp; !m.getModelProxy().equals(this))</span>
-<span class="nc" id="L72">            throw new RuntimeException(&quot;Model being assigned to this ModelProxy does not originate from here&quot;);</span>
-<span class="fc" id="L73">        currentModel.set(m);</span>
-<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        if (rawSolver &amp;&amp; m != null) {</span>
-<span class="fc" id="L75">            initialModel = m;</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">        if (m != null &amp;&amp; !m.getModelProxy().equals(this))</span>
+<span class="nc" id="L91">            throw new RuntimeException(&quot;Model being assigned to this ModelProxy does not originate from here&quot;);</span>
+<span class="fc" id="L92">        currentModel.set(m);</span>
+<span class="pc bpc" id="L93" title="1 of 4 branches missed.">        if (rawSolver &amp;&amp; m != null) {</span>
+<span class="fc" id="L94">            initialModel = m;</span>
         }
-<span class="fc" id="L77">        return m;</span>
+<span class="fc" id="L96">        return m;</span>
     }
 
     /**
@@ -82,7 +101,7 @@ public class ModelDispatcher implements ModelProxyInstantiator, AutoCloseable, M
      * @return an iterable with all the constraints in the current model
      */
     public Iterable&lt;Constraint&gt; getConstraints() {
-<span class="fc" id="L85">        return getModel().getConstraints();</span>
+<span class="fc" id="L104">        return getModel().getConstraints();</span>
     }
 
     /**
@@ -104,7 +123,7 @@ public class ModelDispatcher implements ModelProxyInstantiator, AutoCloseable, M
      * @see DecisionVarCollector
      */
     public List&lt;IntExpression&gt; getDecisionVariables() {
-<span class="fc" id="L107">        return DecisionVarCollector.collect(this);</span>
+<span class="fc" id="L126">        return DecisionVarCollector.collect(this);</span>
     }
 
     /**
@@ -113,260 +132,461 @@ public class ModelDispatcher implements ModelProxyInstantiator, AutoCloseable, M
      * @return unmodifiable list of interval variables
      */
     public List&lt;IntervalVar&gt; getIntervalVariables() {
-<span class="nc" id="L116">        return DecisionVarCollector.collectIntervals(this);</span>
+<span class="nc" id="L135">        return DecisionVarCollector.collectIntervals(this);</span>
     }
 
     /**
      * Returns all non-constant {@link IntVar} instances created on this model dispatcher.
+     *
+     * @return unmodifiable list of registered integer variables
      */
     public List&lt;IntVar&gt; getRegisteredIntVars() {
-<span class="fc" id="L123">        return Collections.unmodifiableList(registeredIntVars);</span>
+<span class="fc" id="L144">        return Collections.unmodifiableList(registeredIntVars);</span>
     }
 
     /**
      * Returns all {@link IntervalVar} instances created on this model dispatcher.
+     *
+     * @return unmodifiable list of registered interval variables
      */
     public List&lt;IntervalVar&gt; getRegisteredIntervalVars() {
-<span class="fc" id="L130">        return Collections.unmodifiableList(registeredIntervalVars);</span>
+<span class="fc" id="L153">        return Collections.unmodifiableList(registeredIntervalVars);</span>
     }
 
     private &lt;T extends IntVar&gt; T registerIntVar(T v) {
-<span class="fc" id="L134">        registeredIntVars.add(v);</span>
-<span class="fc" id="L135">        return v;</span>
+<span class="fc" id="L157">        registeredIntVars.add(v);</span>
+<span class="fc" id="L158">        return v;</span>
     }
 
     private &lt;T extends IntervalVar&gt; T registerIntervalVar(T v) {
-<span class="fc" id="L139">        registeredIntervalVars.add(v);</span>
-<span class="fc" id="L140">        return v;</span>
-    }
-
-    public &lt;T extends IntVar&gt; T registerRawIntVar(T v) {
-<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (rawSolver) {</span>
-<span class="fc" id="L145">            registeredIntVars.add(v);</span>
-        }
-<span class="fc" id="L147">        return v;</span>
-    }
-
-    public &lt;T extends IntervalVar&gt; T registerRawIntervalVar(T v) {
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (rawSolver) {</span>
-<span class="fc" id="L152">            registeredIntervalVars.add(v);</span>
-        }
-<span class="fc" id="L154">        return v;</span>
+<span class="fc" id="L162">        registeredIntervalVars.add(v);</span>
+<span class="fc" id="L163">        return v;</span>
     }
 
     /**
-     * Create an array of n IntVars with domain between 0 and domSize-1, inclusive.
-     * @param n size of the array, number of IntVars
-     * @param domSize size of the domains. Domains are [0, domsize-1]
+     * Registers an integer variable created on a raw solver proxy.
+     *
+     * @param &lt;T&gt; the integer variable subtype
+     * @param v   the variable to register
+     * @return {@code v}
+     */
+    public &lt;T extends IntVar&gt; T registerRawIntVar(T v) {
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (rawSolver) {</span>
+<span class="fc" id="L175">            registeredIntVars.add(v);</span>
+        }
+<span class="fc" id="L177">        return v;</span>
+    }
+
+    /**
+     * Registers an interval variable created on a raw solver proxy.
+     *
+     * @param &lt;T&gt; the interval variable subtype
+     * @param v   the interval variable to register
+     * @return {@code v}
+     */
+    public &lt;T extends IntervalVar&gt; T registerRawIntervalVar(T v) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (rawSolver) {</span>
+<span class="fc" id="L189">            registeredIntervalVars.add(v);</span>
+        }
+<span class="fc" id="L191">        return v;</span>
+    }
+
+    /**
+     * Creates an array of {@code n} integer variables with domain {@code [0, domSize - 1]}.
+     *
+     * @param n       the number of variables to create
+     * @param domSize the domain size (values {@code 0..domSize - 1})
+     * @return an array of {@code n} integer variables
      */
     public IntVar[] intVarArray(int n, int domSize) {
-<span class="fc" id="L163">        IntVar[] out = new IntVar[n];</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++)</span>
-<span class="fc" id="L165">            out[i] = intVar(0, domSize - 1);</span>
-<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (n &gt; 1) {</span>
-<span class="fc" id="L167">            addVariableGroup(Arrays.asList(out));</span>
+<span class="fc" id="L202">        IntVar[] out = new IntVar[n];</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++)</span>
+<span class="fc" id="L204">            out[i] = intVar(0, domSize - 1);</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (n &gt; 1) {</span>
+<span class="fc" id="L206">            addVariableGroup(Arrays.asList(out));</span>
         }
-<span class="fc" id="L169">        return out;</span>
+<span class="fc" id="L208">        return out;</span>
     }
 
+    /**
+     * Creates an array of {@code n} integer expressions using a generator function.
+     *
+     * @param n    the array length
+     * @param body function mapping each index {@code 0..n - 1} to an integer expression
+     * @return an array of {@code n} integer expressions
+     */
     public IntExpression[] intVarArray(int n, Function&lt;Integer, IntExpression&gt; body) {
-<span class="fc" id="L173">        IntExpression[] t = new IntExpression[n];</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++)</span>
-<span class="fc" id="L175">            t[i] = body.apply(i);</span>
-<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (n &gt; 1) {</span>
-<span class="fc" id="L177">            List&lt;IntExpression&gt; group = Arrays.stream(t).filter(Objects::nonNull).toList();</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (group.size() &gt; 1) {</span>
-<span class="fc" id="L179">                addVariableGroup(group);</span>
+<span class="fc" id="L219">        IntExpression[] t = new IntExpression[n];</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++)</span>
+<span class="fc" id="L221">            t[i] = body.apply(i);</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (n &gt; 1) {</span>
+<span class="fc" id="L223">            List&lt;IntExpression&gt; group = Arrays.stream(t).filter(Objects::nonNull).toList();</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">            if (group.size() &gt; 1) {</span>
+<span class="fc" id="L225">                addVariableGroup(group);</span>
             }
         }
-<span class="fc" id="L182">        return t;</span>
+<span class="fc" id="L228">        return t;</span>
     }
 
+    /**
+     * Creates an integer variable with contiguous domain {@code [min, max]}.
+     *
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (inclusive)
+     * @return a new integer variable
+     */
     public IntVar intVar(int min, int max) {
-<span class="fc" id="L186">        return registerIntVar(new IntVarRangeImpl(this, min, max));</span>
+<span class="fc" id="L239">        return registerIntVar(new IntVarRangeImpl(this, min, max));</span>
     }
 
+    /**
+     * Creates a named integer variable with contiguous domain {@code [min, max]}.
+     *
+     * @param id  the variable identifier
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (inclusive)
+     * @return a new integer variable
+     */
     public IntVar intVar(String id, int min, int max) {
-<span class="fc" id="L190">        return registerIntVar(new IntVarRangeImpl(this, id, min, max));</span>
+<span class="fc" id="L251">        return registerIntVar(new IntVarRangeImpl(this, id, min, max));</span>
     }
 
+    /**
+     * Creates an integer variable whose domain consists of the given values.
+     *
+     * @param values the allowed domain values
+     * @return a new integer variable
+     */
     public IntVar intVar(int[] values) {
-<span class="fc" id="L194">        return registerIntVar(new IntVarSetImpl(this, Set.copyOf(Ints.asList(values))));</span>
+<span class="fc" id="L261">        return registerIntVar(new IntVarSetImpl(this, Set.copyOf(Ints.asList(values))));</span>
     }
 
+    /**
+     * Creates an integer variable whose domain consists of the given set of values.
+     *
+     * @param values the allowed domain values
+     * @return a new integer variable
+     */
     public IntVar intVar(Set&lt;Integer&gt; values) {
-<span class="fc" id="L198">        return registerIntVar(new IntVarSetImpl(this, values));</span>
+<span class="fc" id="L271">        return registerIntVar(new IntVarSetImpl(this, values));</span>
     }
 
+    /**
+     * Creates a named integer variable whose domain consists of the given values.
+     *
+     * @param id     the variable identifier
+     * @param values the allowed domain values
+     * @return a new integer variable
+     */
     public IntVar intVar(String id, int[] values) {
-<span class="fc" id="L202">        return registerIntVar(new IntVarSetImpl(this, id, Set.copyOf(Ints.asList(values))));</span>
+<span class="fc" id="L282">        return registerIntVar(new IntVarSetImpl(this, id, Set.copyOf(Ints.asList(values))));</span>
     }
 
+    /**
+     * Creates a constant integer variable fixed to {@code value}.
+     *
+     * @param value the constant value
+     * @return a fixed integer variable
+     */
     public IntVar constant(int value) {
-<span class="fc" id="L206">        return new IntVarRangeImpl(this, value, value);</span>
+<span class="fc" id="L292">        return new IntVarRangeImpl(this, value, value);</span>
     }
 
+    /**
+     * Creates an interval variable with explicit start, end, length bounds and presence flag.
+     *
+     * @param startMin  the earliest start time
+     * @param startMax  the latest start time
+     * @param endMin    the earliest end time
+     * @param endMax    the latest end time
+     * @param lengthMin the minimum length
+     * @param lengthMax the maximum length
+     * @param isPresent {@code true} if mandatory (present), {@code false} if optional
+     * @return a new interval variable
+     */
     public IntervalVar intervalVar(int startMin, int startMax, int endMin, int endMax, int lengthMin, int lengthMax, boolean isPresent) {
-<span class="fc" id="L210">        return registerIntervalVar(new IntervalVarImpl(this, startMin, startMax, endMin, endMax, lengthMin, lengthMax, isPresent));</span>
+<span class="fc" id="L308">        return registerIntervalVar(new IntervalVarImpl(this, startMin, startMax, endMin, endMax, lengthMin, lengthMax, isPresent));</span>
     }
 
+    /**
+     * Creates an interval variable within {@code [0, Constants.HORIZON]}.
+     *
+     * @param isPresent {@code true} if mandatory (present), {@code false} if optional
+     * @return a new interval variable
+     */
     public IntervalVar intervalVar(boolean isPresent) {
-<span class="fc" id="L214">        return intervalVar(0, HORIZON,0, HORIZON, 0, HORIZON, isPresent);</span>
+<span class="fc" id="L318">        return intervalVar(0, HORIZON,0, HORIZON, 0, HORIZON, isPresent);</span>
     }
 
+    /**
+     * Creates an interval variable with fixed duration within {@code [0, Constants.HORIZON]}.
+     *
+     * @param duration  the fixed duration
+     * @param isPresent {@code true} if mandatory (present), {@code false} if optional
+     * @return a new interval variable
+     */
     public IntervalVar intervalVar(int duration, boolean isPresent) {
-<span class="fc" id="L218">        return intervalVar(0, HORIZON,0, HORIZON, duration, duration, isPresent);</span>
+<span class="fc" id="L329">        return intervalVar(0, HORIZON,0, HORIZON, duration, duration, isPresent);</span>
     }
 
+    /**
+     * Creates an interval variable with time window {@code [startMin, endMax]} and fixed duration.
+     *
+     * @param startMin  the earliest start time
+     * @param endMax    the latest end time
+     * @param duration  the fixed duration
+     * @param isPresent {@code true} if mandatory (present), {@code false} if optional
+     * @return a new interval variable
+     */
     public IntervalVar intervalVar(int startMin, int endMax, int duration, boolean isPresent) {
-<span class="fc" id="L222">        return intervalVar(startMin, endMax - duration, startMin + duration, endMax, duration, duration, isPresent);</span>
+<span class="fc" id="L342">        return intervalVar(startMin, endMax - duration, startMin + duration, endMax, duration, duration, isPresent);</span>
     }
 
+    /**
+     * Creates an array of {@code n} interval variables.
+     *
+     * @param n       the number of interval variables
+     * @param present {@code true} if mandatory (present), {@code false} if optional
+     * @return an array of {@code n} interval variables
+     */
     public IntervalVar[] intervalVarArray(int n, boolean present) {
-<span class="fc" id="L226">        IntervalVar[] out = new IntervalVar[n];</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++) {</span>
-<span class="fc" id="L228">            out[i] = intervalVar(present);</span>
+<span class="fc" id="L353">        IntervalVar[] out = new IntervalVar[n];</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++) {</span>
+<span class="fc" id="L355">            out[i] = intervalVar(present);</span>
         }
-<span class="fc" id="L230">        return out;</span>
+<span class="fc" id="L357">        return out;</span>
     }
 
+    /**
+     * Creates an array of {@code n} interval variables using a generator function.
+     *
+     * @param n    the number of interval variables
+     * @param body function mapping each index {@code 0..n - 1} to an interval variable
+     * @return an array of {@code n} interval variables
+     */
     public IntervalVar[] intervalVarArray(int n, Function&lt;Integer, IntervalVar&gt; body) {
-<span class="fc" id="L234">        IntervalVar[] out = new IntervalVar[n];</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++)</span>
-<span class="fc" id="L236">            out[i] = body.apply(i);</span>
-<span class="fc" id="L237">        return out;</span>
+<span class="fc" id="L368">        IntervalVar[] out = new IntervalVar[n];</span>
+<span class="fc bfc" id="L369" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++)</span>
+<span class="fc" id="L370">            out[i] = body.apply(i);</span>
+<span class="fc" id="L371">        return out;</span>
     }
 
+    /**
+     * Creates an array of {@code n} boolean variables.
+     *
+     * @param n the number of boolean variables
+     * @return an array of {@code n} boolean variables
+     */
     public BoolVar[] boolVarArray(int n) {
-<span class="nc" id="L241">        BoolVar[] out = new BoolVar[n];</span>
-<span class="nc bnc" id="L242" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++)</span>
-<span class="nc" id="L243">            out[i] = boolVar();</span>
-<span class="nc bnc" id="L244" title="All 2 branches missed.">        if (n &gt; 1) {</span>
-<span class="nc" id="L245">            addVariableGroup(Arrays.asList(out));</span>
+<span class="nc" id="L381">        BoolVar[] out = new BoolVar[n];</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++)</span>
+<span class="nc" id="L383">            out[i] = boolVar();</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">        if (n &gt; 1) {</span>
+<span class="nc" id="L385">            addVariableGroup(Arrays.asList(out));</span>
         }
-<span class="nc" id="L247">        return out;</span>
+<span class="nc" id="L387">        return out;</span>
     }
 
+    /**
+     * Creates a new boolean variable.
+     *
+     * @return a new boolean variable
+     */
     public BoolVar boolVar() {
-<span class="fc" id="L251">        return registerIntVar(new BoolVarImpl(this));</span>
+<span class="fc" id="L396">        return registerIntVar(new BoolVarImpl(this));</span>
     }
 
+    /**
+     * Creates a new sequence variable.
+     *
+     * @param nNode the total number of nodes
+     * @param begin the start node index
+     * @param end   the end node index
+     * @return a new sequence variable
+     */
     public SeqVar seqVar(int nNode, int begin, int end) {
-<span class="fc" id="L255">        return new SeqVarImpl(this, nNode, begin, end);</span>
+<span class="fc" id="L408">        return new SeqVarImpl(this, nNode, begin, end);</span>
     }
 
     @Override
     public void close() throws Exception {
-<span class="fc" id="L260">        currentModel.remove();</span>
-<span class="fc" id="L261">        currentModel = null;</span>
-<span class="fc" id="L262">        initialModel = null;</span>
-<span class="fc" id="L263">    }</span>
+<span class="fc" id="L413">        currentModel.remove();</span>
+<span class="fc" id="L414">        currentModel = null;</span>
+<span class="fc" id="L415">        initialModel = null;</span>
+<span class="fc" id="L416">    }</span>
 
+    /**
+     * Declares a minimization objective on the given expression.
+     *
+     * @param v the expression to minimize
+     * @return the symbolic minimization objective
+     */
     public Objective minimize(Expression v) {
-<span class="pc bpc" id="L266" title="2 of 3 branches missed.">        return switch (getModel()) {</span>
-<span class="fc" id="L267">            case SymbolicModel sm -&gt; sm.minimize(v);</span>
-<span class="nc" id="L268">            case ConcreteModel ignored -&gt; throw new IllegalStateException(&quot;Cannot modify the optimisation method of an instantiated model&quot;);</span>
-<span class="nc" id="L269">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + getModel());</span>
+<span class="pc bpc" id="L425" title="2 of 3 branches missed.">        return switch (getModel()) {</span>
+<span class="fc" id="L426">            case SymbolicModel sm -&gt; sm.minimize(v);</span>
+<span class="nc" id="L427">            case ConcreteModel ignored -&gt; throw new IllegalStateException(&quot;Cannot modify the optimisation method of an instantiated model&quot;);</span>
+<span class="nc" id="L428">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + getModel());</span>
         };
     }
 
+    /**
+     * Declares a maximization objective on the given expression.
+     *
+     * @param v the expression to maximize
+     * @return the symbolic maximization objective
+     */
     public Objective maximize(Expression v) {
-<span class="pc bpc" id="L274" title="2 of 3 branches missed.">        return switch (getModel()) {</span>
-<span class="fc" id="L275">            case SymbolicModel sm -&gt; sm.maximize(v);</span>
-<span class="nc" id="L276">            case ConcreteModel ignored -&gt; throw new IllegalStateException(&quot;Cannot modify the optimisation method of an instantiated model&quot;);</span>
-<span class="nc" id="L277">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + getModel());</span>
+<span class="pc bpc" id="L439" title="2 of 3 branches missed.">        return switch (getModel()) {</span>
+<span class="fc" id="L440">            case SymbolicModel sm -&gt; sm.maximize(v);</span>
+<span class="nc" id="L441">            case ConcreteModel ignored -&gt; throw new IllegalStateException(&quot;Cannot modify the optimisation method of an instantiated model&quot;);</span>
+<span class="nc" id="L442">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + getModel());</span>
         };
     }
 
+    /**
+     * Creates a depth-first search with the given branching strategy.
+     *
+     * @param branching the branching supplier
+     * @return a new {@link DFSearch} instance
+     */
     public DFSearch dfSearch(Supplier&lt;Runnable[]&gt; branching) {
-<span class="fc" id="L282">        return new DFSearch(this, branching);</span>
+<span class="fc" id="L453">        return new DFSearch(this, branching);</span>
     }
 
+    /**
+     * Creates a concurrent depth-first search with the given symbolic branching strategy.
+     *
+     * @param symbolicBranching the symbolic branching supplier
+     * @return a new {@link ConcurrentDFSearch} instance
+     */
     public ConcurrentDFSearch concurrentDFSearch(Supplier&lt;SymbolicModel[]&gt; symbolicBranching) {
-<span class="nc" id="L286">        return new ConcurrentDFSearch(this, symbolicBranching);</span>
+<span class="nc" id="L463">        return new ConcurrentDFSearch(this, symbolicBranching);</span>
     }
 
+    /**
+     * Creates a best-first search with the given branching strategy and node evaluator.
+     *
+     * @param &lt;U&gt;           the comparable evaluation type
+     * @param branching     the branching supplier
+     * @param nodeEvaluator the supplier computing each search node's priority
+     * @return a new {@link BestFirstSearch} instance
+     */
     public &lt;U extends Comparable&lt;U&gt;&gt; BestFirstSearch&lt;U&gt; bestFirstSearch(Supplier&lt;Runnable[]&gt; branching, Supplier&lt;U&gt; nodeEvaluator) {
-<span class="nc" id="L290">        return new BestFirstSearch&lt;U&gt;(this, branching, nodeEvaluator);</span>
+<span class="nc" id="L475">        return new BestFirstSearch&lt;U&gt;(this, branching, nodeEvaluator);</span>
     }
 
     /**
      * Creates a black-box search that automatically discovers the model's decision variables
      * (either {@link IntervalVar}s for scheduling models or {@link IntVar}s for combinatorial models).
+     *
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public BlackBoxSearch blackBoxSearch() {
-<span class="fc" id="L298">        return new BlackBoxSearch(this);</span>
+<span class="fc" id="L485">        return new BlackBoxSearch(this);</span>
     }
 
     /**
      * Creates a black-box search over the specified integer decision variables.
+     *
+     * @param vars the integer decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public BlackBoxSearch blackBoxSearch(IntExpression... vars) {
-<span class="nc" id="L305">        return new BlackBoxSearch(this, vars);</span>
+<span class="nc" id="L495">        return new BlackBoxSearch(this, vars);</span>
     }
 
     /**
      * Creates a black-box search over the specified interval variables.
+     *
+     * @param intervals the interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public BlackBoxSearch blackBoxSearch(IntervalVar... intervals) {
-<span class="nc" id="L312">        return new BlackBoxSearch(this, intervals);</span>
+<span class="nc" id="L505">        return new BlackBoxSearch(this, intervals);</span>
     }
 
     /**
      * Creates a black-box search over the specified 2D matrix of interval variables.
+     *
+     * @param intervals the 2D array of interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public BlackBoxSearch blackBoxSearch(IntervalVar[][] intervals) {
-<span class="nc" id="L319">        return new BlackBoxSearch(this, intervals);</span>
+<span class="nc" id="L515">        return new BlackBoxSearch(this, intervals);</span>
     }
 
     /**
      * Instantiates the model and solves it using black-box search.
+     *
+     * @return the search statistics
      */
     public SearchStatistics solve() {
-<span class="nc" id="L326">        return runCP(() -&gt; blackBoxSearch().solve());</span>
+<span class="nc" id="L524">        return runCP(() -&gt; blackBoxSearch().solve());</span>
     }
 
     /**
      * Instantiates the model and solves it using black-box search within the given time limit (in seconds).
+     *
+     * @param timeLimitInSeconds the time limit in seconds
+     * @return the search statistics
      */
     public SearchStatistics solve(int timeLimitInSeconds) {
-<span class="fc" id="L333">        return runCP(() -&gt; blackBoxSearch().solve(timeLimitInSeconds));</span>
+<span class="fc" id="L534">        return runCP(() -&gt; blackBoxSearch().solve(timeLimitInSeconds));</span>
     }
 
     /**
      * Instantiates the model and solves it using black-box search with a stopping predicate.
+     *
+     * @param limit predicate evaluated during search that stops the search when returning {@code true}
+     * @return the search statistics
      */
     public SearchStatistics solve(Predicate&lt;SearchStatistics&gt; limit) {
-<span class="nc" id="L340">        return runCP(() -&gt; blackBoxSearch().solve(limit));</span>
+<span class="nc" id="L544">        return runCP(() -&gt; blackBoxSearch().solve(limit));</span>
     }
 
     /**
      * Instantiates the model and optimizes the given objective using black-box search.
+     *
+     * @param objective the objective to optimize
+     * @return the search statistics
      */
     public SearchStatistics optimize(Objective objective) {
-<span class="nc" id="L347">        return runCP(() -&gt; blackBoxSearch().optimize(objective));</span>
+<span class="nc" id="L554">        return runCP(() -&gt; blackBoxSearch().optimize(objective));</span>
     }
 
     /**
      * Instantiates the model and optimizes the given objective using black-box search within the given time limit (in seconds).
+     *
+     * @param objective          the objective to optimize
+     * @param timeLimitInSeconds the time limit in seconds
+     * @return the search statistics
      */
     public SearchStatistics optimize(Objective objective, int timeLimitInSeconds) {
-<span class="nc" id="L354">        return runCP(() -&gt; blackBoxSearch().optimize(objective, timeLimitInSeconds));</span>
+<span class="nc" id="L565">        return runCP(() -&gt; blackBoxSearch().optimize(objective, timeLimitInSeconds));</span>
     }
 
     /**
      * Instantiates the model and optimizes the given objective using black-box search with a stopping predicate.
+     *
+     * @param objective the objective to optimize
+     * @param limit     predicate evaluated during search that stops the search when returning {@code true}
+     * @return the search statistics
      */
     public SearchStatistics optimize(Objective objective, Predicate&lt;SearchStatistics&gt; limit) {
-<span class="nc" id="L361">        return runCP(() -&gt; blackBoxSearch().optimize(objective, limit));</span>
+<span class="nc" id="L576">        return runCP(() -&gt; blackBoxSearch().optimize(objective, limit));</span>
     }
 
+    /**
+     * Records a logical group of variables (such as an array) to guide structure-aware search heuristics.
+     *
+     * @param group the list of related integer expressions
+     */
     public void addVariableGroup(List&lt;IntExpression&gt; group) {
-<span class="fc bfc" id="L365" title="All 2 branches covered.">        if (getModel() instanceof SymbolicModel sm) {</span>
-<span class="fc" id="L366">            setModel(sm.addVariableGroup(group));</span>
-<span class="pc bpc" id="L367" title="2 of 4 branches missed.">        } else if (getModel() instanceof ConcreteModel cm &amp;&amp; cm.symbolicCopy() != null) {</span>
-<span class="fc" id="L368">            cm.symbolicCopy().addVariableGroup(group);</span>
+<span class="fc bfc" id="L585" title="All 2 branches covered.">        if (getModel() instanceof SymbolicModel sm) {</span>
+<span class="fc" id="L586">            setModel(sm.addVariableGroup(group));</span>
+<span class="pc bpc" id="L587" title="2 of 4 branches missed.">        } else if (getModel() instanceof ConcreteModel cm &amp;&amp; cm.symbolicCopy() != null) {</span>
+<span class="fc" id="L588">            cm.symbolicCopy().addVariableGroup(group);</span>
         }
-<span class="fc" id="L370">    }</span>
+<span class="fc" id="L590">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

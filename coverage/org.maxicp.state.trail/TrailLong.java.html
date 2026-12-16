@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrailLong.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.state.trail</a> &gt; <span class="el_source">TrailLong.java</span></div><h1>TrailLong.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.state.trail;
@@ -22,52 +23,52 @@ public class TrailLong implements StateLong {
     class TrailLongStateEntry implements StateEntry {
         private final long v;
 
-<span class="fc" id="L25">        TrailLongStateEntry(long v) {</span>
-<span class="fc" id="L26">            this.v = v;</span>
-<span class="fc" id="L27">        }</span>
+<span class="fc" id="L26">        TrailLongStateEntry(long v) {</span>
+<span class="fc" id="L27">            this.v = v;</span>
+<span class="fc" id="L28">        }</span>
 
         @Override
         public void restore() {
-<span class="fc" id="L31">            TrailLong.this.v = v;</span>
-<span class="fc" id="L32">        }</span>
+<span class="fc" id="L32">            TrailLong.this.v = v;</span>
+<span class="fc" id="L33">        }</span>
     }
 
     private final Trailer trail;
     private long v;
     private long lastMagic;
 
-<span class="fc" id="L39">    protected TrailLong(Trailer trail, long initial) {</span>
-<span class="fc" id="L40">        this.trail = trail;</span>
-<span class="fc" id="L41">        v = initial;</span>
-<span class="fc" id="L42">        lastMagic = trail.getMagic();</span>
-<span class="fc" id="L43">    }</span>
+<span class="fc" id="L40">    protected TrailLong(Trailer trail, long initial) {</span>
+<span class="fc" id="L41">        this.trail = trail;</span>
+<span class="fc" id="L42">        v = initial;</span>
+<span class="fc" id="L43">        lastMagic = trail.getMagic();</span>
+<span class="fc" id="L44">    }</span>
 
     private void trail() {
-<span class="fc" id="L46">        long trailMagic = trail.getMagic();</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (lastMagic != trailMagic) {</span>
-<span class="fc" id="L48">            lastMagic = trailMagic;</span>
-<span class="fc" id="L49">            trail.pushState(new TrailLongStateEntry(v));</span>
+<span class="fc" id="L47">        long trailMagic = trail.getMagic();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (lastMagic != trailMagic) {</span>
+<span class="fc" id="L49">            lastMagic = trailMagic;</span>
+<span class="fc" id="L50">            trail.pushState(new TrailLongStateEntry(v));</span>
         }
-<span class="fc" id="L51">    }</span>
+<span class="fc" id="L52">    }</span>
 
     @Override
     public Long setValue(Long v) {
-<span class="fc" id="L55">        long newValue = v;</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (newValue != this.v) {</span>
-<span class="fc" id="L57">            trail();</span>
-<span class="fc" id="L58">            this.v = newValue;</span>
+<span class="fc" id="L56">        long newValue = v;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (newValue != this.v) {</span>
+<span class="fc" id="L58">            trail();</span>
+<span class="fc" id="L59">            this.v = newValue;</span>
         }
-<span class="fc" id="L60">        return this.v;</span>
+<span class="fc" id="L61">        return this.v;</span>
     }
 
     @Override
     public Long value() {
-<span class="fc" id="L65">        return v;</span>
+<span class="fc" id="L66">        return v;</span>
     }
 
     @Override
     public String toString() {
-<span class="nc" id="L70">        return &quot;&quot; + v;</span>
+<span class="nc" id="L71">        return &quot;&quot; + v;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

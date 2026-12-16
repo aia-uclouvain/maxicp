@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cumulative.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.constraints</a> &gt; <span class="el_source">Cumulative.java</span></div><h1>Cumulative.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling.constraints;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cumulative.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling.constraints</a> &gt; <span class="el_source">Cumulative.java</span></div><h1>Cumulative.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling.constraints;
 
 import org.maxicp.modeling.DecisionVarsProvider;
 import org.maxicp.modeling.IntVar;
@@ -29,11 +35,11 @@ public record Cumulative(
         IntExpression[] demand,
         IntExpression capa) implements ConstraintFromRecord, DecisionVarsProvider {
 
-<span class="fc" id="L32">    public Cumulative {</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (end == null) {</span>
-<span class="fc" id="L34">            end = new IntExpression[0];</span>
+<span class="fc" id="L38">    public Cumulative {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (end == null) {</span>
+<span class="fc" id="L40">            end = new IntExpression[0];</span>
         }
-<span class="fc" id="L36">    }</span>
+<span class="fc" id="L42">    }</span>
 
     /**
      * Creates a Cumulative constraint with constant durations, demands, and capacity.
@@ -44,29 +50,29 @@ public record Cumulative(
      * @param capa     the resource capacity
      */
     public Cumulative(IntExpression[] start, int[] duration, int[] demand, int capa) {
-<span class="fc" id="L47">        this(</span>
+<span class="fc" id="L53">        this(</span>
                 start,
-<span class="fc" id="L49">                toConstants(start[0].getModelProxy(), duration),</span>
+<span class="fc" id="L55">                toConstants(start[0].getModelProxy(), duration),</span>
                 new IntExpression[0],
-<span class="fc" id="L51">                toConstants(start[0].getModelProxy(), demand),</span>
-<span class="fc" id="L52">                new Constant(start[0].getModelProxy(), capa));</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L57">                toConstants(start[0].getModelProxy(), demand),</span>
+<span class="fc" id="L58">                new Constant(start[0].getModelProxy(), capa));</span>
+<span class="fc" id="L59">    }</span>
 
     private static IntExpression[] toConstants(ModelProxy mp, int[] values) {
-<span class="fc" id="L56">        return Arrays.stream(values).mapToObj(v -&gt; new Constant(mp, v)).toArray(IntExpression[]::new);</span>
+<span class="fc" id="L62">        return Arrays.stream(values).mapToObj(v -&gt; new Constant(mp, v)).toArray(IntExpression[]::new);</span>
     }
 
     @Override
     public Collection&lt;IntExpression&gt; decisionVariables() {
-<span class="fc" id="L61">        List&lt;IntExpression&gt; vars = new ArrayList&lt;&gt;();</span>
-<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        for (IntExpression s : start) if (s instanceof IntVar) vars.add(s);</span>
-<span class="pc bpc" id="L63" title="1 of 4 branches missed.">        for (IntExpression d : duration) if (d instanceof IntVar) vars.add(d);</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (end != null) {</span>
-<span class="pc bpc" id="L65" title="1 of 4 branches missed.">            for (IntExpression e : end) if (e instanceof IntVar) vars.add(e);</span>
+<span class="fc" id="L67">        List&lt;IntExpression&gt; vars = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        for (IntExpression s : start) if (s instanceof IntVar) vars.add(s);</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">        for (IntExpression d : duration) if (d instanceof IntVar) vars.add(d);</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (end != null) {</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">            for (IntExpression e : end) if (e instanceof IntVar) vars.add(e);</span>
         }
-<span class="pc bpc" id="L67" title="1 of 4 branches missed.">        for (IntExpression h : demand) if (h instanceof IntVar) vars.add(h);</span>
-<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (capa instanceof IntVar) vars.add(capa);</span>
-<span class="fc" id="L69">        return vars;</span>
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">        for (IntExpression h : demand) if (h instanceof IntVar) vars.add(h);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (capa instanceof IntVar) vars.add(capa);</span>
+<span class="fc" id="L75">        return vars;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

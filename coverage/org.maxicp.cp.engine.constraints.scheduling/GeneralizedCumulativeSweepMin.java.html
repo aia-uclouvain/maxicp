@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeneralizedCumulativeSweepMin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints.scheduling</a> &gt; <span class="el_source">GeneralizedCumulativeSweepMin.java</span></div><h1>GeneralizedCumulativeSweepMin.java</h1><pre class="source lang-java linenums">package org.maxicp.cp.engine.constraints.scheduling;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeneralizedCumulativeSweepMin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.constraints.scheduling</a> &gt; <span class="el_source">GeneralizedCumulativeSweepMin.java</span></div><h1>GeneralizedCumulativeSweepMin.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.cp.engine.constraints.scheduling;
 
 import org.maxicp.Constants;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
@@ -14,7 +20,7 @@ import java.util.List;
  * &lt;p&gt;
  * Supports optional activities, variable durations, and positive or negative resource heights.
  */
-<span class="fc" id="L17">public class GeneralizedCumulativeSweepMin extends AbstractCPConstraint {</span>
+<span class="fc" id="L23">public class GeneralizedCumulativeSweepMin extends AbstractCPConstraint {</span>
     private final Activity[] activities;
     private final int minCapacity;
 
@@ -42,8 +48,8 @@ import java.util.List;
      * @param minCapacity the minimum required capacity (must be {@code &gt;= 0})
      */
     public GeneralizedCumulativeSweepMin(List&lt;Activity&gt; activities, int minCapacity) {
-<span class="fc" id="L45">        this(activities.toArray(new Activity[0]), minCapacity);</span>
-<span class="fc" id="L46">    }</span>
+<span class="fc" id="L51">        this(activities.toArray(new Activity[0]), minCapacity);</span>
+<span class="fc" id="L52">    }</span>
 
     /**
      * Creates a generalized cumulative sweep constraint enforcing that the cumulative profile
@@ -53,117 +59,117 @@ import java.util.List;
      * @param minCapacity the minimum required capacity (must be {@code &gt;= 0})
      */
     public GeneralizedCumulativeSweepMin(Activity[] activities, int minCapacity) {
-<span class="fc" id="L56">        super(activities[0].interval().getSolver());</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (minCapacity &lt; 0) throw new IllegalArgumentException(&quot;The minimum capacity provided is &lt; 0&quot;);</span>
-<span class="fc" id="L58">        this.activities = activities.clone();</span>
-<span class="fc" id="L59">        this.minCapacity = minCapacity;</span>
+<span class="fc" id="L62">        super(activities[0].interval().getSolver());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (minCapacity &lt; 0) throw new IllegalArgumentException(&quot;The minimum capacity provided is &lt; 0&quot;);</span>
+<span class="fc" id="L64">        this.activities = activities.clone();</span>
+<span class="fc" id="L65">        this.minCapacity = minCapacity;</span>
 
-<span class="fc" id="L61">        nMax = this.activities.length;</span>
+<span class="fc" id="L67">        nMax = this.activities.length;</span>
 
-<span class="fc" id="L63">        this.nbEvents = 0;</span>
-<span class="fc" id="L64">        this.delta = 0;</span>
-<span class="fc" id="L65">        this.consSumHeight = 0;</span>
-<span class="fc" id="L66">        this.nbCurrentTasks = 0;</span>
-<span class="fc" id="L67">        this.nbTasksToPrune = 0;</span>
-<span class="fc" id="L68">        this.stackPrune = new int[nMax];</span>
-<span class="fc" id="L69">        this.consContrib = new int[nMax];</span>
-<span class="fc" id="L70">        this.eventPointSeries = new Event[5 * nMax];</span>
-<span class="fc" id="L71">        this.eventList = new EventList[nMax];</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; nMax; i++) {</span>
-<span class="fc" id="L73">            eventList[i] = new EventList(i);</span>
+<span class="fc" id="L69">        this.nbEvents = 0;</span>
+<span class="fc" id="L70">        this.delta = 0;</span>
+<span class="fc" id="L71">        this.consSumHeight = 0;</span>
+<span class="fc" id="L72">        this.nbCurrentTasks = 0;</span>
+<span class="fc" id="L73">        this.nbTasksToPrune = 0;</span>
+<span class="fc" id="L74">        this.stackPrune = new int[nMax];</span>
+<span class="fc" id="L75">        this.consContrib = new int[nMax];</span>
+<span class="fc" id="L76">        this.eventPointSeries = new Event[5 * nMax];</span>
+<span class="fc" id="L77">        this.eventList = new EventList[nMax];</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 0; i &lt; nMax; i++) {</span>
+<span class="fc" id="L79">            eventList[i] = new EventList(i);</span>
         }
-<span class="fc" id="L75">    }</span>
+<span class="fc" id="L81">    }</span>
 
     private void generateCheck(int t) {
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (activities[t].height().max() &lt; minCapacity) {</span>
-<span class="fc" id="L79">            eventPointSeries[nbEvents] = eventList[t].sCheck();</span>
-<span class="fc" id="L80">            nbEvents ++;</span>
-<span class="fc" id="L81">            eventPointSeries[nbEvents] = eventList[t].eCheck();</span>
-<span class="fc" id="L82">            nbEvents ++;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (activities[t].height().max() &lt; minCapacity) {</span>
+<span class="fc" id="L85">            eventPointSeries[nbEvents] = eventList[t].sCheck();</span>
+<span class="fc" id="L86">            nbEvents ++;</span>
+<span class="fc" id="L87">            eventPointSeries[nbEvents] = eventList[t].eCheck();</span>
+<span class="fc" id="L88">            nbEvents ++;</span>
         }
-<span class="fc" id="L84">    }</span>
+<span class="fc" id="L90">    }</span>
 
     private boolean generateProfileBad(int t) {
-<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (activities[t].height().max() &lt; 0) {</span>
-<span class="nc" id="L88">            eventPointSeries[nbEvents] = eventList[t].sBadProfile(activities[t].height().max());</span>
-<span class="nc" id="L89">            nbEvents ++;</span>
-<span class="nc" id="L90">            eventPointSeries[nbEvents] = eventList[t].eBadProfile(activities[t].height().max());</span>
-<span class="nc" id="L91">            nbEvents ++;</span>
-<span class="nc" id="L92">            return true;</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (activities[t].height().max() &lt; 0) {</span>
+<span class="nc" id="L94">            eventPointSeries[nbEvents] = eventList[t].sBadProfile(activities[t].height().max());</span>
+<span class="nc" id="L95">            nbEvents ++;</span>
+<span class="nc" id="L96">            eventPointSeries[nbEvents] = eventList[t].eBadProfile(activities[t].height().max());</span>
+<span class="nc" id="L97">            nbEvents ++;</span>
+<span class="nc" id="L98">            return true;</span>
         }
-<span class="fc" id="L94">        return false;</span>
+<span class="fc" id="L100">        return false;</span>
     }
 
     private boolean generateProfileGood(int t) {
-<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (activities[t].height().max() &gt; 0) {</span>
-<span class="fc" id="L99">            eventPointSeries[nbEvents] = eventList[t].sGoodProfile(activities[t].height().max());</span>
-<span class="fc" id="L100">            nbEvents ++;</span>
-<span class="fc" id="L101">            eventPointSeries[nbEvents] = eventList[t].eGoodProfile(activities[t].height().max());</span>
-<span class="fc" id="L102">            nbEvents ++;</span>
-<span class="fc" id="L103">            return true;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (activities[t].height().max() &gt; 0) {</span>
+<span class="fc" id="L105">            eventPointSeries[nbEvents] = eventList[t].sGoodProfile(activities[t].height().max());</span>
+<span class="fc" id="L106">            nbEvents ++;</span>
+<span class="fc" id="L107">            eventPointSeries[nbEvents] = eventList[t].eGoodProfile(activities[t].height().max());</span>
+<span class="fc" id="L108">            nbEvents ++;</span>
+<span class="fc" id="L109">            return true;</span>
         }
-<span class="fc" id="L105">        return false;</span>
+<span class="fc" id="L111">        return false;</span>
     }
 
 
     private boolean consistencyCheck() {
-<span class="pc bpc" id="L110" title="1 of 4 branches missed.">        return (nbCurrentTasks &gt; 0 &amp;&amp; consSumHeight &lt; minCapacity);</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">        return (nbCurrentTasks &gt; 0 &amp;&amp; consSumHeight &lt; minCapacity);</span>
     }
     private boolean mandatoryCheck(int t) {
-<span class="fc bfc" id="L113" title="All 4 branches covered.">        return (nbCurrentTasks != 0 &amp;&amp; (consSumHeight - consContrib[t]) &lt; minCapacity);</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        return (nbCurrentTasks != 0 &amp;&amp; (consSumHeight - consContrib[t]) &lt; minCapacity);</span>
     }
     private boolean forbidenCheck(int t) {
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        return (consSumHeight - consContrib[t] + activities[t].height().max() &lt; minCapacity);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        return (consSumHeight - consContrib[t] + activities[t].height().max() &lt; minCapacity);</span>
     }
 
     @Override
     public void post() {
-<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (Activity act : activities) {</span>
-<span class="fc" id="L122">            act.interval().propagateOnChange(this);</span>
-<span class="fc" id="L123">            act.height().propagateOnBoundChange(this);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (Activity act : activities) {</span>
+<span class="fc" id="L128">            act.interval().propagateOnChange(this);</span>
+<span class="fc" id="L129">            act.height().propagateOnBoundChange(this);</span>
         }
-<span class="fc" id="L125">        propagate();</span>
-<span class="fc" id="L126">    }</span>
+<span class="fc" id="L131">        propagate();</span>
+<span class="fc" id="L132">    }</span>
 
     @Override
     public int priority() {
-<span class="fc" id="L130">        return Constants.PIORITY_MEDIUM;</span>
+<span class="fc" id="L136">        return Constants.PIORITY_MEDIUM;</span>
     }
 
     @Override
     public void propagate() {
         // Generates events
-<span class="pc bpc" id="L136" title="1 of 2 branches missed.">        if (!generateEventPointSeries())</span>
-<span class="nc" id="L137">            return;</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        if (!generateEventPointSeries())</span>
+<span class="nc" id="L143">            return;</span>
         // Performs a sweep on the events
-<span class="fc" id="L139">        sweepAlgorithm();</span>
-<span class="fc" id="L140">    }</span>
+<span class="fc" id="L145">        sweepAlgorithm();</span>
+<span class="fc" id="L146">    }</span>
 
     private boolean generateEventPointSeries() {
         // True if a profile event has been generated
-<span class="fc" id="L144">        boolean profileEvent = false;</span>
+<span class="fc" id="L150">        boolean profileEvent = false;</span>
         // Reset eventPointSeries
-<span class="fc" id="L146">        nbEvents = 0;</span>
-<span class="fc" id="L147">        int i = 0;</span>
-<span class="fc bfc" id="L148" title="All 2 branches covered.">        while (i &lt; nMax) {</span>
-<span class="pc bpc" id="L149" title="1 of 4 branches missed.">            if (activities[i].interval().startMax() &lt; activities[i].interval().endMin() &amp;&amp; activities[i].interval().isPresent()) {</span>
+<span class="fc" id="L152">        nbEvents = 0;</span>
+<span class="fc" id="L153">        int i = 0;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        while (i &lt; nMax) {</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">            if (activities[i].interval().startMax() &lt; activities[i].interval().endMin() &amp;&amp; activities[i].interval().isPresent()) {</span>
                 // check
-<span class="fc" id="L151">                generateCheck(i);</span>
+<span class="fc" id="L157">                generateCheck(i);</span>
                 // Profile (Bad : on compulsory part)
-<span class="fc" id="L153">                profileEvent |= generateProfileBad(i);</span>
+<span class="fc" id="L159">                profileEvent |= generateProfileBad(i);</span>
             }
             // Profile (Good : on entire domain)
-<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (!activities[i].interval().isAbsent()) {</span>
-<span class="fc" id="L157">                profileEvent |= generateProfileGood(i);</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">            if (!activities[i].interval().isAbsent()) {</span>
+<span class="fc" id="L163">                profileEvent |= generateProfileGood(i);</span>
             }
-<span class="pc bpc" id="L159" title="1 of 6 branches missed.">            if (!activities[i].interval().isAbsent() &amp;&amp; (!activities[i].interval().isFixed() || !activities[i].height().isFixed())) {</span>
-<span class="fc" id="L160">                eventPointSeries[nbEvents] = eventList[i].sPruning();</span>
-<span class="fc" id="L161">                nbEvents++;</span>
+<span class="pc bpc" id="L165" title="1 of 6 branches missed.">            if (!activities[i].interval().isAbsent() &amp;&amp; (!activities[i].interval().isFixed() || !activities[i].height().isFixed())) {</span>
+<span class="fc" id="L166">                eventPointSeries[nbEvents] = eventList[i].sPruning();</span>
+<span class="fc" id="L167">                nbEvents++;</span>
             }
 
-<span class="fc" id="L164">            i ++;</span>
+<span class="fc" id="L170">            i ++;</span>
         }
-<span class="fc" id="L166">        return profileEvent;</span>
+<span class="fc" id="L172">        return profileEvent;</span>
     }
 
 
@@ -171,155 +177,155 @@ import java.util.List;
 
 
     private void resetSweepLine() {
-<span class="fc" id="L174">        delta = 0;</span>
-<span class="fc" id="L175">        consSumHeight = 0;</span>
-<span class="fc" id="L176">        nbCurrentTasks = 0;</span>
-<span class="fc" id="L177">        nbTasksToPrune = 0;</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int i = 0; i &lt; nMax; i++) {</span>
-<span class="fc" id="L179">            consContrib[i] = 0;</span>
+<span class="fc" id="L180">        delta = 0;</span>
+<span class="fc" id="L181">        consSumHeight = 0;</span>
+<span class="fc" id="L182">        nbCurrentTasks = 0;</span>
+<span class="fc" id="L183">        nbTasksToPrune = 0;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (int i = 0; i &lt; nMax; i++) {</span>
+<span class="fc" id="L185">            consContrib[i] = 0;</span>
         }
-<span class="fc" id="L181">    }</span>
+<span class="fc" id="L187">    }</span>
     private void sweepAlgorithm() {
-<span class="fc" id="L183">        resetSweepLine();</span>
+<span class="fc" id="L189">        resetSweepLine();</span>
         // Sort events by increasing date
-<span class="fc" id="L185">        Arrays.sort(eventPointSeries, 0, nbEvents, Comparator.comparing(Event::date));</span>
+<span class="fc" id="L191">        Arrays.sort(eventPointSeries, 0, nbEvents, Comparator.comparing(Event::date));</span>
         // First position of the sweep line
-<span class="fc" id="L187">        delta = eventPointSeries[0].date();</span>
-<span class="fc" id="L188">        int i = 0;</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">        while (i &lt; nbEvents) {</span>
-<span class="fc" id="L190">            Event event = eventPointSeries[i];</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (event.eType() != EventType.PRUNING) {</span>
+<span class="fc" id="L193">        delta = eventPointSeries[0].date();</span>
+<span class="fc" id="L194">        int i = 0;</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        while (i &lt; nbEvents) {</span>
+<span class="fc" id="L196">            Event event = eventPointSeries[i];</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">            if (event.eType() != EventType.PRUNING) {</span>
                 // If we have considered all the events at the previous position
                 // of the sweep line
-<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (delta != event.date()) {</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                if (delta != event.date()) {</span>
                     // Consistency check
-<span class="pc bpc" id="L196" title="1 of 2 branches missed.">                    if (consistencyCheck())</span>
-<span class="nc" id="L197">                        throw new InconsistencyException();</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                    if (consistencyCheck())</span>
+<span class="nc" id="L203">                        throw new InconsistencyException();</span>
                     // Pruning (this could reduce the size of stackPrune)
-<span class="fc" id="L199">                    prune(delta, event.date() - 1);</span>
+<span class="fc" id="L205">                    prune(delta, event.date() - 1);</span>
                     // Moves the sweep line
-<span class="fc" id="L201">                    delta = event.date();</span>
+<span class="fc" id="L207">                    delta = event.date();</span>
                 }
-<span class="fc bfc" id="L203" title="All 2 branches covered.">                if (event.eType() == EventType.PROFILE) {</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (event.eType() == EventType.PROFILE) {</span>
                     // Adjusts height consumption
-<span class="fc" id="L205">                    consSumHeight += event.cons();</span>
-<span class="fc" id="L206">                    consContrib[event.task()] += event.cons();</span>
-<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                } else if (event.eType() == EventType.CHECK) {</span>
+<span class="fc" id="L211">                    consSumHeight += event.cons();</span>
+<span class="fc" id="L212">                    consContrib[event.task()] += event.cons();</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">                } else if (event.eType() == EventType.CHECK) {</span>
                     // Number of overlapping tasks
-<span class="fc" id="L209">                    nbCurrentTasks += event.cons();</span>
+<span class="fc" id="L215">                    nbCurrentTasks += event.cons();</span>
                 }
             } else  {
-<span class="fc" id="L212">                stackPrune[nbTasksToPrune] = event.task();</span>
-<span class="fc" id="L213">                nbTasksToPrune += 1;</span>
+<span class="fc" id="L218">                stackPrune[nbTasksToPrune] = event.task();</span>
+<span class="fc" id="L219">                nbTasksToPrune += 1;</span>
             }
-<span class="fc" id="L215">            i++;</span>
-<span class="fc" id="L216">        }</span>
+<span class="fc" id="L221">            i++;</span>
+<span class="fc" id="L222">        }</span>
         // Checks consistency
-<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (consistencyCheck())</span>
-<span class="nc" id="L219">            throw new InconsistencyException();</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">        if (consistencyCheck())</span>
+<span class="nc" id="L225">            throw new InconsistencyException();</span>
 
         // Final pruning
-<span class="fc" id="L222">        prune(delta, delta);</span>
-<span class="fc" id="L223">    }</span>
+<span class="fc" id="L228">        prune(delta, delta);</span>
+<span class="fc" id="L229">    }</span>
 
 
     private void prune(int low, int up) {
         // Used to adjust stackPrune
-<span class="fc" id="L228">        int nbRemainingTasksToPrune = 0;</span>
-<span class="fc" id="L229">        int i = 0;</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">        while (i &lt; nbTasksToPrune) {</span>
-<span class="fc" id="L231">            int t = stackPrune[i];</span>
+<span class="fc" id="L234">        int nbRemainingTasksToPrune = 0;</span>
+<span class="fc" id="L235">        int i = 0;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        while (i &lt; nbTasksToPrune) {</span>
+<span class="fc" id="L237">            int t = stackPrune[i];</span>
             // Pruning on tasks that must be discarded to respect consistency
-<span class="fc" id="L233">            pruneForbiden(t, low, up);</span>
+<span class="fc" id="L239">            pruneForbiden(t, low, up);</span>
             // Pruning on tasks that are mandatory to respect consistency
-<span class="fc" id="L235">            pruneMandatory(t, low, up);</span>
+<span class="fc" id="L241">            pruneMandatory(t, low, up);</span>
             // Adjusts the height's consumption of the tasks
-<span class="fc" id="L237">            pruneConsumption(t, low, up);</span>
+<span class="fc" id="L243">            pruneConsumption(t, low, up);</span>
             // If the task is still in conflict, we keep it
-<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (!(activities[t].interval().endMax() &lt;= up + 1)) {</span>
-<span class="fc" id="L240">                stackPrune[nbRemainingTasksToPrune] = t;</span>
-<span class="fc" id="L241">                nbRemainingTasksToPrune += 1;</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (!(activities[t].interval().endMax() &lt;= up + 1)) {</span>
+<span class="fc" id="L246">                stackPrune[nbRemainingTasksToPrune] = t;</span>
+<span class="fc" id="L247">                nbRemainingTasksToPrune += 1;</span>
             }
-<span class="fc" id="L243">            i ++;</span>
-<span class="fc" id="L244">        }</span>
+<span class="fc" id="L249">            i ++;</span>
+<span class="fc" id="L250">        }</span>
         // Adjusting stackPrune
-<span class="fc" id="L246">        nbTasksToPrune = nbRemainingTasksToPrune;</span>
-<span class="fc" id="L247">    }</span>
+<span class="fc" id="L252">        nbTasksToPrune = nbRemainingTasksToPrune;</span>
+<span class="fc" id="L253">    }</span>
 
 
     private void pruneMandatory(int t, int low, int up) {
         // Checks if the task is mandatory to respect consistency
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (!mandatoryCheck(t))</span>
-<span class="fc" id="L253">            return;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (!mandatoryCheck(t))</span>
+<span class="fc" id="L259">            return;</span>
         // Adjust the status of the activity
-<span class="fc" id="L255">        activities[t].interval().setPresent();</span>
+<span class="fc" id="L261">        activities[t].interval().setPresent();</span>
         // Adjust the EST of the activity
-<span class="fc" id="L257">        activities[t].interval().setStartMin(up - activities[t].interval().lengthMax() + 1);</span>
+<span class="fc" id="L263">        activities[t].interval().setStartMin(up - activities[t].interval().lengthMax() + 1);</span>
 
         // Adjust the LST of the activity
-<span class="fc" id="L260">        activities[t].interval().setStartMax(low);</span>
+<span class="fc" id="L266">        activities[t].interval().setStartMax(low);</span>
 
         // Adjust the LCT of the activity
-<span class="fc" id="L263">        activities[t].interval().setEndMax(low + activities[t].interval().lengthMax());</span>
+<span class="fc" id="L269">        activities[t].interval().setEndMax(low + activities[t].interval().lengthMax());</span>
 
         // Adjust the ECT of the activity
-<span class="fc" id="L266">        activities[t].interval().setEndMin(up + 1);</span>
+<span class="fc" id="L272">        activities[t].interval().setEndMin(up + 1);</span>
 
         // Adjust the minimal duration of the activity
-<span class="fc" id="L269">        activities[t].interval().setLengthMin(Math.min(up - activities[t].interval().startMax() + 1, activities[t].interval().endMin() - low));</span>
+<span class="fc" id="L275">        activities[t].interval().setLengthMin(Math.min(up - activities[t].interval().startMax() + 1, activities[t].interval().endMin() - low));</span>
 
-<span class="fc" id="L271">    }</span>
+<span class="fc" id="L277">    }</span>
 
 
 
 
     private void pruneForbiden(int t, int low, int up) {
         // Checks if the task must be discarded to respect consistency
-<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (forbidenCheck(t)) {</span>
-<span class="pc bpc" id="L279" title="5 of 6 branches missed.">            if (activities[t].interval().endMin() &lt;= low || activities[t].interval().startMax() &gt; up || activities[t].interval().lengthMin() &lt;= 0) {</span>
-<span class="pc bpc" id="L280" title="1 of 2 branches missed.">                if (activities[t].interval().lengthMin() &gt; 0) {</span>
-<span class="fc" id="L281">                    pruneIntervalStart(low - activities[t].interval().lengthMin() + 1, up, activities[t]);</span>
-<span class="fc" id="L282">                    pruneIntervalEnd(low + 1, up + activities[t].interval().lengthMin(), activities[t]);</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (forbidenCheck(t)) {</span>
+<span class="pc bpc" id="L285" title="5 of 6 branches missed.">            if (activities[t].interval().endMin() &lt;= low || activities[t].interval().startMax() &gt; up || activities[t].interval().lengthMin() &lt;= 0) {</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">                if (activities[t].interval().lengthMin() &gt; 0) {</span>
+<span class="fc" id="L287">                    pruneIntervalStart(low - activities[t].interval().lengthMin() + 1, up, activities[t]);</span>
+<span class="fc" id="L288">                    pruneIntervalEnd(low + 1, up + activities[t].interval().lengthMin(), activities[t]);</span>
                 }
-<span class="fc" id="L284">                int maxD = Math.max(Math.max(low - activities[t].interval().startMin(), activities[t].interval().endMax() - up - 1), 0);</span>
-<span class="fc" id="L285">                activities[t].interval().setLengthMax(maxD);</span>
+<span class="fc" id="L290">                int maxD = Math.max(Math.max(low - activities[t].interval().startMin(), activities[t].interval().endMax() - up - 1), 0);</span>
+<span class="fc" id="L291">                activities[t].interval().setLengthMax(maxD);</span>
             }
         }
-<span class="fc" id="L288">    }</span>
+<span class="fc" id="L294">    }</span>
 
 
     private void pruneConsumption(int t, int low, int up) {
-<span class="pc bpc" id="L292" title="1 of 8 branches missed.">        if (activities[t].isPresent() &amp;&amp; activities[t].interval().endMin() &gt; low &amp;&amp; activities[t].interval().startMax() &lt;= up &amp;&amp; activities[t].interval().lengthMin() &gt; 0) {</span>
-<span class="fc" id="L293">            activities[t].height().removeBelow(minCapacity - (consSumHeight - consContrib[t]));</span>
+<span class="pc bpc" id="L298" title="1 of 8 branches missed.">        if (activities[t].isPresent() &amp;&amp; activities[t].interval().endMin() &gt; low &amp;&amp; activities[t].interval().startMax() &lt;= up &amp;&amp; activities[t].interval().lengthMin() &gt; 0) {</span>
+<span class="fc" id="L299">            activities[t].height().removeBelow(minCapacity - (consSumHeight - consContrib[t]));</span>
         }
-<span class="fc" id="L295">    }</span>
+<span class="fc" id="L301">    }</span>
 
     private void pruneIntervalStart(int low, int up, Activity v) {
-<span class="pc bpc" id="L298" title="1 of 2 branches missed.">        assert(low &lt;= up);</span>
-<span class="pc bpc" id="L299" title="3 of 4 branches missed.">        if (low &lt;= v.interval().startMin() &amp;&amp; up &lt;= v.interval().startMax()) {</span>
-<span class="nc" id="L300">            v.interval().setStartMin(up + 1);</span>
-<span class="pc bpc" id="L301" title="2 of 4 branches missed.">        } else if (up &gt;= v.interval().startMax() &amp;&amp; low &gt;= v.interval().startMin()) {</span>
-<span class="fc" id="L302">            v.interval().setStartMax(low - 1);</span>
+<span class="pc bpc" id="L304" title="1 of 2 branches missed.">        assert(low &lt;= up);</span>
+<span class="pc bpc" id="L305" title="3 of 4 branches missed.">        if (low &lt;= v.interval().startMin() &amp;&amp; up &lt;= v.interval().startMax()) {</span>
+<span class="nc" id="L306">            v.interval().setStartMin(up + 1);</span>
+<span class="pc bpc" id="L307" title="2 of 4 branches missed.">        } else if (up &gt;= v.interval().startMax() &amp;&amp; low &gt;= v.interval().startMin()) {</span>
+<span class="fc" id="L308">            v.interval().setStartMax(low - 1);</span>
         }
-<span class="fc" id="L304">    }</span>
+<span class="fc" id="L310">    }</span>
 
     private void pruneIntervalEnd(int low, int up, Activity v) {
-<span class="pc bpc" id="L307" title="1 of 2 branches missed.">        assert(low &lt;= up);</span>
-<span class="pc bpc" id="L308" title="3 of 4 branches missed.">        if (low &lt;= v.interval().endMin() &amp;&amp; up &lt;= v.interval().endMax()) {</span>
-<span class="nc" id="L309">            v.interval().setEndMin(up + 1);</span>
-<span class="pc bpc" id="L310" title="2 of 4 branches missed.">        } else if (up &gt;= v.interval().endMax() &amp;&amp; low &gt;= v.interval().endMin()) {</span>
-<span class="fc" id="L311">            v.interval().setEndMax(low - 1);</span>
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        assert(low &lt;= up);</span>
+<span class="pc bpc" id="L314" title="3 of 4 branches missed.">        if (low &lt;= v.interval().endMin() &amp;&amp; up &lt;= v.interval().endMax()) {</span>
+<span class="nc" id="L315">            v.interval().setEndMin(up + 1);</span>
+<span class="pc bpc" id="L316" title="2 of 4 branches missed.">        } else if (up &gt;= v.interval().endMax() &amp;&amp; low &gt;= v.interval().endMin()) {</span>
+<span class="fc" id="L317">            v.interval().setEndMax(low - 1);</span>
         }
-<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        if (v.interval().endMax() == Constants.HORIZON) {</span>
-<span class="nc bnc" id="L314" title="All 2 branches missed.">            if (low &gt;= v.interval().endMin()) {</span>
-<span class="nc" id="L315">                v.interval().setEndMax(low - 1);</span>
+<span class="pc bpc" id="L319" title="1 of 2 branches missed.">        if (v.interval().endMax() == Constants.HORIZON) {</span>
+<span class="nc bnc" id="L320" title="All 2 branches missed.">            if (low &gt;= v.interval().endMin()) {</span>
+<span class="nc" id="L321">                v.interval().setEndMax(low - 1);</span>
             }
         }
-<span class="fc" id="L318">    }</span>
+<span class="fc" id="L324">    }</span>
 
 
-<span class="fc" id="L321">    public enum EventType {</span>
-<span class="fc" id="L322">        CHECK, PROFILE, PRUNING;</span>
+<span class="fc" id="L327">    public enum EventType {</span>
+<span class="fc" id="L328">        CHECK, PROFILE, PRUNING;</span>
     }
 
     public static class Event {
@@ -328,18 +334,18 @@ import java.util.List;
         int d;
         int conso;
         int cap;
-<span class="fc" id="L331">        public Event(EventType e, int t, int d, int conso) {</span>
-<span class="fc" id="L332">            this.e = e;</span>
-<span class="fc" id="L333">            this.t = t;</span>
-<span class="fc" id="L334">            this.d = d;</span>
-<span class="fc" id="L335">            this.conso = conso;</span>
-<span class="fc" id="L336">        }</span>
-<span class="fc" id="L337">        private int date(){ return d;}</span>
-<span class="fc" id="L338">        private EventType eType() { return e;}</span>
-<span class="fc" id="L339">        private int cons() { return conso;}</span>
-<span class="fc" id="L340">        private int task() {return t; }</span>
+<span class="fc" id="L337">        public Event(EventType e, int t, int d, int conso) {</span>
+<span class="fc" id="L338">            this.e = e;</span>
+<span class="fc" id="L339">            this.t = t;</span>
+<span class="fc" id="L340">            this.d = d;</span>
+<span class="fc" id="L341">            this.conso = conso;</span>
+<span class="fc" id="L342">        }</span>
+<span class="fc" id="L343">        private int date(){ return d;}</span>
+<span class="fc" id="L344">        private EventType eType() { return e;}</span>
+<span class="fc" id="L345">        private int cons() { return conso;}</span>
+<span class="fc" id="L346">        private int task() {return t; }</span>
         public String toString() {
-<span class="fc" id="L342">            return &quot;type &quot; + e + &quot; date &quot;+ d + &quot; task &quot; + t + &quot; cons &quot; + conso;</span>
+<span class="fc" id="L348">            return &quot;type &quot; + e + &quot; date &quot;+ d + &quot; task &quot; + t + &quot; cons &quot; + conso;</span>
         }
     }
     public class EventList {
@@ -352,51 +358,51 @@ import java.util.List;
         private Event eGoodProfileEvent;
         private Event pruningEvent;
 
-<span class="fc" id="L355">        public EventList(int t) {</span>
-<span class="fc" id="L356">            this.t = t;</span>
-<span class="fc" id="L357">            this.sCheckEvent = new Event(EventType.CHECK, t, 0, 1);</span>
-<span class="fc" id="L358">            this.eCheckEvent = new Event(EventType.CHECK, t, 0, -1);</span>
-<span class="fc" id="L359">            this.sBadProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
-<span class="fc" id="L360">            this.eBadProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
-<span class="fc" id="L361">            this.sGoodProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
-<span class="fc" id="L362">            this.eGoodProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
-<span class="fc" id="L363">            this.pruningEvent = new Event(EventType.PRUNING, t, 0, 0);</span>
-<span class="fc" id="L364">        }</span>
+<span class="fc" id="L361">        public EventList(int t) {</span>
+<span class="fc" id="L362">            this.t = t;</span>
+<span class="fc" id="L363">            this.sCheckEvent = new Event(EventType.CHECK, t, 0, 1);</span>
+<span class="fc" id="L364">            this.eCheckEvent = new Event(EventType.CHECK, t, 0, -1);</span>
+<span class="fc" id="L365">            this.sBadProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
+<span class="fc" id="L366">            this.eBadProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
+<span class="fc" id="L367">            this.sGoodProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
+<span class="fc" id="L368">            this.eGoodProfileEvent = new Event(EventType.PROFILE, t, 0, 0);</span>
+<span class="fc" id="L369">            this.pruningEvent = new Event(EventType.PRUNING, t, 0, 0);</span>
+<span class="fc" id="L370">        }</span>
 
         private Event sCheck() {
-<span class="fc" id="L367">            sCheckEvent.d = activities[sCheckEvent.t].interval().startMax();</span>
-<span class="fc" id="L368">            return sCheckEvent;</span>
+<span class="fc" id="L373">            sCheckEvent.d = activities[sCheckEvent.t].interval().startMax();</span>
+<span class="fc" id="L374">            return sCheckEvent;</span>
         }
         private Event eCheck() {
-<span class="fc" id="L371">            eCheckEvent.d = activities[eCheckEvent.t].interval().endMin();</span>
-<span class="fc" id="L372">            return eCheckEvent;</span>
+<span class="fc" id="L377">            eCheckEvent.d = activities[eCheckEvent.t].interval().endMin();</span>
+<span class="fc" id="L378">            return eCheckEvent;</span>
         }
 
         private Event sBadProfile(int cons_) {
-<span class="nc" id="L376">            sBadProfileEvent.d = activities[sBadProfileEvent.t].interval().startMax();</span>
-<span class="nc" id="L377">            sBadProfileEvent.conso = cons_;</span>
-<span class="nc" id="L378">            return sBadProfileEvent;</span>
+<span class="nc" id="L382">            sBadProfileEvent.d = activities[sBadProfileEvent.t].interval().startMax();</span>
+<span class="nc" id="L383">            sBadProfileEvent.conso = cons_;</span>
+<span class="nc" id="L384">            return sBadProfileEvent;</span>
         }
         private Event eBadProfile(int cons_) {
-<span class="nc" id="L381">            eBadProfileEvent.d = activities[eBadProfileEvent.t].interval().endMin();</span>
-<span class="nc" id="L382">            eBadProfileEvent.conso = -cons_;</span>
-<span class="nc" id="L383">            return eBadProfileEvent;</span>
+<span class="nc" id="L387">            eBadProfileEvent.d = activities[eBadProfileEvent.t].interval().endMin();</span>
+<span class="nc" id="L388">            eBadProfileEvent.conso = -cons_;</span>
+<span class="nc" id="L389">            return eBadProfileEvent;</span>
         }
 
         private Event sGoodProfile(int cons_) {
-<span class="fc" id="L387">            sGoodProfileEvent.d = activities[sGoodProfileEvent.t].interval().startMin();</span>
-<span class="fc" id="L388">            sGoodProfileEvent.conso = cons_;</span>
-<span class="fc" id="L389">            return sGoodProfileEvent;</span>
+<span class="fc" id="L393">            sGoodProfileEvent.d = activities[sGoodProfileEvent.t].interval().startMin();</span>
+<span class="fc" id="L394">            sGoodProfileEvent.conso = cons_;</span>
+<span class="fc" id="L395">            return sGoodProfileEvent;</span>
         }
 
         private Event eGoodProfile(int cons_) {
-<span class="fc" id="L393">            eGoodProfileEvent.d = activities[eGoodProfileEvent.t].interval().endMax();</span>
-<span class="fc" id="L394">            eGoodProfileEvent.conso = -cons_;</span>
-<span class="fc" id="L395">            return eGoodProfileEvent;</span>
+<span class="fc" id="L399">            eGoodProfileEvent.d = activities[eGoodProfileEvent.t].interval().endMax();</span>
+<span class="fc" id="L400">            eGoodProfileEvent.conso = -cons_;</span>
+<span class="fc" id="L401">            return eGoodProfileEvent;</span>
         }
         private Event sPruning() {
-<span class="fc" id="L398">            pruningEvent.d = activities[pruningEvent.t].interval().startMin();</span>
-<span class="fc" id="L399">            return pruningEvent;</span>
+<span class="fc" id="L404">            pruningEvent.d = activities[pruningEvent.t].interval().startMin();</span>
+<span class="fc" id="L405">            return pruningEvent;</span>
         }
     }
 }

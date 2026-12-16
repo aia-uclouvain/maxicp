@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Tree.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.util.algo</a> &gt; <span class="el_source">Tree.java</span></div><h1>Tree.java</h1><pre class="source lang-java linenums">package org.maxicp.util.algo;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Tree.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.util.algo</a> &gt; <span class="el_source">Tree.java</span></div><h1>Tree.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.util.algo;
 
 import java.util.*;
 
@@ -12,41 +18,41 @@ public class Tree {
     private final Map&lt;Integer, Node&gt; nodeMap;
     private final int rootId;
 
-<span class="fc" id="L15">    public enum NodeType {</span>
-<span class="fc" id="L16">        INNER, SKIP, FAIL, SOLUTION</span>
+<span class="fc" id="L21">    public enum NodeType {</span>
+<span class="fc" id="L22">        INNER, SKIP, FAIL, SOLUTION</span>
     }
 
-<span class="fc" id="L19">    public Tree(int rootId) {</span>
-<span class="fc" id="L20">        this.nodeMap = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L21">        this.rootId = rootId;</span>
-<span class="fc" id="L22">        Node root = new Node(rootId, -1, &quot;&quot;, NodeType.INNER);</span>
-<span class="fc" id="L23">        nodeMap.put(rootId, root);</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L25">    public Tree(int rootId) {</span>
+<span class="fc" id="L26">        this.nodeMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L27">        this.rootId = rootId;</span>
+<span class="fc" id="L28">        Node root = new Node(rootId, -1, &quot;&quot;, NodeType.INNER);</span>
+<span class="fc" id="L29">        nodeMap.put(rootId, root);</span>
+<span class="fc" id="L30">    }</span>
 
     public void createNode(int id, int parentId, NodeType type) {
-<span class="fc" id="L27">        Node parent = nodeMap.get(parentId);</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (parent == null) {</span>
-<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;Parent with id &quot; + parentId + &quot; not found&quot;);</span>
+<span class="fc" id="L33">        Node parent = nodeMap.get(parentId);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (parent == null) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;Parent with id &quot; + parentId + &quot; not found&quot;);</span>
         }
-<span class="fc" id="L31">        Node child = parent.addChild(id, type, &quot;&quot;, &quot;&quot;);</span>
-<span class="fc" id="L32">        nodeMap.put(id, child);</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L37">        Node child = parent.addChild(id, type, &quot;&quot;, &quot;&quot;);</span>
+<span class="fc" id="L38">        nodeMap.put(id, child);</span>
+<span class="fc" id="L39">    }</span>
 
     public void createNode(int id, int parentId, NodeType type, String nodeLabel, String edgeLabel) {
-<span class="fc" id="L36">        Node parent = nodeMap.get(parentId);</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (parent == null) {</span>
-<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Parent with id &quot; + parentId + &quot; not found&quot;);</span>
+<span class="fc" id="L42">        Node parent = nodeMap.get(parentId);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (parent == null) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;Parent with id &quot; + parentId + &quot; not found&quot;);</span>
         }
-<span class="fc" id="L40">        Node child = parent.addChild(id, type, nodeLabel, edgeLabel);</span>
-<span class="fc" id="L41">        nodeMap.put(id, child);</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L46">        Node child = parent.addChild(id, type, nodeLabel, edgeLabel);</span>
+<span class="fc" id="L47">        nodeMap.put(id, child);</span>
+<span class="fc" id="L48">    }</span>
 
     public Node root() {
-<span class="fc" id="L45">        return nodeMap.get(rootId);</span>
+<span class="fc" id="L51">        return nodeMap.get(rootId);</span>
     }
 
     /** Immutable pair */
-<span class="fc" id="L49">    public static record Pair&lt;L, R&gt;(L left, R right) { }</span>
+<span class="fc" id="L55">    public static record Pair&lt;L, R&gt;(L left, R right) { }</span>
 
     /** Tree node containing logical data (not layout). */
     public static class Node {
@@ -57,18 +63,18 @@ public class Tree {
         public final List&lt;Node&gt; children;
         public final List&lt;String&gt; edgeLabels;
 
-<span class="fc" id="L60">        public Node(int id, int parentId, String label, NodeType type) {</span>
-<span class="fc" id="L61">            this.id = id;</span>
-<span class="fc" id="L62">            this.parentId = parentId;</span>
-<span class="fc" id="L63">            this.label = label;</span>
-<span class="fc" id="L64">            this.type = type;</span>
-<span class="fc" id="L65">            this.children = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L66">            this.edgeLabels = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L67">        }</span>
+<span class="fc" id="L66">        public Node(int id, int parentId, String label, NodeType type) {</span>
+<span class="fc" id="L67">            this.id = id;</span>
+<span class="fc" id="L68">            this.parentId = parentId;</span>
+<span class="fc" id="L69">            this.label = label;</span>
+<span class="fc" id="L70">            this.type = type;</span>
+<span class="fc" id="L71">            this.children = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L72">            this.edgeLabels = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L73">        }</span>
 
         @Override
         public String toString() {
-<span class="fc" id="L71">            return &quot;Node{&quot; +</span>
+<span class="fc" id="L77">            return &quot;Node{&quot; +</span>
                     &quot;id=&quot; + id +
                     &quot;, parentId=&quot; + parentId +
                     &quot;, type=&quot; + type +
@@ -79,40 +85,40 @@ public class Tree {
         }
 
         public Node addChild(int childId, NodeType type, String label, String edgeLabel) {
-<span class="fc" id="L82">            Node child = new Node(childId, this.id, label, type);</span>
-<span class="fc" id="L83">            children.add(child);</span>
-<span class="fc" id="L84">            edgeLabels.add(edgeLabel);</span>
-<span class="fc" id="L85">            return child;</span>
+<span class="fc" id="L88">            Node child = new Node(childId, this.id, label, type);</span>
+<span class="fc" id="L89">            children.add(child);</span>
+<span class="fc" id="L90">            edgeLabels.add(edgeLabel);</span>
+<span class="fc" id="L91">            return child;</span>
         }
 
         public PositionedNode design() {
-<span class="fc" id="L89">            return designInternal().left();</span>
+<span class="fc" id="L95">            return designInternal().left();</span>
         }
 
         private Pair&lt;PositionedNode, Extent&gt; designInternal() {
-<span class="fc" id="L93">            List&lt;PositionedNode&gt; positionedChildren = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L94">            List&lt;Extent&gt; childExtents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L99">            List&lt;PositionedNode&gt; positionedChildren = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L100">            List&lt;Extent&gt; childExtents = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (Node child : children) {</span>
-<span class="fc" id="L97">                var result = child.designInternal();</span>
-<span class="fc" id="L98">                positionedChildren.add(result.left());</span>
-<span class="fc" id="L99">                childExtents.add(result.right());</span>
-<span class="fc" id="L100">            }</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (Node child : children) {</span>
+<span class="fc" id="L103">                var result = child.designInternal();</span>
+<span class="fc" id="L104">                positionedChildren.add(result.left());</span>
+<span class="fc" id="L105">                childExtents.add(result.right());</span>
+<span class="fc" id="L106">            }</span>
 
-<span class="fc" id="L102">            List&lt;Double&gt; shifts = Extent.fitList(childExtents);</span>
+<span class="fc" id="L108">            List&lt;Double&gt; shifts = Extent.fitList(childExtents);</span>
 
-<span class="fc" id="L104">            List&lt;PositionedNode&gt; shiftedChildren = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L105">            List&lt;Extent&gt; shiftedExtents = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int i = 0; i &lt; positionedChildren.size(); i++) {</span>
-<span class="fc" id="L107">                shiftedChildren.add(positionedChildren.get(i).move(shifts.get(i)));</span>
-<span class="fc" id="L108">                shiftedExtents.add(childExtents.get(i).move(shifts.get(i)));</span>
+<span class="fc" id="L110">            List&lt;PositionedNode&gt; shiftedChildren = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L111">            List&lt;Extent&gt; shiftedExtents = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (int i = 0; i &lt; positionedChildren.size(); i++) {</span>
+<span class="fc" id="L113">                shiftedChildren.add(positionedChildren.get(i).move(shifts.get(i)));</span>
+<span class="fc" id="L114">                shiftedExtents.add(childExtents.get(i).move(shifts.get(i)));</span>
             }
 
-<span class="fc" id="L111">            Extent merged = Extent.merge(shiftedExtents);</span>
-<span class="fc" id="L112">            merged.addFirst(0, 0);</span>
+<span class="fc" id="L117">            Extent merged = Extent.merge(shiftedExtents);</span>
+<span class="fc" id="L118">            merged.addFirst(0, 0);</span>
 
-<span class="fc" id="L114">            PositionedNode positioned = new PositionedNode(this, shiftedChildren, 0);</span>
-<span class="fc" id="L115">            return new Pair&lt;&gt;(positioned, merged);</span>
+<span class="fc" id="L120">            PositionedNode positioned = new PositionedNode(this, shiftedChildren, 0);</span>
+<span class="fc" id="L121">            return new Pair&lt;&gt;(positioned, merged);</span>
         }
     }
 
@@ -122,82 +128,82 @@ public class Tree {
         public final List&lt;PositionedNode&gt; children;
         public final double position;
 
-<span class="fc" id="L125">        public PositionedNode(Node node, List&lt;PositionedNode&gt; children, double position) {</span>
-<span class="fc" id="L126">            this.node = node;</span>
-<span class="fc" id="L127">            this.children = children;</span>
-<span class="fc" id="L128">            this.position = position;</span>
-<span class="fc" id="L129">        }</span>
+<span class="fc" id="L131">        public PositionedNode(Node node, List&lt;PositionedNode&gt; children, double position) {</span>
+<span class="fc" id="L132">            this.node = node;</span>
+<span class="fc" id="L133">            this.children = children;</span>
+<span class="fc" id="L134">            this.position = position;</span>
+<span class="fc" id="L135">        }</span>
 
         public PositionedNode move(double dx) {
-<span class="fc" id="L132">            return new PositionedNode(node, children, position + dx);</span>
+<span class="fc" id="L138">            return new PositionedNode(node, children, position + dx);</span>
         }
 
         @Override
         public String toString() {
-<span class="nc" id="L137">            return &quot;PositionedNode{ pos=&quot; + position + &quot;, node =&quot; + node + '}';</span>
+<span class="nc" id="L143">            return &quot;PositionedNode{ pos=&quot; + position + &quot;, node =&quot; + node + '}';</span>
         }
 
         public String toTikz(double xScale, double yStep, double labelOffsetPt, double nodeDiameterMm) {
-<span class="fc" id="L141">            StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L142">            sb.append(String.format(&quot;\\begin{tikzpicture}[x=%.3fcm,y=%.3fcm,font=\\tiny]\n&quot;, xScale, yStep));</span>
-<span class="fc" id="L143">            sb.append(&quot;\\usetikzlibrary{positioning}\n&quot;);</span>
+<span class="fc" id="L147">            StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L148">            sb.append(String.format(&quot;\\begin{tikzpicture}[x=%.3fcm,y=%.3fcm,font=\\tiny]\n&quot;, xScale, yStep));</span>
+<span class="fc" id="L149">            sb.append(&quot;\\usetikzlibrary{positioning}\n&quot;);</span>
 
             // TikZ styles with configurable diameter
-<span class="fc" id="L146">            sb.append(String.format(&quot;\\tikzstyle{inner}=[circle, draw, fill=white!90!black, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
-<span class="fc" id="L147">            sb.append(String.format(&quot;\\tikzstyle{skip}=[circle, draw, fill=yellow!50!white, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
-<span class="fc" id="L148">            sb.append(String.format(&quot;\\tikzstyle{fail}=[circle, draw, fill=red!50!white, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
-<span class="fc" id="L149">            sb.append(String.format(&quot;\\tikzstyle{solution}=[circle, draw, fill=green!50!white, minimum size=%.2fmm, inner sep=1pt]\n\n&quot;, nodeDiameterMm));</span>
+<span class="fc" id="L152">            sb.append(String.format(&quot;\\tikzstyle{inner}=[circle, draw, fill=white!90!black, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
+<span class="fc" id="L153">            sb.append(String.format(&quot;\\tikzstyle{skip}=[circle, draw, fill=yellow!50!white, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
+<span class="fc" id="L154">            sb.append(String.format(&quot;\\tikzstyle{fail}=[circle, draw, fill=red!50!white, minimum size=%.2fmm, inner sep=1pt]\n&quot;, nodeDiameterMm));</span>
+<span class="fc" id="L155">            sb.append(String.format(&quot;\\tikzstyle{solution}=[circle, draw, fill=green!50!white, minimum size=%.2fmm, inner sep=1pt]\n\n&quot;, nodeDiameterMm));</span>
 
             // Pass 1: nodes with absolute coordinates
-<span class="fc" id="L152">            emitNodes(sb, 0, 0.0, labelOffsetPt);</span>
+<span class="fc" id="L158">            emitNodes(sb, 0, 0.0, labelOffsetPt);</span>
 
-<span class="fc" id="L154">            sb.append(&quot;\n&quot;);</span>
+<span class="fc" id="L160">            sb.append(&quot;\n&quot;);</span>
 
             // Pass 2: edges
-<span class="fc" id="L157">            emitEdges(sb, 0.0);</span>
+<span class="fc" id="L163">            emitEdges(sb, 0.0);</span>
 
-<span class="fc" id="L159">            sb.append(&quot;\\end{tikzpicture}\n&quot;);</span>
-<span class="fc" id="L160">            return sb.toString();</span>
+<span class="fc" id="L165">            sb.append(&quot;\\end{tikzpicture}\n&quot;);</span>
+<span class="fc" id="L166">            return sb.toString();</span>
         }
 
         // Overload with default diameter for backward compatibility
         public String toTikz() {
-<span class="nc" id="L165">            return toTikz(1.0, 1.0, 2.0, 4.0); // default 4mm diameter</span>
+<span class="nc" id="L171">            return toTikz(1.0, 1.0, 2.0, 4.0); // default 4mm diameter</span>
         }
 
         private void emitNodes(StringBuilder sb, int depth, double absX, double labelOffsetPt) {
-<span class="fc" id="L169">            double x = absX + position; // convert relative to absolute</span>
-<span class="fc" id="L170">            double y = -depth;</span>
-<span class="fc" id="L171">            String style = nodeTypeToStyle(node.type);</span>
-<span class="fc" id="L172">            String nodeName = &quot;n&quot; + node.id;</span>
+<span class="fc" id="L175">            double x = absX + position; // convert relative to absolute</span>
+<span class="fc" id="L176">            double y = -depth;</span>
+<span class="fc" id="L177">            String style = nodeTypeToStyle(node.type);</span>
+<span class="fc" id="L178">            String nodeName = &quot;n&quot; + node.id;</span>
 
-<span class="fc" id="L174">            sb.append(String.format(&quot;\\node[%s] (%s) at (%.3f,%.3f) {};\n&quot;, style, nodeName, x, y));</span>
-<span class="fc" id="L175">            sb.append(String.format(&quot;\\node[right=%.0fpt of %s] {%s};\n&quot;, labelOffsetPt, nodeName, node.label));</span>
+<span class="fc" id="L180">            sb.append(String.format(&quot;\\node[%s] (%s) at (%.3f,%.3f) {};\n&quot;, style, nodeName, x, y));</span>
+<span class="fc" id="L181">            sb.append(String.format(&quot;\\node[right=%.0fpt of %s] {%s};\n&quot;, labelOffsetPt, nodeName, node.label));</span>
 
-<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (PositionedNode child : children) {</span>
-<span class="fc" id="L178">                child.emitNodes(sb, depth + 1, x, labelOffsetPt); // pass absolute X</span>
-<span class="fc" id="L179">            }</span>
-<span class="fc" id="L180">        }</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            for (PositionedNode child : children) {</span>
+<span class="fc" id="L184">                child.emitNodes(sb, depth + 1, x, labelOffsetPt); // pass absolute X</span>
+<span class="fc" id="L185">            }</span>
+<span class="fc" id="L186">        }</span>
 
         private void emitEdges(StringBuilder sb, double absX) {
-<span class="fc" id="L183">            String parentName = &quot;n&quot; + node.id;</span>
-<span class="fc" id="L184">            double parentAbsX = absX + position;</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">            for (int i = 0; i &lt; children.size(); i++) {</span>
-<span class="fc" id="L186">                PositionedNode child = children.get(i);</span>
-<span class="fc" id="L187">                String childName = &quot;n&quot; + child.node.id;</span>
-<span class="pc bpc" id="L188" title="1 of 2 branches missed.">                String edgeLabel = (i &lt; node.edgeLabels.size()) ? node.edgeLabels.get(i) : &quot;&quot;;</span>
-<span class="fc" id="L189">                sb.append(String.format(&quot;\\draw (%s) -- node[midway, left]{%s} (%s);\n&quot;,</span>
+<span class="fc" id="L189">            String parentName = &quot;n&quot; + node.id;</span>
+<span class="fc" id="L190">            double parentAbsX = absX + position;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            for (int i = 0; i &lt; children.size(); i++) {</span>
+<span class="fc" id="L192">                PositionedNode child = children.get(i);</span>
+<span class="fc" id="L193">                String childName = &quot;n&quot; + child.node.id;</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                String edgeLabel = (i &lt; node.edgeLabels.size()) ? node.edgeLabels.get(i) : &quot;&quot;;</span>
+<span class="fc" id="L195">                sb.append(String.format(&quot;\\draw (%s) -- node[midway, left]{%s} (%s);\n&quot;,</span>
                         parentName, edgeLabel, childName));
-<span class="fc" id="L191">                child.emitEdges(sb, parentAbsX); // pass parent absolute X</span>
+<span class="fc" id="L197">                child.emitEdges(sb, parentAbsX); // pass parent absolute X</span>
             }
-<span class="fc" id="L193">        }</span>
+<span class="fc" id="L199">        }</span>
 
         private String nodeTypeToStyle(NodeType type) {
-<span class="fc bfc" id="L196" title="All 4 branches covered.">            return switch (type) {</span>
-<span class="fc" id="L197">                case INNER -&gt; &quot;inner&quot;;</span>
-<span class="fc" id="L198">                case SKIP -&gt; &quot;skip&quot;;</span>
-<span class="fc" id="L199">                case FAIL -&gt; &quot;fail&quot;;</span>
-<span class="fc" id="L200">                case SOLUTION -&gt; &quot;solution&quot;;</span>
+<span class="fc bfc" id="L202" title="All 4 branches covered.">            return switch (type) {</span>
+<span class="fc" id="L203">                case INNER -&gt; &quot;inner&quot;;</span>
+<span class="fc" id="L204">                case SKIP -&gt; &quot;skip&quot;;</span>
+<span class="fc" id="L205">                case FAIL -&gt; &quot;fail&quot;;</span>
+<span class="fc" id="L206">                case SOLUTION -&gt; &quot;solution&quot;;</span>
             };
         }
     }
@@ -206,118 +212,118 @@ public class Tree {
     private static class Extent {
         private final List&lt;Pair&lt;Double, Double&gt;&gt; extentList;
 
-<span class="fc" id="L209">        public Extent() {</span>
-<span class="fc" id="L210">            this.extentList = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L211">        }</span>
+<span class="fc" id="L215">        public Extent() {</span>
+<span class="fc" id="L216">            this.extentList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L217">        }</span>
 
-<span class="fc" id="L213">        public Extent(List&lt;Pair&lt;Double, Double&gt;&gt; extentList) {</span>
-<span class="fc" id="L214">            this.extentList = extentList;</span>
-<span class="fc" id="L215">        }</span>
+<span class="fc" id="L219">        public Extent(List&lt;Pair&lt;Double, Double&gt;&gt; extentList) {</span>
+<span class="fc" id="L220">            this.extentList = extentList;</span>
+<span class="fc" id="L221">        }</span>
 
         public Extent move(double x) {
-<span class="fc" id="L218">            List&lt;Pair&lt;Double, Double&gt;&gt; moved = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L219" title="All 2 branches covered.">            for (Pair&lt;Double, Double&gt; p : extentList) {</span>
-<span class="fc" id="L220">                moved.add(new Pair&lt;&gt;(p.left() + x, p.right() + x));</span>
-<span class="fc" id="L221">            }</span>
-<span class="fc" id="L222">            return new Extent(moved);</span>
+<span class="fc" id="L224">            List&lt;Pair&lt;Double, Double&gt;&gt; moved = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">            for (Pair&lt;Double, Double&gt; p : extentList) {</span>
+<span class="fc" id="L226">                moved.add(new Pair&lt;&gt;(p.left() + x, p.right() + x));</span>
+<span class="fc" id="L227">            }</span>
+<span class="fc" id="L228">            return new Extent(moved);</span>
         }
 
         public void addFirst(double x1, double x2) {
-<span class="fc" id="L226">            extentList.add(0, new Pair&lt;&gt;(x1, x2));</span>
-<span class="fc" id="L227">        }</span>
+<span class="fc" id="L232">            extentList.add(0, new Pair&lt;&gt;(x1, x2));</span>
+<span class="fc" id="L233">        }</span>
 
         public static Extent merge(List&lt;Extent&gt; extents) {
-<span class="fc" id="L230">            Extent result = new Extent();</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            for (Extent e : extents) {</span>
-<span class="fc" id="L232">                result = result.merge(e);</span>
-<span class="fc" id="L233">            }</span>
-<span class="fc" id="L234">            return result;</span>
+<span class="fc" id="L236">            Extent result = new Extent();</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            for (Extent e : extents) {</span>
+<span class="fc" id="L238">                result = result.merge(e);</span>
+<span class="fc" id="L239">            }</span>
+<span class="fc" id="L240">            return result;</span>
         }
 
         public Extent merge(Extent other) {
-<span class="fc" id="L238">            List&lt;Pair&lt;Double, Double&gt;&gt; merged = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L239">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it1 = extentList.iterator();</span>
-<span class="fc" id="L240">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it2 = other.extentList.iterator();</span>
+<span class="fc" id="L244">            List&lt;Pair&lt;Double, Double&gt;&gt; merged = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L245">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it1 = extentList.iterator();</span>
+<span class="fc" id="L246">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it2 = other.extentList.iterator();</span>
 
-<span class="fc bfc" id="L242" title="All 4 branches covered.">            while (it1.hasNext() &amp;&amp; it2.hasNext()) {</span>
-<span class="fc" id="L243">                merged.add(new Pair&lt;&gt;(it1.next().left(), it2.next().right()));</span>
+<span class="fc bfc" id="L248" title="All 4 branches covered.">            while (it1.hasNext() &amp;&amp; it2.hasNext()) {</span>
+<span class="fc" id="L249">                merged.add(new Pair&lt;&gt;(it1.next().left(), it2.next().right()));</span>
             }
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            while (it1.hasNext()) merged.add(it1.next());</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">            while (it2.hasNext()) merged.add(it2.next());</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            while (it1.hasNext()) merged.add(it1.next());</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            while (it2.hasNext()) merged.add(it2.next());</span>
 
-<span class="fc" id="L248">            return new Extent(merged);</span>
+<span class="fc" id="L254">            return new Extent(merged);</span>
         }
 
         private double fit(Extent other) {
-<span class="fc" id="L252">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it1 = extentList.iterator();</span>
-<span class="fc" id="L253">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it2 = other.extentList.iterator();</span>
-<span class="fc" id="L254">            double minDist = 0.0;</span>
-<span class="fc bfc" id="L255" title="All 4 branches covered.">            while (it1.hasNext() &amp;&amp; it2.hasNext()) {</span>
-<span class="fc" id="L256">                minDist = Math.max(minDist, it1.next().right() - it2.next().left() + 1);</span>
+<span class="fc" id="L258">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it1 = extentList.iterator();</span>
+<span class="fc" id="L259">            Iterator&lt;Pair&lt;Double, Double&gt;&gt; it2 = other.extentList.iterator();</span>
+<span class="fc" id="L260">            double minDist = 0.0;</span>
+<span class="fc bfc" id="L261" title="All 4 branches covered.">            while (it1.hasNext() &amp;&amp; it2.hasNext()) {</span>
+<span class="fc" id="L262">                minDist = Math.max(minDist, it1.next().right() - it2.next().left() + 1);</span>
             }
-<span class="fc" id="L258">            return minDist;</span>
+<span class="fc" id="L264">            return minDist;</span>
         }
 
         private static List&lt;Double&gt; fitListLeft(List&lt;Extent&gt; extents) {
-<span class="fc" id="L262">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L263">            Extent acc = new Extent();</span>
-<span class="fc bfc" id="L264" title="All 2 branches covered.">            for (Extent e : extents) {</span>
-<span class="fc" id="L265">                double x = acc.fit(e);</span>
-<span class="fc" id="L266">                res.add(x);</span>
-<span class="fc" id="L267">                acc = acc.merge(e.move(x));</span>
-<span class="fc" id="L268">            }</span>
-<span class="fc" id="L269">            return res;</span>
+<span class="fc" id="L268">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L269">            Extent acc = new Extent();</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            for (Extent e : extents) {</span>
+<span class="fc" id="L271">                double x = acc.fit(e);</span>
+<span class="fc" id="L272">                res.add(x);</span>
+<span class="fc" id="L273">                acc = acc.merge(e.move(x));</span>
+<span class="fc" id="L274">            }</span>
+<span class="fc" id="L275">            return res;</span>
         }
 
         private static List&lt;Double&gt; fitListRight(List&lt;Extent&gt; extents) {
-<span class="fc" id="L273">            Collections.reverse(extents);</span>
-<span class="fc" id="L274">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L275">            Extent acc = new Extent();</span>
-<span class="fc bfc" id="L276" title="All 2 branches covered.">            for (Extent e : extents) {</span>
-<span class="fc" id="L277">                double x = -e.fit(acc);</span>
-<span class="fc" id="L278">                res.add(x);</span>
-<span class="fc" id="L279">                acc = e.move(x).merge(acc);</span>
-<span class="fc" id="L280">            }</span>
-<span class="fc" id="L281">            Collections.reverse(extents);</span>
-<span class="fc" id="L282">            Collections.reverse(res);</span>
-<span class="fc" id="L283">            return res;</span>
+<span class="fc" id="L279">            Collections.reverse(extents);</span>
+<span class="fc" id="L280">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L281">            Extent acc = new Extent();</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">            for (Extent e : extents) {</span>
+<span class="fc" id="L283">                double x = -e.fit(acc);</span>
+<span class="fc" id="L284">                res.add(x);</span>
+<span class="fc" id="L285">                acc = e.move(x).merge(acc);</span>
+<span class="fc" id="L286">            }</span>
+<span class="fc" id="L287">            Collections.reverse(extents);</span>
+<span class="fc" id="L288">            Collections.reverse(res);</span>
+<span class="fc" id="L289">            return res;</span>
         }
 
         public static List&lt;Double&gt; fitList(List&lt;Extent&gt; extents) {
-<span class="fc" id="L287">            List&lt;Double&gt; left = fitListLeft(extents);</span>
-<span class="fc" id="L288">            List&lt;Double&gt; right = fitListRight(extents);</span>
-<span class="fc" id="L289">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L290" title="All 2 branches covered.">            for (int i = 0; i &lt; left.size(); i++) {</span>
-<span class="fc" id="L291">                res.add((left.get(i) + right.get(i)) / 2);</span>
+<span class="fc" id="L293">            List&lt;Double&gt; left = fitListLeft(extents);</span>
+<span class="fc" id="L294">            List&lt;Double&gt; right = fitListRight(extents);</span>
+<span class="fc" id="L295">            List&lt;Double&gt; res = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">            for (int i = 0; i &lt; left.size(); i++) {</span>
+<span class="fc" id="L297">                res.add((left.get(i) + right.get(i)) / 2);</span>
             }
-<span class="fc" id="L293">            return res;</span>
+<span class="fc" id="L299">            return res;</span>
         }
     }
 
     public static void main(String[] args) {
-<span class="nc" id="L298">        Tree t = new Tree(0); // root id = 0</span>
+<span class="nc" id="L304">        Tree t = new Tree(0); // root id = 0</span>
 
         // Level 1
-<span class="nc" id="L301">        t.createNode(1, 0, Tree.NodeType.INNER, &quot;$D(x)=\\{1,2,3\\}$&quot;, &quot;$x=1$&quot;);</span>
-<span class="nc" id="L302">        t.createNode(2, 0, Tree.NodeType.SOLUTION);</span>
-<span class="nc" id="L303">        t.createNode(3, 0, Tree.NodeType.SKIP);</span>
+<span class="nc" id="L307">        t.createNode(1, 0, Tree.NodeType.INNER, &quot;$D(x)=\\{1,2,3\\}$&quot;, &quot;$x=1$&quot;);</span>
+<span class="nc" id="L308">        t.createNode(2, 0, Tree.NodeType.SOLUTION);</span>
+<span class="nc" id="L309">        t.createNode(3, 0, Tree.NodeType.SKIP);</span>
 
         // Level 2
-<span class="nc" id="L306">        t.createNode(4, 1, Tree.NodeType.FAIL);</span>
-<span class="nc" id="L307">        t.createNode(5, 1, Tree.NodeType.SOLUTION);</span>
+<span class="nc" id="L312">        t.createNode(4, 1, Tree.NodeType.FAIL);</span>
+<span class="nc" id="L313">        t.createNode(5, 1, Tree.NodeType.SOLUTION);</span>
 
-<span class="nc" id="L309">        t.createNode(6, 2, Tree.NodeType.INNER);</span>
-<span class="nc" id="L310">        t.createNode(7, 2, Tree.NodeType.FAIL);</span>
+<span class="nc" id="L315">        t.createNode(6, 2, Tree.NodeType.INNER);</span>
+<span class="nc" id="L316">        t.createNode(7, 2, Tree.NodeType.FAIL);</span>
 
-<span class="nc" id="L312">        t.createNode(8, 3, Tree.NodeType.SKIP);</span>
+<span class="nc" id="L318">        t.createNode(8, 3, Tree.NodeType.SKIP);</span>
 
         // Level 3
-<span class="nc" id="L315">        t.createNode(9, 6, Tree.NodeType.SOLUTION);</span>
-<span class="nc" id="L316">        t.createNode(10, 8, Tree.NodeType.FAIL);</span>
+<span class="nc" id="L321">        t.createNode(9, 6, Tree.NodeType.SOLUTION);</span>
+<span class="nc" id="L322">        t.createNode(10, 8, Tree.NodeType.FAIL);</span>
 
         // Design and print TikZ
-<span class="nc" id="L319">        Tree.PositionedNode pn = t.root().design();</span>
-<span class="nc" id="L320">        System.out.println(pn.toTikz());</span>
-<span class="nc" id="L321">    }</span>
+<span class="nc" id="L325">        Tree.PositionedNode pn = t.root().design();</span>
+<span class="nc" id="L326">        System.out.println(pn.toTikz());</span>
+<span class="nc" id="L327">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

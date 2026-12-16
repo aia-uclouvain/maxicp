@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelProxyInstantiator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling</a> &gt; <span class="el_source">ModelProxyInstantiator.java</span></div><h1>ModelProxyInstantiator.java</h1><pre class="source lang-java linenums">package org.maxicp.modeling;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelProxyInstantiator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.modeling</a> &gt; <span class="el_source">ModelProxyInstantiator.java</span></div><h1>ModelProxyInstantiator.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.modeling;
 
 import org.maxicp.modeling.concrete.ConcreteModel;
 
@@ -16,46 +22,46 @@ public interface ModelProxyInstantiator extends ModelProxy {
     }
 
     default &lt;T extends ConcreteModel&gt; T instantiate(ModelInstantiator&lt;T&gt; instantiator) {
-<span class="fc" id="L19">        return setModel(instantiator.instantiate(getModel()));</span>
+<span class="fc" id="L25">        return setModel(instantiator.instantiate(getModel()));</span>
     }
 
     default &lt;T extends ConcreteModel, R&gt; R runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Function&lt;T, R&gt; fun) {
-<span class="fc" id="L23">        return runAsConcrete(instantiator, getModel(), fun);</span>
+<span class="fc" id="L29">        return runAsConcrete(instantiator, getModel(), fun);</span>
     }
 
     default &lt;T extends ConcreteModel&gt; void runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Consumer&lt;T&gt; fun) {
-<span class="fc" id="L27">        runAsConcrete(instantiator, getModel(), fun);</span>
-<span class="fc" id="L28">    }</span>
+<span class="fc" id="L33">        runAsConcrete(instantiator, getModel(), fun);</span>
+<span class="fc" id="L34">    }</span>
 
     default &lt;T extends ConcreteModel, R&gt; R runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Supplier&lt;R&gt; fun) {
-<span class="fc" id="L31">        return runAsConcrete(instantiator, getModel(), fun);</span>
+<span class="fc" id="L37">        return runAsConcrete(instantiator, getModel(), fun);</span>
     }
 
     default &lt;T extends ConcreteModel&gt; void runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Runnable fun) {
-<span class="fc" id="L35">        runAsConcrete(instantiator, getModel(), fun);</span>
-<span class="fc" id="L36">    }</span>
+<span class="fc" id="L41">        runAsConcrete(instantiator, getModel(), fun);</span>
+<span class="fc" id="L42">    }</span>
 
     default &lt;T extends ConcreteModel&gt; void runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Model bm, Runnable fun) {
-<span class="fc" id="L39">        T m = instantiator.instantiate(bm);</span>
-<span class="fc" id="L40">        runWithModel(m, () -&gt; {</span>
-<span class="fc" id="L41">            fun.run();</span>
-<span class="fc" id="L42">            return null;</span>
+<span class="fc" id="L45">        T m = instantiator.instantiate(bm);</span>
+<span class="fc" id="L46">        runWithModel(m, () -&gt; {</span>
+<span class="fc" id="L47">            fun.run();</span>
+<span class="fc" id="L48">            return null;</span>
         });
-<span class="fc" id="L44">    }</span>
+<span class="fc" id="L50">    }</span>
 
     default &lt;T extends ConcreteModel, R&gt; R runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Model bm, Function&lt;T, R&gt; fun) {
-<span class="fc" id="L47">        T m = instantiator.instantiate(bm);</span>
-<span class="fc" id="L48">        return runWithModel(m, () -&gt; fun.apply(m));</span>
+<span class="fc" id="L53">        T m = instantiator.instantiate(bm);</span>
+<span class="fc" id="L54">        return runWithModel(m, () -&gt; fun.apply(m));</span>
     }
 
     default &lt;T extends ConcreteModel&gt; void runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Model bm, Consumer&lt;T&gt; fun) {
-<span class="fc" id="L52">        T m = instantiator.instantiate(bm);</span>
-<span class="fc" id="L53">        runWithModel(m, () -&gt; fun.accept(m));</span>
-<span class="fc" id="L54">    }</span>
+<span class="fc" id="L58">        T m = instantiator.instantiate(bm);</span>
+<span class="fc" id="L59">        runWithModel(m, () -&gt; fun.accept(m));</span>
+<span class="fc" id="L60">    }</span>
 
     default &lt;T extends ConcreteModel, R&gt; R runAsConcrete(ModelInstantiator&lt;T&gt; instantiator, Model bm, Supplier&lt;R&gt; fun) {
-<span class="fc" id="L57">        T m = instantiator.instantiate(bm);</span>
-<span class="fc" id="L58">        return runWithModel(m, fun);</span>
+<span class="fc" id="L63">        T m = instantiator.instantiate(bm);</span>
+<span class="fc" id="L64">        return runWithModel(m, fun);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

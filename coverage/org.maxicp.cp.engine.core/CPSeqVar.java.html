@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CPSeqVar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.cp.engine.core</a> &gt; <span class="el_source">CPSeqVar.java</span></div><h1>CPSeqVar.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -14,6 +15,10 @@ import java.util.function.Predicate;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
 
+/**
+ * Sequence variable with optional visits managed by a {@link CPSolver},
+ * used for modeling routing and sequencing problems.
+ */
 public interface CPSeqVar extends CPVar, ConcreteSeqVar {
 
     /**
@@ -349,7 +354,7 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
      * from {@code start()} to {@code end()}.
      */
     default String membersOrdered() {
-<span class="fc" id="L352">        return membersOrdered(&quot; -&gt; &quot;);</span>
+<span class="fc" id="L357">        return membersOrdered(&quot; -&gt; &quot;);</span>
     }
 
     /**
@@ -361,7 +366,7 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
      * from {@code start()} to {@code end()}. The nodes are separated by the given delimiter.
      */
     default String membersOrdered(String join) {
-<span class="fc" id="L364">        return membersOrdered(join, i -&gt; true);</span>
+<span class="fc" id="L369">        return membersOrdered(join, i -&gt; true);</span>
     }
 
     /**
@@ -375,17 +380,17 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
      * from {@code start()} to {@code end()}. The nodes are separated by the given delimiter.
      */
     default String membersOrdered(String join, Predicate&lt;Integer&gt; filter) {
-<span class="fc" id="L378">        StringJoiner joiner = new StringJoiner(join);</span>
-<span class="fc" id="L379">        int current = start();</span>
-<span class="fc" id="L380">        int end = end();</span>
-<span class="fc bfc" id="L381" title="All 2 branches covered.">        while (current != end) {</span>
-<span class="pc bpc" id="L382" title="1 of 2 branches missed.">            if (filter.test(current))</span>
-<span class="fc" id="L383">                joiner.add(String.valueOf(current));</span>
-<span class="fc" id="L384">            current = memberAfter(current);</span>
+<span class="fc" id="L383">        StringJoiner joiner = new StringJoiner(join);</span>
+<span class="fc" id="L384">        int current = start();</span>
+<span class="fc" id="L385">        int end = end();</span>
+<span class="fc bfc" id="L386" title="All 2 branches covered.">        while (current != end) {</span>
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">            if (filter.test(current))</span>
+<span class="fc" id="L388">                joiner.add(String.valueOf(current));</span>
+<span class="fc" id="L389">            current = memberAfter(current);</span>
         }
-<span class="pc bpc" id="L386" title="1 of 2 branches missed.">        if (filter.test(end))</span>
-<span class="fc" id="L387">            joiner.add(String.valueOf(end));</span>
-<span class="fc" id="L388">        return joiner.toString();</span>
+<span class="pc bpc" id="L391" title="1 of 2 branches missed.">        if (filter.test(end))</span>
+<span class="fc" id="L392">            joiner.add(String.valueOf(end));</span>
+<span class="fc" id="L393">        return joiner.toString();</span>
     }
 
     /**
@@ -395,43 +400,43 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
      * @return variable encoded into a GraphViz format
      */
     default String toGraphViz() {
-<span class="fc" id="L398">        String memberColor = &quot;#0072B2&quot;;</span>
-<span class="fc" id="L399">        String requiredColor = &quot;#56B4E9&quot;;</span>
-<span class="fc" id="L400">        String possibleColor = &quot;#009E73&quot;;</span>
-<span class="fc" id="L401">        String excludedColor = &quot;#D55E00&quot;;</span>
-<span class="fc" id="L402">        String possibleEdgeColor = &quot;#969696&quot;;</span>
-<span class="fc" id="L403">        StringJoiner graphViz = new StringJoiner(&quot;\n&quot;);</span>
-<span class="fc" id="L404">        graphViz.add(&quot;digraph {&quot;);</span>
-<span class="fc" id="L405">        graphViz.add(&quot;    node [style=filled];&quot;);</span>
+<span class="fc" id="L403">        String memberColor = &quot;#0072B2&quot;;</span>
+<span class="fc" id="L404">        String requiredColor = &quot;#56B4E9&quot;;</span>
+<span class="fc" id="L405">        String possibleColor = &quot;#009E73&quot;;</span>
+<span class="fc" id="L406">        String excludedColor = &quot;#D55E00&quot;;</span>
+<span class="fc" id="L407">        String possibleEdgeColor = &quot;#969696&quot;;</span>
+<span class="fc" id="L408">        StringJoiner graphViz = new StringJoiner(&quot;\n&quot;);</span>
+<span class="fc" id="L409">        graphViz.add(&quot;digraph {&quot;);</span>
+<span class="fc" id="L410">        graphViz.add(&quot;    node [style=filled];&quot;);</span>
         // nodes from the graph
-<span class="fc" id="L407">        int n = nNode();</span>
-<span class="fc bfc" id="L408" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc bfc" id="L409" title="All 2 branches covered.">            if (isNode(i, MEMBER)) {</span>
-<span class="fc bfc" id="L410" title="All 4 branches covered.">                if (i == start() || i ==end()) {</span>
-<span class="fc" id="L411">                    graphViz.add(&quot;    &quot; + i + &quot; [shape = doublecircle, color=\&quot;&quot; + memberColor + &quot;\&quot;, tooltip=\&quot;member\&quot;];&quot;);</span>
+<span class="fc" id="L412">        int n = nNode();</span>
+<span class="fc bfc" id="L413" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L414" title="All 2 branches covered.">            if (isNode(i, MEMBER)) {</span>
+<span class="fc bfc" id="L415" title="All 4 branches covered.">                if (i == start() || i ==end()) {</span>
+<span class="fc" id="L416">                    graphViz.add(&quot;    &quot; + i + &quot; [shape = doublecircle, color=\&quot;&quot; + memberColor + &quot;\&quot;, tooltip=\&quot;member\&quot;];&quot;);</span>
                 } else {
-<span class="fc" id="L413">                    graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + memberColor + &quot;\&quot;, tooltip=\&quot;member\&quot;];&quot;);</span>
+<span class="fc" id="L418">                    graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + memberColor + &quot;\&quot;, tooltip=\&quot;member\&quot;];&quot;);</span>
                 }
-<span class="pc bpc" id="L415" title="1 of 2 branches missed.">            } else if (isNode(i, REQUIRED)) {</span>
-<span class="nc" id="L416">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + requiredColor + &quot;\&quot;, tooltip=\&quot;required\&quot;];&quot;);</span>
-<span class="fc bfc" id="L417" title="All 2 branches covered.">            } else if (isNode(i, POSSIBLE)) {</span>
-<span class="fc" id="L418">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + possibleColor + &quot;\&quot;, tooltip=\&quot;possible\&quot;];&quot;);</span>
+<span class="pc bpc" id="L420" title="1 of 2 branches missed.">            } else if (isNode(i, REQUIRED)) {</span>
+<span class="nc" id="L421">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + requiredColor + &quot;\&quot;, tooltip=\&quot;required\&quot;];&quot;);</span>
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            } else if (isNode(i, POSSIBLE)) {</span>
+<span class="fc" id="L423">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + possibleColor + &quot;\&quot;, tooltip=\&quot;possible\&quot;];&quot;);</span>
             } else {
-<span class="fc" id="L420">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + excludedColor + &quot;\&quot;, tooltip=\&quot;excluded\&quot;];&quot;);</span>
+<span class="fc" id="L425">                graphViz.add(&quot;    &quot; + i + &quot; [shape = circle, color=\&quot;&quot; + excludedColor + &quot;\&quot;, tooltip=\&quot;excluded\&quot;];&quot;);</span>
             }
         }
         // edges
-<span class="fc" id="L424">        int[] values = new int[nNode()];</span>
-<span class="fc bfc" id="L425" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++) {</span>
-<span class="fc" id="L426">            int nPred = fillPred(i, values, NOT_EXCLUDED);</span>
-<span class="fc bfc" id="L427" title="All 2 branches covered.">            for (int j = 0 ; j &lt; nPred ; j++) {</span>
-<span class="fc" id="L428">                int pred = values[j];</span>
-<span class="fc bfc" id="L429" title="All 4 branches covered.">                String style = isNode(pred, MEMBER) &amp;&amp; isNode(i, MEMBER) ? &quot; [penwidth=3.0]&quot; : String.format(&quot; [style=dashed, color=\&quot;%s\&quot;]&quot;, possibleEdgeColor);</span>
-<span class="fc" id="L430">                graphViz.add(&quot;    &quot; + pred + &quot; -&gt; &quot; + i + style + &quot;;&quot;);</span>
+<span class="fc" id="L429">        int[] values = new int[nNode()];</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">        for (int i = 0 ; i &lt; n ; i++) {</span>
+<span class="fc" id="L431">            int nPred = fillPred(i, values, NOT_EXCLUDED);</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">            for (int j = 0 ; j &lt; nPred ; j++) {</span>
+<span class="fc" id="L433">                int pred = values[j];</span>
+<span class="fc bfc" id="L434" title="All 4 branches covered.">                String style = isNode(pred, MEMBER) &amp;&amp; isNode(i, MEMBER) ? &quot; [penwidth=3.0]&quot; : String.format(&quot; [style=dashed, color=\&quot;%s\&quot;]&quot;, possibleEdgeColor);</span>
+<span class="fc" id="L435">                graphViz.add(&quot;    &quot; + pred + &quot; -&gt; &quot; + i + style + &quot;;&quot;);</span>
             }
         }
-<span class="fc" id="L433">        graphViz.add(&quot;}&quot;);</span>
-<span class="fc" id="L434">        return graphViz.toString();</span>
+<span class="fc" id="L438">        graphViz.add(&quot;}&quot;);</span>
+<span class="fc" id="L439">        return graphViz.toString();</span>
     }
 }
 

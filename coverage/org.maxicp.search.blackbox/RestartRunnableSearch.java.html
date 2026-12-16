@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestartRunnableSearch.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">RestartRunnableSearch.java</span></div><h1>RestartRunnableSearch.java</h1><pre class="source lang-java linenums">package org.maxicp.search.blackbox;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestartRunnableSearch.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">RestartRunnableSearch.java</span></div><h1>RestartRunnableSearch.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.search.blackbox;
 
 import org.maxicp.ModelDispatcher;
 import org.maxicp.modeling.algebra.integer.IntExpression;
@@ -30,95 +36,95 @@ public class RestartRunnableSearch extends RunnableSearch {
                                  int baseFailureLimit,
                                  double randomSwapProbability,
                                  long randomSeed) {
-<span class="fc" id="L33">        super(blackBoxSearch);</span>
-<span class="fc" id="L34">        this.model = model;</span>
-<span class="fc" id="L35">        this.vars = List.copyOf(vars);</span>
-<span class="fc" id="L36">        this.baseFailureLimit = baseFailureLimit;</span>
-<span class="fc" id="L37">        this.randomSwapProbability = randomSwapProbability;</span>
-<span class="fc" id="L38">        this.random = new Random(randomSeed);</span>
-<span class="fc" id="L39">    }</span>
+<span class="fc" id="L39">        super(blackBoxSearch);</span>
+<span class="fc" id="L40">        this.model = model;</span>
+<span class="fc" id="L41">        this.vars = List.copyOf(vars);</span>
+<span class="fc" id="L42">        this.baseFailureLimit = baseFailureLimit;</span>
+<span class="fc" id="L43">        this.randomSwapProbability = randomSwapProbability;</span>
+<span class="fc" id="L44">        this.random = new Random(randomSeed);</span>
+<span class="fc" id="L45">    }</span>
 
     @Override
     void updateSolution(List&lt;Integer&gt; solution) {
         // nothing to do, this phase only needs to know if a solution exists
-<span class="fc" id="L44">    }</span>
+<span class="fc" id="L50">    }</span>
 
     @Override
     public SearchStatus run(long timeLimitInMillis) {
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (!blackBoxSearch.intervals().isEmpty()) {</span>
-<span class="nc" id="L49">            return new SchedulingRunnableSearch(</span>
-<span class="nc" id="L50">                    blackBoxSearch, model, blackBoxSearch.intervals(), vars, null, random.nextLong())</span>
-<span class="nc" id="L51">                    .run(timeLimitInMillis);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (!blackBoxSearch.intervals().isEmpty()) {</span>
+<span class="nc" id="L55">            return new SchedulingRunnableSearch(</span>
+<span class="nc" id="L56">                    blackBoxSearch, model, blackBoxSearch.intervals(), vars, null, random.nextLong())</span>
+<span class="nc" id="L57">                    .run(timeLimitInMillis);</span>
         }
 
-<span class="fc" id="L54">        long t0 = System.currentTimeMillis();</span>
-<span class="fc" id="L55">        int restart = 1;</span>
-<span class="fc" id="L56">        SearchStatus bestStatus = SearchStatus.UNKNOWN;</span>
-<span class="fc" id="L57">        blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] start budget=%dms&quot;.formatted(timeLimitInMillis));</span>
+<span class="fc" id="L60">        long t0 = System.currentTimeMillis();</span>
+<span class="fc" id="L61">        int restart = 1;</span>
+<span class="fc" id="L62">        SearchStatus bestStatus = SearchStatus.UNKNOWN;</span>
+<span class="fc" id="L63">        blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] start budget=%dms&quot;.formatted(timeLimitInMillis));</span>
 
-<span class="fc" id="L59">        ConflictDrivenBranching cdBranching = blackBoxSearch.conflictDrivenBranching(random);</span>
+<span class="fc" id="L65">        ConflictDrivenBranching cdBranching = blackBoxSearch.conflictDrivenBranching(random);</span>
 
-<span class="pc bpc" id="L61" title="2 of 6 branches missed.">        while ((System.currentTimeMillis() - t0) &lt; timeLimitInMillis &amp;&amp; !hasFeasibleSolution() &amp;&amp; !blackBoxSearch.isLimitReached()) {</span>
+<span class="pc bpc" id="L67" title="2 of 6 branches missed.">        while ((System.currentTimeMillis() - t0) &lt; timeLimitInMillis &amp;&amp; !hasFeasibleSolution() &amp;&amp; !blackBoxSearch.isLimitReached()) {</span>
             Supplier&lt;Runnable[]&gt; branching;
-<span class="fc" id="L63">            int mode = (restart - 1) % 4;</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (mode == 2) {</span>
-<span class="fc" id="L65">                branching = blackBoxSearch.tieredFdsBranching(random);</span>
-<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                if (randomSwapProbability &gt; 0.0) {</span>
-<span class="fc" id="L67">                    branching = new RandomizedBranching(branching, random, randomSwapProbability);</span>
+<span class="fc" id="L69">            int mode = (restart - 1) % 4;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (mode == 2) {</span>
+<span class="fc" id="L71">                branching = blackBoxSearch.tieredFdsBranching(random);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                if (randomSwapProbability &gt; 0.0) {</span>
+<span class="fc" id="L73">                    branching = new RandomizedBranching(branching, random, randomSwapProbability);</span>
                 }
             } else {
-<span class="fc bfc" id="L70" title="All 3 branches covered.">                ConflictDrivenBranching.ValueStrategy valStrat = switch (mode) {</span>
-<span class="fc" id="L71">                    case 0 -&gt; ConflictDrivenBranching.ValueStrategy.OBJECTIVE_AND_PHASE;</span>
-<span class="fc" id="L72">                    case 1 -&gt; ConflictDrivenBranching.ValueStrategy.PHASE_SAVING;</span>
-<span class="fc" id="L73">                    default -&gt; ConflictDrivenBranching.ValueStrategy.RANDOM_BOUND;</span>
+<span class="fc bfc" id="L76" title="All 3 branches covered.">                ConflictDrivenBranching.ValueStrategy valStrat = switch (mode) {</span>
+<span class="fc" id="L77">                    case 0 -&gt; ConflictDrivenBranching.ValueStrategy.OBJECTIVE_AND_PHASE;</span>
+<span class="fc" id="L78">                    case 1 -&gt; ConflictDrivenBranching.ValueStrategy.PHASE_SAVING;</span>
+<span class="fc" id="L79">                    default -&gt; ConflictDrivenBranching.ValueStrategy.RANDOM_BOUND;</span>
                 };
-<span class="fc bfc" id="L75" title="All 2 branches covered.">                double noise = restart == 1 ? 0.0 : Math.min(0.15, 0.02 * (1 + (restart % 5)));</span>
-<span class="fc" id="L76">                cdBranching.configureRestart(valStrat, noise, true);</span>
-<span class="fc" id="L77">                branching = cdBranching;</span>
-<span class="fc bfc" id="L78" title="All 4 branches covered.">                if (randomSwapProbability &gt; 0.0 &amp;&amp; mode == 3) {</span>
-<span class="fc" id="L79">                    branching = new RandomizedBranching(branching, random, randomSwapProbability * 0.5);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">                double noise = restart == 1 ? 0.0 : Math.min(0.15, 0.02 * (1 + (restart % 5)));</span>
+<span class="fc" id="L82">                cdBranching.configureRestart(valStrat, noise, true);</span>
+<span class="fc" id="L83">                branching = cdBranching;</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">                if (randomSwapProbability &gt; 0.0 &amp;&amp; mode == 3) {</span>
+<span class="fc" id="L85">                    branching = new RandomizedBranching(branching, random, randomSwapProbability * 0.5);</span>
                 }
             }
 
-<span class="fc" id="L83">            DFSearch dfs = blackBoxSearch.createSubSearch(branching);</span>
-<span class="fc" id="L84">            dfs.onSolution(blackBoxSearch::recordSolutionFromCurrentState);</span>
+<span class="fc" id="L89">            DFSearch dfs = blackBoxSearch.createSubSearch(branching);</span>
+<span class="fc" id="L90">            dfs.onSolution(blackBoxSearch::recordSolutionFromCurrentState);</span>
 
-<span class="fc" id="L86">            final int failureLimit = baseFailureLimit * luby(restart);</span>
-<span class="fc" id="L87">            blackBoxSearch.logProgress(&quot;[phase feasibility-restarts] restart=%d failureLimit=%d&quot;</span>
-<span class="fc" id="L88">                    .formatted(restart, failureLimit));</span>
-<span class="fc" id="L89">            SearchStatistics stats = dfs.solve(s -&gt;</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">                    blackBoxSearch.shouldAbortSubSearch(s, t0, timeLimitInMillis, failureLimit)</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">                            || hasFeasibleSolution());</span>
-<span class="fc" id="L92">            blackBoxSearch.accumulateSubSearchStats(stats);</span>
-<span class="fc" id="L93">            blackBoxSearch.logTrace(&quot;[phase feasibility-restarts] restart=%d stats: %s&quot;</span>
-<span class="fc" id="L94">                    .formatted(restart, blackBoxSearch.formatStats(stats)));</span>
+<span class="fc" id="L92">            final int failureLimit = baseFailureLimit * luby(restart);</span>
+<span class="fc" id="L93">            blackBoxSearch.logProgress(&quot;[phase feasibility-restarts] restart=%d failureLimit=%d&quot;</span>
+<span class="fc" id="L94">                    .formatted(restart, failureLimit));</span>
+<span class="fc" id="L95">            SearchStatistics stats = dfs.solve(s -&gt;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                    blackBoxSearch.shouldAbortSubSearch(s, t0, timeLimitInMillis, failureLimit)</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                            || hasFeasibleSolution());</span>
+<span class="fc" id="L98">            blackBoxSearch.accumulateSubSearchStats(stats);</span>
+<span class="fc" id="L99">            blackBoxSearch.logTrace(&quot;[phase feasibility-restarts] restart=%d stats: %s&quot;</span>
+<span class="fc" id="L100">                    .formatted(restart, blackBoxSearch.formatStats(stats)));</span>
 
-<span class="pc bpc" id="L96" title="3 of 6 branches missed.">            if (stats.isCompleted() &amp;&amp; stats.numberOfSolutions() == 0 &amp;&amp; stats.numberOfFailures() &lt; failureLimit</span>
-<span class="nc bnc" id="L97" title="All 2 branches missed.">                    &amp;&amp; !blackBoxSearch.isLimitReached()) {</span>
-<span class="nc" id="L98">                blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] proven UNSAT&quot;);</span>
-<span class="nc" id="L99">                return SearchStatus.UNSAT;</span>
+<span class="pc bpc" id="L102" title="3 of 6 branches missed.">            if (stats.isCompleted() &amp;&amp; stats.numberOfSolutions() == 0 &amp;&amp; stats.numberOfFailures() &lt; failureLimit</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">                    &amp;&amp; !blackBoxSearch.isLimitReached()) {</span>
+<span class="nc" id="L104">                blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] proven UNSAT&quot;);</span>
+<span class="nc" id="L105">                return SearchStatus.UNSAT;</span>
             }
-<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (stats.numberOfSolutions() &gt; 0) {</span>
-<span class="fc" id="L102">                bestStatus = SearchStatus.SAT;</span>
-<span class="fc" id="L103">                break;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (stats.numberOfSolutions() &gt; 0) {</span>
+<span class="fc" id="L108">                bestStatus = SearchStatus.SAT;</span>
+<span class="fc" id="L109">                break;</span>
             }
-<span class="fc" id="L105">            restart++;</span>
-<span class="fc" id="L106">        }</span>
+<span class="fc" id="L111">            restart++;</span>
+<span class="fc" id="L112">        }</span>
 
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        SearchStatus status = hasFeasibleSolution() ? SearchStatus.SAT : bestStatus;</span>
-<span class="fc" id="L109">        blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] end status=%s&quot;.formatted(status));</span>
-<span class="fc" id="L110">        return status;</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        SearchStatus status = hasFeasibleSolution() ? SearchStatus.SAT : bestStatus;</span>
+<span class="fc" id="L115">        blackBoxSearch.logPhase(&quot;[phase feasibility-restarts] end status=%s&quot;.formatted(status));</span>
+<span class="fc" id="L116">        return status;</span>
     }
 
     private static int luby(int i) {
-<span class="fc" id="L114">        int k = 1;</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        while ((1 &lt;&lt; k) - 1 &lt; i) {</span>
-<span class="fc" id="L116">            k++;</span>
+<span class="fc" id="L120">        int k = 1;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        while ((1 &lt;&lt; k) - 1 &lt; i) {</span>
+<span class="fc" id="L122">            k++;</span>
         }
-<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (i == (1 &lt;&lt; k) - 1) {</span>
-<span class="fc" id="L119">            return 1 &lt;&lt; (k - 1);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (i == (1 &lt;&lt; k) - 1) {</span>
+<span class="fc" id="L125">            return 1 &lt;&lt; (k - 1);</span>
         }
-<span class="fc" id="L121">        return luby(i - (1 &lt;&lt; (k - 1)) + 1);</span>
+<span class="fc" id="L127">        return luby(i - (1 &lt;&lt; (k - 1)) + 1);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

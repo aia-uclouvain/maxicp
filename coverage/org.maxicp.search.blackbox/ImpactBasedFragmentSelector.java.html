@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImpactBasedFragmentSelector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">ImpactBasedFragmentSelector.java</span></div><h1>ImpactBasedFragmentSelector.java</h1><pre class="source lang-java linenums">package org.maxicp.search.blackbox;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImpactBasedFragmentSelector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.search.blackbox</a> &gt; <span class="el_source">ImpactBasedFragmentSelector.java</span></div><h1>ImpactBasedFragmentSelector.java</h1><pre class="source lang-java linenums">/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
+package org.maxicp.search.blackbox;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -24,105 +30,105 @@ public class ImpactBasedFragmentSelector implements FragmentSelector {
     private static final double EXPLORATION_SHARE = 0.20;
 
     private final Random random;
-<span class="fc" id="L27">    private final Map&lt;Integer, Double&gt; impacts = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L33">    private final Map&lt;Integer, Double&gt; impacts = new HashMap&lt;&gt;();</span>
 
-<span class="fc" id="L29">    public ImpactBasedFragmentSelector(Random random, Map&lt;Integer, Double&gt; structuralImpacts) {</span>
-<span class="fc" id="L30">        this.random = random;</span>
-<span class="fc" id="L31">        this.impacts.putAll(structuralImpacts);</span>
-<span class="fc" id="L32">    }</span>
+<span class="fc" id="L35">    public ImpactBasedFragmentSelector(Random random, Map&lt;Integer, Double&gt; structuralImpacts) {</span>
+<span class="fc" id="L36">        this.random = random;</span>
+<span class="fc" id="L37">        this.impacts.putAll(structuralImpacts);</span>
+<span class="fc" id="L38">    }</span>
 
     @Override
     public List&lt;Integer&gt; selectFrozenIndices(FragmentSelectionContext context) {
-<span class="fc" id="L36">        int n = context.decisionVarIndices().size();</span>
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (n == 0) {</span>
-<span class="nc" id="L38">            return List.of();</span>
+<span class="fc" id="L42">        int n = context.decisionVarIndices().size();</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (n == 0) {</span>
+<span class="nc" id="L44">            return List.of();</span>
         }
 
-<span class="fc" id="L41">        int freezeCount = Math.max(0, Math.min(n, (int) Math.round(n * (context.freezeRatePercent() / 100.0))));</span>
-<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (n &gt; 1 &amp;&amp; freezeCount &gt;= n) {</span>
-<span class="nc" id="L43">            freezeCount = n - 1;</span>
+<span class="fc" id="L47">        int freezeCount = Math.max(0, Math.min(n, (int) Math.round(n * (context.freezeRatePercent() / 100.0))));</span>
+<span class="pc bpc" id="L48" title="2 of 4 branches missed.">        if (n &gt; 1 &amp;&amp; freezeCount &gt;= n) {</span>
+<span class="nc" id="L49">            freezeCount = n - 1;</span>
         }
-<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (freezeCount == 0) {</span>
-<span class="nc" id="L46">            return List.of();</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (freezeCount == 0) {</span>
+<span class="nc" id="L52">            return List.of();</span>
         }
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (freezeCount == n) {</span>
-<span class="nc" id="L49">            return List.copyOf(context.decisionVarIndices());</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (freezeCount == n) {</span>
+<span class="nc" id="L55">            return List.copyOf(context.decisionVarIndices());</span>
         }
 
-<span class="fc" id="L52">        List&lt;Integer&gt; candidates = new ArrayList&lt;&gt;(context.decisionVarIndices());</span>
-<span class="fc" id="L53">        Map&lt;Integer, Double&gt; scoreByIndex = new HashMap&lt;&gt;(candidates.size());</span>
-<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int idx : candidates) {</span>
-<span class="fc" id="L55">            scoreByIndex.put(idx, noisyImpact(idx));</span>
-<span class="fc" id="L56">        }</span>
+<span class="fc" id="L58">        List&lt;Integer&gt; candidates = new ArrayList&lt;&gt;(context.decisionVarIndices());</span>
+<span class="fc" id="L59">        Map&lt;Integer, Double&gt; scoreByIndex = new HashMap&lt;&gt;(candidates.size());</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int idx : candidates) {</span>
+<span class="fc" id="L61">            scoreByIndex.put(idx, noisyImpact(idx));</span>
+<span class="fc" id="L62">        }</span>
         // Keep comparator stable within the restart to satisfy TimSort contract.
-<span class="fc" id="L58">        candidates.sort(Comparator.comparingDouble((Integer idx) -&gt; scoreByIndex.get(idx))</span>
-<span class="fc" id="L59">                .thenComparingInt(Integer::intValue));</span>
+<span class="fc" id="L64">        candidates.sort(Comparator.comparingDouble((Integer idx) -&gt; scoreByIndex.get(idx))</span>
+<span class="fc" id="L65">                .thenComparingInt(Integer::intValue));</span>
 
-<span class="fc" id="L61">        int deterministicCount = (int) Math.round(freezeCount * (1.0 - EXPLORATION_SHARE));</span>
-<span class="fc" id="L62">        deterministicCount = Math.max(0, Math.min(freezeCount, deterministicCount));</span>
+<span class="fc" id="L67">        int deterministicCount = (int) Math.round(freezeCount * (1.0 - EXPLORATION_SHARE));</span>
+<span class="fc" id="L68">        deterministicCount = Math.max(0, Math.min(freezeCount, deterministicCount));</span>
 
-<span class="fc" id="L64">        List&lt;Integer&gt; frozen = new ArrayList&lt;&gt;(freezeCount);</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; deterministicCount; i++) {</span>
-<span class="fc" id="L66">            frozen.add(candidates.get(i));</span>
+<span class="fc" id="L70">        List&lt;Integer&gt; frozen = new ArrayList&lt;&gt;(freezeCount);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; deterministicCount; i++) {</span>
+<span class="fc" id="L72">            frozen.add(candidates.get(i));</span>
         }
 
-<span class="fc" id="L69">        Set&lt;Integer&gt; chosen = new HashSet&lt;&gt;(frozen);</span>
-<span class="fc" id="L70">        List&lt;Integer&gt; remaining = new ArrayList&lt;&gt;(candidates.subList(deterministicCount, candidates.size()));</span>
-<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        while (frozen.size() &lt; freezeCount &amp;&amp; !remaining.isEmpty()) {</span>
-<span class="fc" id="L72">            int pos = random.nextInt(remaining.size());</span>
-<span class="fc" id="L73">            int idx = remaining.remove(pos);</span>
-<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if (chosen.add(idx)) {</span>
-<span class="fc" id="L75">                frozen.add(idx);</span>
+<span class="fc" id="L75">        Set&lt;Integer&gt; chosen = new HashSet&lt;&gt;(frozen);</span>
+<span class="fc" id="L76">        List&lt;Integer&gt; remaining = new ArrayList&lt;&gt;(candidates.subList(deterministicCount, candidates.size()));</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        while (frozen.size() &lt; freezeCount &amp;&amp; !remaining.isEmpty()) {</span>
+<span class="fc" id="L78">            int pos = random.nextInt(remaining.size());</span>
+<span class="fc" id="L79">            int idx = remaining.remove(pos);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (chosen.add(idx)) {</span>
+<span class="fc" id="L81">                frozen.add(idx);</span>
             }
-<span class="fc" id="L77">        }</span>
+<span class="fc" id="L83">        }</span>
 
-<span class="fc" id="L79">        return List.copyOf(frozen);</span>
+<span class="fc" id="L85">        return List.copyOf(frozen);</span>
     }
 
     @Override
     public void onRestartCompleted(FragmentSelectionFeedback feedback) {
-<span class="fc" id="L84">        decayScores(feedback.decisionVarIndices());</span>
+<span class="fc" id="L90">        decayScores(feedback.decisionVarIndices());</span>
 
-<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (feedback.restartImproved()) {</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">            for (int idx : feedback.changedDecisionVarIndices()) {</span>
-<span class="fc" id="L88">                impacts.merge(idx, IMPROVEMENT_BONUS, Double::sum);</span>
-<span class="fc" id="L89">            }</span>
-<span class="fc" id="L90">            return;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (feedback.restartImproved()) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (int idx : feedback.changedDecisionVarIndices()) {</span>
+<span class="fc" id="L94">                impacts.merge(idx, IMPROVEMENT_BONUS, Double::sum);</span>
+<span class="fc" id="L95">            }</span>
+<span class="fc" id="L96">            return;</span>
         }
 
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (feedback.reachedFailureLimit()) {</span>
-<span class="fc" id="L94">            Collection&lt;Integer&gt; relaxed = relaxedIndices(feedback);</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (int idx : relaxed) {</span>
-<span class="fc" id="L96">                impacts.merge(idx, STAGNATION_BONUS, Double::sum);</span>
-<span class="fc" id="L97">            }</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (feedback.reachedFailureLimit()) {</span>
+<span class="fc" id="L100">            Collection&lt;Integer&gt; relaxed = relaxedIndices(feedback);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            for (int idx : relaxed) {</span>
+<span class="fc" id="L102">                impacts.merge(idx, STAGNATION_BONUS, Double::sum);</span>
+<span class="fc" id="L103">            }</span>
         }
-<span class="fc" id="L99">    }</span>
+<span class="fc" id="L105">    }</span>
 
     @Override
     public String name() {
-<span class="nc" id="L103">        return &quot;impact-guided&quot;;</span>
+<span class="nc" id="L109">        return &quot;impact-guided&quot;;</span>
     }
 
     private void decayScores(List&lt;Integer&gt; decisionVarIndices) {
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int idx : decisionVarIndices) {</span>
-<span class="fc" id="L108">            impacts.merge(idx, 0.0, (oldV, unused) -&gt; oldV * SCORE_DECAY);</span>
-<span class="fc" id="L109">        }</span>
-<span class="fc" id="L110">    }</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int idx : decisionVarIndices) {</span>
+<span class="fc" id="L114">            impacts.merge(idx, 0.0, (oldV, unused) -&gt; oldV * SCORE_DECAY);</span>
+<span class="fc" id="L115">        }</span>
+<span class="fc" id="L116">    }</span>
 
     private Collection&lt;Integer&gt; relaxedIndices(FragmentSelectionFeedback feedback) {
-<span class="fc" id="L113">        Set&lt;Integer&gt; frozen = new HashSet&lt;&gt;(feedback.frozenDecisionVarIndices());</span>
-<span class="fc" id="L114">        List&lt;Integer&gt; relaxed = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int idx : feedback.decisionVarIndices()) {</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (!frozen.contains(idx)) {</span>
-<span class="fc" id="L117">                relaxed.add(idx);</span>
+<span class="fc" id="L119">        Set&lt;Integer&gt; frozen = new HashSet&lt;&gt;(feedback.frozenDecisionVarIndices());</span>
+<span class="fc" id="L120">        List&lt;Integer&gt; relaxed = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int idx : feedback.decisionVarIndices()) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (!frozen.contains(idx)) {</span>
+<span class="fc" id="L123">                relaxed.add(idx);</span>
             }
-<span class="fc" id="L119">        }</span>
-<span class="fc" id="L120">        return relaxed;</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">        return relaxed;</span>
     }
 
     private double noisyImpact(int idx) {
-<span class="fc" id="L124">        double base = impacts.getOrDefault(idx, 0.0);</span>
-<span class="fc" id="L125">        return base + random.nextDouble() * 1e-6;</span>
+<span class="fc" id="L130">        double base = impacts.getOrDefault(idx, 0.0);</span>
+<span class="fc" id="L131">        return base + random.nextDouble() * 1e-6;</span>
     }
 }
 

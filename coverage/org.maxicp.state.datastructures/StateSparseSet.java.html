@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StateSparseSet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">org.maxicp:maxicp</a> &gt; <a href="index.source.html" class="el_package">org.maxicp.state.datastructures</a> &gt; <span class="el_source">StateSparseSet.java</span></div><h1>StateSparseSet.java</h1><pre class="source lang-java linenums">/*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.state.datastructures;
@@ -20,7 +21,7 @@ import java.util.function.Predicate;
  * the {@link StateManager#saveState()} / {@link StateManager#restoreState()}
  * methods.
  */
-<span class="fc" id="L23">public class StateSparseSet {</span>
+<span class="fc" id="L24">public class StateSparseSet {</span>
 
     private int[] values;
     private int[] indexes;
@@ -39,19 +40,19 @@ import java.util.function.Predicate;
      * @param n  the number of elements in the set
      * @param ofs the minimum value in the set containing {@code {ofs,ofs+1,...,ofs+n-1}}
      */
-<span class="fc" id="L42">    public StateSparseSet(StateManager sm, int n, int ofs) {</span>
-<span class="fc" id="L43">        this.n = n;</span>
-<span class="fc" id="L44">        this.ofs = ofs;</span>
-<span class="fc" id="L45">        size = sm.makeStateInt(n);</span>
-<span class="fc" id="L46">        min = sm.makeStateInt(0);</span>
-<span class="fc" id="L47">        max = sm.makeStateInt(n - 1);</span>
-<span class="fc" id="L48">        values = new int[n];</span>
-<span class="fc" id="L49">        indexes = new int[n];</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L51">            values[i] = i;</span>
-<span class="fc" id="L52">            indexes[i] = i;</span>
+<span class="fc" id="L43">    public StateSparseSet(StateManager sm, int n, int ofs) {</span>
+<span class="fc" id="L44">        this.n = n;</span>
+<span class="fc" id="L45">        this.ofs = ofs;</span>
+<span class="fc" id="L46">        size = sm.makeStateInt(n);</span>
+<span class="fc" id="L47">        min = sm.makeStateInt(0);</span>
+<span class="fc" id="L48">        max = sm.makeStateInt(n - 1);</span>
+<span class="fc" id="L49">        values = new int[n];</span>
+<span class="fc" id="L50">        indexes = new int[n];</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L52">            values[i] = i;</span>
+<span class="fc" id="L53">            indexes[i] = i;</span>
         }
-<span class="fc" id="L54">    }</span>
+<span class="fc" id="L55">    }</span>
 
     /**
      * Creates a set containing the elements of  {@code values}.
@@ -62,24 +63,24 @@ import java.util.function.Predicate;
      * @param values the elements to initialize the set with
      */
     public StateSparseSet(StateManager sm, Set&lt;Integer&gt; values) {
-<span class="fc" id="L65">        this(sm, values.stream().max(Integer::compare).get() - values.stream().min(Integer::compare).get() + 1, values.stream().min(Integer::compare).get());</span>
-<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (values.isEmpty()) throw new InvalidParameterException(&quot;at least one setValue in the domain&quot;);</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = min(); i &lt; max(); i++) {</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (!values.contains(i)) {</span>
+<span class="fc" id="L66">        this(sm, values.stream().max(Integer::compare).get() - values.stream().min(Integer::compare).get() + 1, values.stream().min(Integer::compare).get());</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (values.isEmpty()) throw new InvalidParameterException(&quot;at least one setValue in the domain&quot;);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i = min(); i &lt; max(); i++) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (!values.contains(i)) {</span>
                 try {
-<span class="fc" id="L70">                    this.remove(i);</span>
-<span class="nc" id="L71">                } catch (InconsistencyException e) {</span>
-<span class="fc" id="L72">                }</span>
+<span class="fc" id="L71">                    this.remove(i);</span>
+<span class="nc" id="L72">                } catch (InconsistencyException e) {</span>
+<span class="fc" id="L73">                }</span>
             }
         }
-<span class="fc" id="L75">    }</span>
+<span class="fc" id="L76">    }</span>
 
     /**
      * The initial minimum value of the sparse-set (at its creation)
      * @return the initial minimum value of the sparse-set
      */
     public int initMin() {
-<span class="fc" id="L82">        return ofs;</span>
+<span class="fc" id="L83">        return ofs;</span>
     }
 
     /**
@@ -87,7 +88,7 @@ import java.util.function.Predicate;
      * @return the initial maximum value of the sparse-set
      */
     public int initMax() {
-<span class="fc" id="L90">        return ofs + n - 1;</span>
+<span class="fc" id="L91">        return ofs + n - 1;</span>
     }
 
     /**
@@ -95,26 +96,26 @@ import java.util.function.Predicate;
      * @return
      */
     public int initSize() {
-<span class="fc" id="L98">        return n;</span>
+<span class="fc" id="L99">        return n;</span>
     }
 
 
     private void exchangePositions(int val1, int val2) {
-<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        assert (checkVal(val1));</span>
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        assert (checkVal(val2));</span>
-<span class="fc" id="L105">        int v1 = val1;</span>
-<span class="fc" id="L106">        int v2 = val2;</span>
-<span class="fc" id="L107">        int i1 = indexes[v1];</span>
-<span class="fc" id="L108">        int i2 = indexes[v2];</span>
-<span class="fc" id="L109">        values[i1] = v2;</span>
-<span class="fc" id="L110">        values[i2] = v1;</span>
-<span class="fc" id="L111">        indexes[v1] = i2;</span>
-<span class="fc" id="L112">        indexes[v2] = i1;</span>
-<span class="fc" id="L113">    }</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        assert (checkVal(val1));</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        assert (checkVal(val2));</span>
+<span class="fc" id="L106">        int v1 = val1;</span>
+<span class="fc" id="L107">        int v2 = val2;</span>
+<span class="fc" id="L108">        int i1 = indexes[v1];</span>
+<span class="fc" id="L109">        int i2 = indexes[v2];</span>
+<span class="fc" id="L110">        values[i1] = v2;</span>
+<span class="fc" id="L111">        values[i2] = v1;</span>
+<span class="fc" id="L112">        indexes[v1] = i2;</span>
+<span class="fc" id="L113">        indexes[v2] = i1;</span>
+<span class="fc" id="L114">    }</span>
 
     private boolean checkVal(int val) {
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        assert (val &lt;= values.length - 1);</span>
-<span class="fc" id="L117">        return true;</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        assert (val &lt;= values.length - 1);</span>
+<span class="fc" id="L118">        return true;</span>
     }
 
     /**
@@ -123,9 +124,9 @@ import java.util.function.Predicate;
      * @return an array representation of the values present in the set
      */
     public int[] toArray() {
-<span class="fc" id="L126">        int[] res = new int[size()];</span>
-<span class="fc" id="L127">        fillArray(res);</span>
-<span class="fc" id="L128">        return res;</span>
+<span class="fc" id="L127">        int[] res = new int[size()];</span>
+<span class="fc" id="L128">        fillArray(res);</span>
+<span class="fc" id="L129">        return res;</span>
     }
 
     /**
@@ -136,10 +137,10 @@ import java.util.function.Predicate;
      * @return the size of the set
      */
     public int fillArray(int[] dest) {
-<span class="fc" id="L139">        int s = size.value();</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++)</span>
-<span class="fc" id="L141">            dest[i] = values[i] + ofs;</span>
-<span class="fc" id="L142">        return s;</span>
+<span class="fc" id="L140">        int s = size.value();</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++)</span>
+<span class="fc" id="L142">            dest[i] = values[i] + ofs;</span>
+<span class="fc" id="L143">        return s;</span>
     }
 
     /**
@@ -150,10 +151,10 @@ import java.util.function.Predicate;
      * @return the size of the set
      */
     public int fillExcluded(int[] dest) {
-<span class="fc" id="L153">        int s = size.value();</span>
-<span class="fc bfc" id="L154" title="All 2 branches covered.">        for (int i = s; i &lt; n; i++)</span>
-<span class="fc" id="L155">            dest[i-s] = values[i] + ofs;</span>
-<span class="fc" id="L156">        return n-s;</span>
+<span class="fc" id="L154">        int s = size.value();</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (int i = s; i &lt; n; i++)</span>
+<span class="fc" id="L156">            dest[i-s] = values[i] + ofs;</span>
+<span class="fc" id="L157">        return n-s;</span>
     }
 
     /**
@@ -165,15 +166,15 @@ import java.util.function.Predicate;
      * @return the size of the set of elements in the set satisfying hte predicate
      */
     public int fillArrayWithFilter(int[] dest, Predicate&lt;Integer&gt; filterPredicate) {
-<span class="fc" id="L168">        int s = size.value();</span>
-<span class="fc" id="L169">        int j = 0;</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++) {</span>
-<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (filterPredicate.test(values[i]+ofs)) {</span>
-<span class="fc" id="L172">                dest[j] = values[i] + ofs;</span>
-<span class="fc" id="L173">                j++;</span>
+<span class="fc" id="L169">        int s = size.value();</span>
+<span class="fc" id="L170">        int j = 0;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int i = 0; i &lt; s; i++) {</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (filterPredicate.test(values[i]+ofs)) {</span>
+<span class="fc" id="L173">                dest[j] = values[i] + ofs;</span>
+<span class="fc" id="L174">                j++;</span>
             }
         }
-<span class="fc" id="L176">        return j;</span>
+<span class="fc" id="L177">        return j;</span>
     }
 
 
@@ -184,7 +185,7 @@ import java.util.function.Predicate;
      * @return true if the set is empty
      */
     public boolean isEmpty() {
-<span class="fc bfc" id="L187" title="All 2 branches covered.">        return size.value() == 0;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        return size.value() == 0;</span>
     }
 
     /**
@@ -193,7 +194,7 @@ import java.util.function.Predicate;
      * @return the size of the set
      */
     public int size() {
-<span class="fc" id="L196">        return size.value();</span>
+<span class="fc" id="L197">        return size.value();</span>
     }
 
     /**
@@ -202,9 +203,9 @@ import java.util.function.Predicate;
      * @return the minimum value in the set
      */
     public int min() {
-<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (isEmpty())</span>
-<span class="nc" id="L206">            throw new NoSuchElementException();</span>
-<span class="fc" id="L207">        return min.value() + ofs;</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (isEmpty())</span>
+<span class="nc" id="L207">            throw new NoSuchElementException();</span>
+<span class="fc" id="L208">        return min.value() + ofs;</span>
     }
 
     /**
@@ -213,41 +214,41 @@ import java.util.function.Predicate;
      * @return the maximum value in the set
      */
     public int max() {
-<span class="pc bpc" id="L216" title="1 of 2 branches missed.">        if (isEmpty())</span>
-<span class="nc" id="L217">            throw new NoSuchElementException();</span>
-<span class="fc" id="L218">        else return max.value() + ofs;</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (isEmpty())</span>
+<span class="nc" id="L218">            throw new NoSuchElementException();</span>
+<span class="fc" id="L219">        else return max.value() + ofs;</span>
     }
 
     private void updateBoundsValRemoved(int val) {
-<span class="fc" id="L222">        updateMaxValRemoved(val);</span>
-<span class="fc" id="L223">        updateMinValRemoved(val);</span>
-<span class="fc" id="L224">    }</span>
+<span class="fc" id="L223">        updateMaxValRemoved(val);</span>
+<span class="fc" id="L224">        updateMinValRemoved(val);</span>
+<span class="fc" id="L225">    }</span>
 
     private void updateMaxValRemoved(int val) {
-<span class="fc bfc" id="L227" title="All 4 branches covered.">        if (!isEmpty() &amp;&amp; max.value() == val) {</span>
-<span class="pc bpc" id="L228" title="1 of 2 branches missed.">            assert (!internalContains(val));</span>
+<span class="fc bfc" id="L228" title="All 4 branches covered.">        if (!isEmpty() &amp;&amp; max.value() == val) {</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">            assert (!internalContains(val));</span>
             //the maximum was removed, search the new one
-<span class="pc bpc" id="L230" title="1 of 2 branches missed.">            for (int v = val - 1; v &gt;= min.value(); v--) {</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">                if (internalContains(v)) {</span>
-<span class="fc" id="L232">                    max.setValue(v);</span>
-<span class="fc" id="L233">                    return;</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">            for (int v = val - 1; v &gt;= min.value(); v--) {</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">                if (internalContains(v)) {</span>
+<span class="fc" id="L233">                    max.setValue(v);</span>
+<span class="fc" id="L234">                    return;</span>
                 }
             }
         }
-<span class="fc" id="L237">    }</span>
+<span class="fc" id="L238">    }</span>
 
     private void updateMinValRemoved(int val) {
-<span class="fc bfc" id="L240" title="All 4 branches covered.">        if (!isEmpty() &amp;&amp; min.value() == val) {</span>
-<span class="pc bpc" id="L241" title="1 of 2 branches missed.">            assert (!internalContains(val));</span>
+<span class="fc bfc" id="L241" title="All 4 branches covered.">        if (!isEmpty() &amp;&amp; min.value() == val) {</span>
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">            assert (!internalContains(val));</span>
             //the minimum was removed, search the new one
-<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            for (int v = val + 1; v &lt;= max.value(); v++) {</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">                if (internalContains(v)) {</span>
-<span class="fc" id="L245">                    min.setValue(v);</span>
-<span class="fc" id="L246">                    return;</span>
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">            for (int v = val + 1; v &lt;= max.value(); v++) {</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">                if (internalContains(v)) {</span>
+<span class="fc" id="L246">                    min.setValue(v);</span>
+<span class="fc" id="L247">                    return;</span>
                 }
             }
         }
-<span class="fc" id="L250">    }</span>
+<span class="fc" id="L251">    }</span>
 
     /**
      * Removes the given value from the set.
@@ -256,15 +257,15 @@ import java.util.function.Predicate;
      * @return true if val was in the set, false otherwise
      */
     public boolean remove(int val) {
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (!contains(val))</span>
-<span class="fc" id="L260">            return false; //the setValue has already been removed</span>
-<span class="fc" id="L261">        val -= ofs;</span>
-<span class="pc bpc" id="L262" title="1 of 2 branches missed.">        assert (checkVal(val));</span>
-<span class="fc" id="L263">        int s = size();</span>
-<span class="fc" id="L264">        exchangePositions(val, values[s - 1]);</span>
-<span class="fc" id="L265">        size.decrement();</span>
-<span class="fc" id="L266">        updateBoundsValRemoved(val);</span>
-<span class="fc" id="L267">        return true;</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        if (!contains(val))</span>
+<span class="fc" id="L261">            return false; //the setValue has already been removed</span>
+<span class="fc" id="L262">        val -= ofs;</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">        assert (checkVal(val));</span>
+<span class="fc" id="L264">        int s = size();</span>
+<span class="fc" id="L265">        exchangePositions(val, values[s - 1]);</span>
+<span class="fc" id="L266">        size.decrement();</span>
+<span class="fc" id="L267">        updateBoundsValRemoved(val);</span>
+<span class="fc" id="L268">        return true;</span>
     }
 
     /**
@@ -274,16 +275,16 @@ import java.util.function.Predicate;
      * @return the size of the set after removal
      */
     public int remove(Predicate&lt;Integer&gt; filter) {
-<span class="nc" id="L277">        int s = size();</span>
-<span class="nc bnc" id="L278" title="All 2 branches missed.">        for (int i = 0 ; i &lt; s ; ++i) {</span>
-<span class="nc" id="L279">            int v = values[i] + ofs;</span>
-<span class="nc bnc" id="L280" title="All 2 branches missed.">            if (filter.test(v)) {</span>
-<span class="nc" id="L281">                remove(v);</span>
-<span class="nc" id="L282">                --s; // size is reduced</span>
-<span class="nc" id="L283">                --i; // values[i] has been swapped and needs to be reevaluated</span>
+<span class="nc" id="L278">        int s = size();</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        for (int i = 0 ; i &lt; s ; ++i) {</span>
+<span class="nc" id="L280">            int v = values[i] + ofs;</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">            if (filter.test(v)) {</span>
+<span class="nc" id="L282">                remove(v);</span>
+<span class="nc" id="L283">                --s; // size is reduced</span>
+<span class="nc" id="L284">                --i; // values[i] has been swapped and needs to be reevaluated</span>
             }
         }
-<span class="nc" id="L286">        return s;</span>
+<span class="nc" id="L287">        return s;</span>
     }
 
     /**
@@ -293,10 +294,10 @@ import java.util.function.Predicate;
      * @return true if val is in the set, false otherwise
      */
     private boolean internalContains(int val) {
-<span class="pc bpc" id="L296" title="2 of 4 branches missed.">        if (val &lt; 0 || val &gt;= n)</span>
-<span class="nc" id="L297">            return false;</span>
+<span class="pc bpc" id="L297" title="2 of 4 branches missed.">        if (val &lt; 0 || val &gt;= n)</span>
+<span class="nc" id="L298">            return false;</span>
         else
-<span class="fc bfc" id="L299" title="All 2 branches covered.">            return indexes[val] &lt; size();</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            return indexes[val] &lt; size();</span>
     }
 
     /**
@@ -306,11 +307,11 @@ import java.util.function.Predicate;
      * @return true if val is in the set
      */
     public boolean contains(int val) {
-<span class="fc" id="L309">        val -= ofs;</span>
-<span class="fc bfc" id="L310" title="All 4 branches covered.">        if (val &lt; 0 || val &gt;= n)</span>
-<span class="fc" id="L311">            return false;</span>
+<span class="fc" id="L310">        val -= ofs;</span>
+<span class="fc bfc" id="L311" title="All 4 branches covered.">        if (val &lt; 0 || val &gt;= n)</span>
+<span class="fc" id="L312">            return false;</span>
         else
-<span class="fc bfc" id="L313" title="All 2 branches covered.">            return indexes[val] &lt; size();</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">            return indexes[val] &lt; size();</span>
     }
 
     /**
@@ -320,26 +321,26 @@ import java.util.function.Predicate;
      */
     public void removeAllBut(int v) {
         // we only have to put in first position this setValue and set the size to 1
-<span class="pc bpc" id="L323" title="1 of 2 branches missed.">        assert (contains(v));</span>
-<span class="fc" id="L324">        v -= ofs;</span>
-<span class="pc bpc" id="L325" title="1 of 2 branches missed.">        assert (checkVal(v));</span>
-<span class="fc" id="L326">        int val = values[0];</span>
-<span class="fc" id="L327">        int index = indexes[v];</span>
-<span class="fc" id="L328">        indexes[v] = 0;</span>
-<span class="fc" id="L329">        values[0] = v;</span>
-<span class="fc" id="L330">        indexes[val] = index;</span>
-<span class="fc" id="L331">        values[index] = val;</span>
-<span class="fc" id="L332">        min.setValue(v);</span>
-<span class="fc" id="L333">        max.setValue(v);</span>
-<span class="fc" id="L334">        size.setValue(1);</span>
-<span class="fc" id="L335">    }</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">        assert (contains(v));</span>
+<span class="fc" id="L325">        v -= ofs;</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">        assert (checkVal(v));</span>
+<span class="fc" id="L327">        int val = values[0];</span>
+<span class="fc" id="L328">        int index = indexes[v];</span>
+<span class="fc" id="L329">        indexes[v] = 0;</span>
+<span class="fc" id="L330">        values[0] = v;</span>
+<span class="fc" id="L331">        indexes[val] = index;</span>
+<span class="fc" id="L332">        values[index] = val;</span>
+<span class="fc" id="L333">        min.setValue(v);</span>
+<span class="fc" id="L334">        max.setValue(v);</span>
+<span class="fc" id="L335">        size.setValue(1);</span>
+<span class="fc" id="L336">    }</span>
 
     /**
      * Removes all the values in the set.
      */
     public void removeAll() {
-<span class="fc" id="L341">        size.setValue(0);</span>
-<span class="fc" id="L342">    }</span>
+<span class="fc" id="L342">        size.setValue(0);</span>
+<span class="fc" id="L343">    }</span>
 
     /**
      * Remove all the values less than the given value from the set
@@ -347,14 +348,14 @@ import java.util.function.Predicate;
      * @param value a value such that all the ones smaller are removed
      */
     public void removeBelow(int value) {
-<span class="fc bfc" id="L350" title="All 2 branches covered.">        if (max() &lt; value) {</span>
-<span class="fc" id="L351">            removeAll();</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        if (max() &lt; value) {</span>
+<span class="fc" id="L352">            removeAll();</span>
         } else {
-<span class="fc bfc" id="L353" title="All 2 branches covered.">            for (int v = min(); v &lt; value; v++) {</span>
-<span class="fc" id="L354">                remove(v);</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">            for (int v = min(); v &lt; value; v++) {</span>
+<span class="fc" id="L355">                remove(v);</span>
             }
         }
-<span class="fc" id="L357">    }</span>
+<span class="fc" id="L358">    }</span>
 
     /**
      * Remove all the values larger than the given value from the set
@@ -362,37 +363,37 @@ import java.util.function.Predicate;
      * @param value a value such that all the ones greater are removed
      */
     public void removeAbove(int value) {
-<span class="fc bfc" id="L365" title="All 2 branches covered.">        if (min() &gt; value) {</span>
-<span class="fc" id="L366">            removeAll();</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">        if (min() &gt; value) {</span>
+<span class="fc" id="L367">            removeAll();</span>
         } else {
-<span class="fc" id="L368">            int max = max();</span>
-<span class="fc bfc" id="L369" title="All 2 branches covered.">            for (int v = max; v &gt; value; v--) {</span>
-<span class="fc" id="L370">                remove(v);</span>
+<span class="fc" id="L369">            int max = max();</span>
+<span class="fc bfc" id="L370" title="All 2 branches covered.">            for (int v = max; v &gt; value; v--) {</span>
+<span class="fc" id="L371">                remove(v);</span>
             }
         }
-<span class="fc" id="L373">    }</span>
+<span class="fc" id="L374">    }</span>
 
 
     @Override
     public String toString() {
-<span class="fc" id="L378">        StringBuilder b = new StringBuilder();</span>
-<span class="fc" id="L379">        b.append(&quot;{&quot;);</span>
-<span class="fc bfc" id="L380" title="All 2 branches covered.">        for (int i = 0; i &lt; size() - 1; i++) {</span>
-<span class="fc" id="L381">            b.append(values[i] + ofs);</span>
-<span class="fc" id="L382">            b.append(',');</span>
+<span class="fc" id="L379">        StringBuilder b = new StringBuilder();</span>
+<span class="fc" id="L380">        b.append(&quot;{&quot;);</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">        for (int i = 0; i &lt; size() - 1; i++) {</span>
+<span class="fc" id="L382">            b.append(values[i] + ofs);</span>
+<span class="fc" id="L383">            b.append(',');</span>
         }
-<span class="pc bpc" id="L384" title="1 of 2 branches missed.">        if (size() &gt; 0) b.append(values[size() - 1] + ofs);</span>
-<span class="fc" id="L385">        b.append(&quot;}&quot;);</span>
-<span class="fc" id="L386">        return b.toString();</span>
+<span class="pc bpc" id="L385" title="1 of 2 branches missed.">        if (size() &gt; 0) b.append(values[size() - 1] + ofs);</span>
+<span class="fc" id="L386">        b.append(&quot;}&quot;);</span>
+<span class="fc" id="L387">        return b.toString();</span>
     }
 
     public int fillDeltaArray(int oldMin, int oldMax, int oldSize, int [] arr) {
-<span class="pc bpc" id="L390" title="2 of 4 branches missed.">        assert(oldMin &gt;= ofs &amp;&amp; oldMax &lt; n+ofs);</span>
-<span class="fc" id="L391">        int currSize = size();</span>
-<span class="fc bfc" id="L392" title="All 2 branches covered.">        for (int i = 0; i &lt; oldSize-currSize ; i++) {</span>
-<span class="fc" id="L393">            arr[i] = values[currSize+i]+ofs;</span>
+<span class="pc bpc" id="L391" title="2 of 4 branches missed.">        assert(oldMin &gt;= ofs &amp;&amp; oldMax &lt; n+ofs);</span>
+<span class="fc" id="L392">        int currSize = size();</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        for (int i = 0; i &lt; oldSize-currSize ; i++) {</span>
+<span class="fc" id="L394">            arr[i] = values[currSize+i]+ofs;</span>
         }
-<span class="fc" id="L395">        return oldSize-currSize;</span>
+<span class="fc" id="L396">        return oldSize-currSize;</span>
     }
 
 
