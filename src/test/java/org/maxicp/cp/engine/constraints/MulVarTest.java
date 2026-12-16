@@ -13,6 +13,9 @@ import org.maxicp.cp.CPSolverTest;
 import org.maxicp.cp.engine.core.CPIntVar;
 import org.maxicp.cp.engine.core.CPIntVarConstant;
 import org.maxicp.cp.engine.core.CPSolver;
+import org.maxicp.util.exception.InconsistencyException;
+
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -103,5 +106,14 @@ class MulVarTest extends CPSolverTest {
 
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testAliasedVariablesFailWithoutDivisionByZero(CPSolver cp) {
+        // (v+1) * (2-v) = -v has no solution for v in {-4,-3,-1,0}
+        CPIntVar v = CPFactory.makeIntVar(cp, Set.of(-4, -3, -1, 0));
+        CPIntVar x = CPFactory.plus(v, 1);
+        CPIntVar y = CPFactory.plus(CPFactory.minus(v), 2);
+        assertThrows(InconsistencyException.class, () -> cp.post(new MulVar(x, y, CPFactory.minus(v))));
+    }
 
 }

@@ -123,6 +123,9 @@ public class MulVar extends AbstractCPConstraint {
             //it is possible for z to be fixed as before we call propagateMul there is a first cut on z domain.
             //assert(!z.isFixed());
 
+            // z excludes 0, so w = {0} is infeasible (z may have lost 0 during this propagation through aliasing)
+            if (w.isFixed()) throw InconsistencyException.INCONSISTENCY;
+
             int after0 = w.after(0);
             int before0 = w.before(0);
             if (w.min() == 0) {
