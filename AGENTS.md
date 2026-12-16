@@ -96,3 +96,34 @@ Before finishing, ensure:
 - Tech report workflow publishes PDF from `tech-report/`.
 - Keep local changes consistent with these workflows when touching related areas.
 
+## Release and Maven Central deployment
+
+Releases follow semantic versioning (`X.Y.Z`) with annotated git tags `vX.Y.Z` (e.g., `v1.0.0`, `v1.0.1`).
+Maven Central publishing is configured in `pom.xml` via `central-publishing-maven-plugin` (`publishingServerId=central`, `autoPublish=true`), `maven-source-plugin`, `maven-javadoc-plugin`, and `maven-gpg-plugin` (`--pinentry-mode loopback`).
+
+To publish a new release `X.Y.Z`:
+
+1. **Bump the version** in all four locations:
+   - `pom.xml` (`<version>X.Y.Z</version>`)
+   - `README.md` (Maven dependency snippet)
+   - `userguide/source/intro.rst` (Maven dependency snippet)
+   - `userguide/source/conf.py` (`release = 'X.Y.Z'`, and `version = 'X.Y'` when major/minor changes)
+2. **Run full verification**:
+   ```bash
+   mvn clean test
+   mvn javadoc:javadoc
+   python3 userguide/check_source_links.py
+   ```
+3. **Commit, tag, and push**:
+   ```bash
+   git add pom.xml README.md userguide/source/intro.rst userguide/source/conf.py
+   git commit -m "Release X.Y.Z"
+   git tag -a vX.Y.Z -m "Release X.Y.Z"
+   git push origin main --tags
+   ```
+4. **Deploy to Maven Central** (requires local `~/.m2/settings.xml` with the `central` server token and a configured GPG signing key):
+   ```bash
+   mvn clean deploy
+   ```
+   (Optionally publish release notes under GitHub Releases for tag `vX.Y.Z`.)
+
