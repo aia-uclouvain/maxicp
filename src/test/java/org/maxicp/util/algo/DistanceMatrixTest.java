@@ -61,4 +61,17 @@ class DistanceMatrixTest {
         assertEquals(n, dist1.length);
         assertEquals(n, dist1[0].length);
     }
+
+    @Test
+    void testRandomDistanceMatrixIsSymmetric() {
+        int n = 5;
+        int[][] dist = DistanceMatrix.randomDistanceMatrix(n, 100, 42);
+        for (int i = 0; i < n; i++) {
+            assertEquals(0, dist[i][i]);
+            for (int j = i + 1; j < n; j++) {
+                assertTrue(dist[i][j] > 0);
+                assertEquals(dist[i][j], dist[j][i], "distance between " + i + " and " + j);
+            }
+        }
+    }
 }

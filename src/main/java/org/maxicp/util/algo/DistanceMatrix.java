@@ -199,6 +199,7 @@ public class DistanceMatrix {
             for (int j = i+1 ; j < nNodes; j++) {
                 int dist = nodes[i].ceilEuclideanDistance(nodes[j]);
                 distance[i][j] = dist;
+                distance[j][i] = dist;
             }
         }
         return distance;
