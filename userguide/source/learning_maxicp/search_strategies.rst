@@ -109,6 +109,8 @@ Scheduling and Sequencing Heuristics
 - ``setTimes(tasks)`` — branches on the start time of the task with the smallest slack :cite:`setTimes`.
   Assumes all tasks are mandatory.
 - ``rank(tasks)`` — imposes a total order on tasks (assumes mandatory tasks).
+- ``branchOnIntervals(tasks)`` — basic complete branching on interval variables that fixes
+  presence status, start time, and length for each unfixed interval in turn.
 
 For sequence variables: ``firstFailBinary(seqVars)`` selects the insertable node with
 fewest insertion points; ``branchesInsertingNode`` sorts branches by a user-supplied

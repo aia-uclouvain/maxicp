@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -45,11 +46,14 @@ public final class Searches {
      * @see DFSearch
      */
     public static final Runnable[] EMPTY = new Runnable[0];
+    /** Empty symbolic branching array returned when a symbolic search node is a leaf. */
     public static final SymbolicBranching[] EMPTY_SYMB = new SymbolicBranching[0];
 
     /**
+     * Wraps an ordered sequence of branch closures into a branch array.
+     *
      * @param branches the ordered closures for the child branches
-     *                 ordered from left to right in the depth first search.
+     *                 ordered from left to right in the depth first search
      * @return an array with those branches
      * @see DFSearch
      */
@@ -57,6 +61,12 @@ public final class Searches {
         return branches;
     }
 
+    /**
+     * Wraps an ordered sequence of symbolic child models into a branch array.
+     *
+     * @param branches the ordered child symbolic models
+     * @return an array with those symbolic models
+     */
     public static SymbolicModel[] branch(SymbolicModel... branches) {
         return branches;
     }
@@ -102,12 +112,11 @@ public final class Searches {
      * </pre>
      *
      * @param items the iterable on which the minimum value is searched
-     * @param p the predicate that filters the element eligible for selection
-     * @param f the evaluation function that returns a comparable when applied on an element of items
-     * @return the minimum element in items that satisfies the predicate p
-     * @param <T>
-     * @param <N>
-     *
+     * @param p     the predicate that filters the elements eligible for selection
+     * @param f     the evaluation function that returns a comparable when applied on an element of {@code items}
+     * @param <T>   the type of the elements in {@code items}
+     * @param <N>   the comparable type on which the minimum is computed
+     * @return the minimum element in {@code items} that satisfies the predicate {@code p}, or {@code null} if none
      */
     public static <T, N extends Comparable<N>> T selectMin(
             Iterable<T> items, Predicate<T> p, Function<T, N> f) {
@@ -158,12 +167,12 @@ public final class Searches {
      * }
      * </pre>
      *
-     * @param x the array on which the minimum value is searched
-     * @param n the n first elements from x that must be considered
-     * @param p the predicate that filters the element eligible for selection
-     * @param f the evaluation function that returns a comparable when applied on an element of x
-     * @return the minimum element in x that satisfies the predicate p
-     * or null if no element satisfies the predicate.
+     * @param x   the array on which the minimum value is searched
+     * @param n   the {@code n} first elements from {@code x} that must be considered
+     * @param p   the predicate that filters the elements eligible for selection
+     * @param f   the evaluation function that returns a comparable when applied on an element of {@code x}
+     * @param <N> the comparable type on which the minimum is computed
+     * @return an {@link OptionalInt} containing the minimum element in {@code x} satisfying {@code p}, or empty if none
      */
     public static <N extends Comparable<N>> OptionalInt selectMin(int[] x, int n, Predicate<Integer> p, Function<Integer, N> f) {
         return Arrays.stream(x).limit(n).filter(p::test).reduce((i, j) -> f.apply(i).compareTo(f.apply(j)) < 0 ? i : j);
@@ -193,11 +202,11 @@ public final class Searches {
     /**
      * Binary Branching with custom variable and value heuristics.
      *
-     * @param variableSelector the variable heuristic, returns the variable on which the branching is applied
-     *                         null if all variables are fixed
-     * @param valueSelector given the variable,
-     *                       returns the value assigned in the left branch,
-     *                       and removed fin the right branch
+     * @param variableSelector the variable heuristic, returns the variable on which the branching is applied,
+     *                         {@code null} if all variables are fixed
+     * @param valueSelector    given the variable, returns the value assigned in the left branch
+     *                         and removed in the right branch
+     * @return a binary branching strategy using the given variable and value selectors
      */
     public static Supplier<Runnable[]> heuristicBinary(Supplier<IntExpression> variableSelector,
                                                        Function<IntExpression, Integer> valueSelector) {
@@ -383,6 +392,12 @@ public final class Searches {
         };
     }
 
+    /**
+     * Static-order variable selector returning the first unfixed variable in {@code xs}.
+     *
+     * @param xs the integer expressions to consider in order
+     * @return a supplier returning the first unfixed expression, or {@code null} if all are fixed
+     */
     public static Supplier<IntExpression> staticOrderVariableSelector(IntExpression... xs) {
         return () -> {
             for (IntExpression xi : xs) {
@@ -405,6 +420,7 @@ public final class Searches {
      * @param variableSelector returns the next variable to bind
      * @param valueSelector    given a variable, returns the value to which
      *                         it must be assigned on the left branch (and excluded on the right)
+     * @return a last-conflict binary branching strategy
      */
     public static Supplier<Runnable[]> lastConflict(Supplier<IntExpression> variableSelector, Function<IntExpression, Integer> valueSelector) {
         AtomicReference<IntExpression> lastConflictVariable = new AtomicReference<>(null);
@@ -446,9 +462,10 @@ public final class Searches {
      * In International conference on principles and practice of constraint programming (pp. 140-148).
      * Springer.
      *
-     * @param variableSelector returns the next variable to bind (fall back heuristic)
+     * @param variableSelector returns the next variable to bind (fallback heuristic)
      * @param valueSelector    given a variable, returns the value to which
      *                         it must be assigned on the left branch (and excluded on the right)
+     * @return a conflict-ordering binary branching strategy
      */
     public static Supplier<Runnable[]> conflictOrderingSearch(Supplier<IntExpression> variableSelector, Function<IntExpression, Integer> valueSelector) {
         HashMap<IntExpression, Integer> stamp = new HashMap<>();
@@ -488,11 +505,13 @@ public final class Searches {
      * Conflict Ordering Search with default variable selector (first-fail min dom)
      * and value selector (min value).
      * <p>
-     * Gay, S., Hartert, R., Lecoutre, C.,  Schaus, P. (2015).
+     * Gay, S., Hartert, R., Lecoutre, C., Schaus, P. (2015).
      * Conflict ordering search for scheduling problems.
      * In International conference on principles and practice of constraint programming (pp. 140-148).
      * Springer.
      *
+     * @param xs the decision variables
+     * @return a conflict-ordering binary branching strategy on {@code xs}
      */
     public static Supplier<Runnable[]> conflictOrderingSearch(IntExpression... xs) {
         return conflictOrderingSearch(
@@ -501,7 +520,13 @@ public final class Searches {
         );
     }
 
-
+    /**
+     * First-fail binary branching for sequence variables, branching on inserting or excluding
+     * the insertable node with the fewest available insertion points.
+     *
+     * @param seqVars the sequence variables to branch on
+     * @return a binary branching strategy for {@code seqVars}
+     */
     public static Supplier<Runnable[]> firstFailBinary(SeqVar... seqVars) {
         int nNodes = Arrays.stream(seqVars).map(SeqVar::nNode).max(Integer::compareTo).get();
         int[] nodes = new int[nNodes];
@@ -603,9 +628,9 @@ public final class Searches {
      *
      * @param seqVars    sequence over which the node may be inserted
      * @param detourCost detour cost for inserting a node between a predecessor and a successor; lower values are tried first.
-     *                   Arguments are {@code (pred, node succ)},
-     *                   where {@code pred} is the node after which the insertion happen, {@code node} is the node to insert and {@code succ} the current node after pred
-     * @return
+     *                   Arguments are {@code (pred, node, succ)},
+     *                   where {@code pred} is the node after which the insertion happens, {@code node} is the node to insert and {@code succ} the current node after {@code pred}
+     * @return a supplier producing a function that maps a node to ordered insertion branches
      */
     public static Supplier<Function<Integer, Runnable[]>> branchesInsertingNode(SeqVar[] seqVars, TriFunction<Integer, Integer, Integer, Integer> detourCost) {
         // upper bound on the number of branches generated
@@ -635,6 +660,13 @@ public final class Searches {
         };
     }
 
+    /**
+     * Creates a branch generator ordering insertions of a node by detour cost from a distance matrix.
+     *
+     * @param seqVars    sequences over which the node may be inserted
+     * @param distMatrix transition distance matrix between nodes
+     * @return a supplier producing a function that maps a node to ordered insertion branches
+     */
     public static Supplier<Function<Integer, Runnable[]>> branchesInsertingNode(SeqVar[] seqVars, int[][] distMatrix) {
         return branchesInsertingNode(seqVars, (pred, node, succ) -> distMatrix[pred][node] + distMatrix[node][succ] - distMatrix[pred][succ]);
     }
@@ -703,58 +735,147 @@ public final class Searches {
         return new SetTimesModeling(intervals, tieBreaker);
     }
 
+    /**
+     * SetTimes branching for scheduling intervals using the default tie-breaker.
+     *
+     * @param intervals the interval variables to schedule
+     * @return a SetTimes branching strategy
+     */
     public static Supplier<Runnable[]> setTimes(IntervalVar[] intervals) {
         return new SetTimesModeling(intervals);
     }
 
+    /**
+     * Failure-Directed Search branching for raw CP interval variables.
+     *
+     * @param intervals the interval variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntervalVar[] intervals) {
         return new FDS(intervals);
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of raw CP interval variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntervalVar[][] intervals) {
         return new FDS(intervals);
     }
 
+    /**
+     * Failure-Directed Search branching for raw CP integer variables.
+     *
+     * @param intVars the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntVar... intVars) {
         return new FDS(intVars);
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of raw CP integer variables.
+     *
+     * @param intVars the 2D array of integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntVar[][] intVars) {
         return new FDS(intVars);
     }
 
+    /**
+     * Failure-Directed Search branching for mixed raw CP interval and integer variables.
+     *
+     * @param intervals the interval variables
+     * @param intVars   the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntervalVar[] intervals, CPIntVar... intVars) {
         return new FDS(intervals, intVars);
     }
 
+    /**
+     * Failure-Directed Search branching for mixed 2D raw CP interval and integer variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @param intVars   the integer variables
+     * @return an {@link FDS} branching strategy
+     */
     public static Supplier<Runnable[]> fds(CPIntervalVar[][] intervals, CPIntVar... intVars) {
         return new FDS(intervals, intVars);
     }
 
+    /**
+     * Failure-Directed Search branching for modeling interval variables.
+     *
+     * @param intervals the interval variables
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntervalVar[] intervals) {
         return new FDSModeling(intervals);
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of modeling interval variables.
+     *
+     * @param intervals the 2D array of interval variables
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntervalVar[][] intervals) {
         return new FDSModeling(intervals);
     }
 
+    /**
+     * Failure-Directed Search branching for modeling integer expressions.
+     *
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntExpression... intExpressions) {
         return new FDSModeling(intExpressions);
     }
 
+    /**
+     * Failure-Directed Search branching for a 2D array of modeling integer expressions.
+     *
+     * @param intExpressions the 2D array of integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntExpression[][] intExpressions) {
         return new FDSModeling(intExpressions);
     }
 
+    /**
+     * Failure-Directed Search branching for mixed modeling interval and integer expressions.
+     *
+     * @param intervals      the interval variables
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntervalVar[] intervals, IntExpression... intExpressions) {
         return new FDSModeling(intervals, intExpressions);
     }
 
+    /**
+     * Failure-Directed Search branching for mixed 2D modeling interval and integer expressions.
+     *
+     * @param intervals      the 2D array of interval variables
+     * @param intExpressions the integer expressions
+     * @return an {@link FDSModeling} branching strategy
+     */
     public static Supplier<Runnable[]> fds(IntervalVar[][] intervals, IntExpression... intExpressions) {
         return new FDSModeling(intervals, intExpressions);
     }
 
+    /**
+     * Creates a binary branch assigning a present interval's start time to {@code startMin}
+     * on the left branch and strictly greater than {@code startMin} on the right branch.
+     *
+     * @param var the interval variable
+     * @return the two branch closures, or {@link #EMPTY} if absent or start is fixed
+     */
     public static Runnable[] branchOnStartMin(IntervalVar var) {
         if (!var.isPresent() || var.startMin() == var.startMax()) return EMPTY;
         int min = var.startMin();
@@ -767,6 +888,13 @@ public final class Searches {
         return new Runnable[]{left, right};
     }
 
+    /**
+     * Creates a binary branch assigning a present interval's length to {@code lengthMin}
+     * on the left branch and strictly greater than {@code lengthMin} on the right branch.
+     *
+     * @param var the raw CP interval variable
+     * @return the two branch closures, or {@link #EMPTY} if absent or length is fixed
+     */
     public static Runnable[] branchOnLengthMin(CPIntervalVar var) {
         if (!var.isPresent() || var.lengthMin() == var.lengthMax()) return EMPTY;
         int min = var.lengthMin();
@@ -781,6 +909,13 @@ public final class Searches {
         return new Runnable[]{left, right};
     }
 
+    /**
+     * Creates a binary branch setting an optional interval present on the left branch
+     * and absent on the right branch.
+     *
+     * @param var the raw CP interval variable
+     * @return the two branch closures, or {@link #EMPTY} if status is already fixed
+     */
     public static Runnable[] branchOnStatus(CPIntervalVar var) {
         if (var.isPresent() || var.isAbsent()) return EMPTY;
         Runnable left = () -> {
@@ -794,7 +929,12 @@ public final class Searches {
         return new Runnable[]{left, right};
     }
 
-
+    /**
+     * Branches on the earliest start time of the first present interval whose start is not fixed.
+     *
+     * @param vars the interval variables
+     * @return a branching strategy fixing starts of present intervals
+     */
     public static Supplier<Runnable[]> branchOnPresentStarts(IntervalVar... vars) {
         return () -> {
             IntervalVar notFixed = null;
@@ -812,6 +952,12 @@ public final class Searches {
         };
     }
 
+    /**
+     * Branches on the presence status of the first optional interval variable in {@code vars}.
+     *
+     * @param vars the raw CP interval variables
+     * @return a branching strategy fixing presence statuses
+     */
     public static Supplier<Runnable[]> branchOnStatus(CPIntervalVar... vars) {
         return () -> {
             CPIntervalVar notFixed = null;

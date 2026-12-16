@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.state;
@@ -54,10 +55,11 @@ public interface StateManager {
     int getLevel();
 
     /**
-     * Creates a Stateful reference (restorable)
+     * Creates a stateful reference (restorable).
      *
-     * @param initValue the initial setValue
-     * @return a State object wrapping the initValue
+     * @param <T>       the type of the referenced value
+     * @param initValue the initial value
+     * @return a {@link State} object wrapping {@code initValue}
      */
     <T> State<T> makeStateRef(T initValue);
 
@@ -86,9 +88,11 @@ public interface StateManager {
     StateBoolean makeStateBoolean(boolean initValue);
 
     /**
-     * Creates a Stateful map (restorable)
+     * Creates a stateful map (restorable).
      *
-     * @return a reference to the map.
+     * @param <K> the type of keys maintained by the map
+     * @param <V> the type of mapped values
+     * @return a reference to the stateful map
      */
     <K, V> StateMap<K,V> makeStateMap();
 
@@ -108,6 +112,14 @@ public interface StateManager {
         }
     }
 
+    /**
+     * Higher-order function that preserves the state prior to calling {@code body},
+     * restores it afterwards, and returns the computed result.
+     *
+     * @param <T>  the return type of the supplier
+     * @param body the supplier to execute within a saved state
+     * @return the value returned by {@code body}
+     */
     default <T> T withNewState(Supplier<T> body) {
         final int level = getLevel();
         saveState();

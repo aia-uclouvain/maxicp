@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw;
@@ -23,11 +23,19 @@ import static org.maxicp.search.Searches.*;
 import org.maxicp.cp.examples.utils.ProducerConsumerInstance;
 
 /**
- * RCPSP-CPR model.
- * (Koné, O.; Artigues, C.; Lopez, P.; and Mongeau, M. 2013. Comparison of mixed
- * integer linear programming models
- * for the resource-constrained project scheduling problem with consumption and
- * production of resources)
+ * The Resource-Constrained Project Scheduling Problem with Consumption and Production
+ * of Resources (RCPSP-CPR).
+ *
+ * <p>This problem extends the classical RCPSP with reservoir (non-renewable / inventory)
+ * resources in addition to classical renewable resources. Activities have fixed durations
+ * and precedence constraints; they may consume renewable resources during their execution,
+ * consume reservoir resources at their start, and produce reservoir resources at their
+ * completion. The goal is to schedule all activities to minimize the makespan while
+ * respecting renewable resource capacities and keeping reservoir levels non-negative at all times.
+ *
+ * <p>Reference: Koné, O., Artigues, C., Lopez, P., &amp; Mongeau, M. (2013).
+ * Comparison of mixed integer linear programming models for the resource-constrained
+ * project scheduling problem with consumption and production of resources.
  *
  * @author Roger Kameugne, Pierre Schaus
  */

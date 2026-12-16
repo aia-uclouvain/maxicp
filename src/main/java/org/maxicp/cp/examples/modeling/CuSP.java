@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling;
@@ -27,7 +27,7 @@ import static org.maxicp.search.Searches.*;
 
 /**
  * The <a href="https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=a67f6a101532dcd5b70d1469072ccd8facf2d1b2">Cumulative Scheduling Problem</a> (CuSP)
- * consists in scheduling a set tasks that share a resource with a fixed capacity. The objective is to minimize the
+ * consists in scheduling a set of tasks that share a resource with a fixed capacity. The objective is to minimize the
  * makespan such that the capacity is not violated. Each task has a fixed duration and consumes a fixed amount of the
  * resource.
  */

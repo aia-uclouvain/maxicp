@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw;
@@ -18,8 +18,13 @@ import static org.maxicp.cp.CPFactory.*;
 import static org.maxicp.search.Searches.*;
 
 /**
- * The Magic Series problem.
- * <a href="http://csplib.org/Problems/prob019/">CSPLib</a>.
+ * The Magic Series Problem.
+ *
+ * <p>Find a sequence {@code s = (s[0], s[1], ..., s[n-1])} of {@code n} integers in
+ * {@code 0..n-1} such that for every {@code i}, the value {@code s[i]} equals the number
+ * of occurrences of {@code i} in the sequence {@code s}. Includes redundant linear
+ * constraints ({@code sum(s[i]) = n} and {@code sum(i * s[i]) = n}) to strengthen propagation.
+ * See <a href="http://csplib.org/Problems/prob019/">CSPLib prob019</a>.
  */
 public class MagicSerie {
 

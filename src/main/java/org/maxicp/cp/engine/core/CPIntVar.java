@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -13,6 +14,9 @@ import org.maxicp.util.exception.InconsistencyException;
 
 import java.util.function.Consumer;
 
+/**
+ * Finite-domain integer variable managed by a {@link CPSolver}.
+ */
 public interface CPIntVar extends CPVar, ConcreteIntVar {
 
     /**
@@ -107,8 +111,9 @@ public interface CPIntVar extends CPVar, ConcreteIntVar {
 
     /**
      * Returns the value that is just before the given value in the domain of the variable
-     * if any, if the value is less than or equal to the minimum of the domain, the value is returned.
-     * @param value
+     * if any; if the value is less than or equal to the minimum of the domain, the value is returned.
+     *
+     * @param value the reference value
      * @return the value that is just before the given value in the domain of the variable
      */
     default int before(int value) {
@@ -122,8 +127,9 @@ public interface CPIntVar extends CPVar, ConcreteIntVar {
 
     /**
      * Returns the value that is just after the given value in the domain of the variable
-     * if any, if the value is greater than or equal to the maximum of the domain, the value is returned.
-     * @param value
+     * if any; if the value is greater than or equal to the maximum of the domain, the value is returned.
+     *
+     * @param value the reference value
      * @return the value that is just after the given value in the domain of the variable
      */
     default int after(int value) {
@@ -202,11 +208,14 @@ public interface CPIntVar extends CPVar, ConcreteIntVar {
 
     /**
      * Copies the values of the domain that have been
-     * removed (delta set) wrt to a previous state of the domain
-     * described by oldMin, oldMax and oldSize.
+     * removed (delta set) with respect to a previous state of the domain
+     * described by {@code oldMin}, {@code oldMax} and {@code oldSize}.
      *
-     * @param dest an array large enough {@code dest.length >= oldSize-size()}
-     * @return the size of delta set stored in prefix of dest
+     * @param oldMin  the previous minimum of the domain
+     * @param oldMax  the previous maximum of the domain
+     * @param oldSize the previous size of the domain
+     * @param dest    an array large enough {@code dest.length >= oldSize - size()}
+     * @return the size of delta set stored in prefix of {@code dest}
      */
     int fillDeltaArray(int oldMin, int oldMax, int oldSize, int [] dest);
 

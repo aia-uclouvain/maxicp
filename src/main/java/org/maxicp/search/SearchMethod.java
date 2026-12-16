@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.search;
 
 import org.maxicp.util.exception.InconsistencyException;
@@ -5,6 +11,10 @@ import org.maxicp.util.exception.InconsistencyException;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/**
+ * Common interface for search algorithms supporting solution/failure listeners,
+ * satisfiability solving, and branch-and-bound optimization.
+ */
 public interface SearchMethod {
     /**
      * Adds a listener that is called on each solution.
@@ -91,9 +101,21 @@ public interface SearchMethod {
     public SearchStatistics optimize(Objective obj);
 
 
+    /**
+     * Starts optimization for a symbolic modeling objective with a stopping predicate.
+     *
+     * @param obj   the symbolic objective to optimize
+     * @param limit a predicate called during search that stops it when returning {@code true}
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimize(org.maxicp.modeling.symbolic.Objective obj, Predicate<SearchStatistics> limit);
 
-
+    /**
+     * Starts optimization for a symbolic modeling objective.
+     *
+     * @param obj the symbolic objective to optimize
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimize(org.maxicp.modeling.symbolic.Objective obj);
 
 
@@ -133,5 +155,13 @@ public interface SearchMethod {
     public SearchStatistics optimizeSubjectTo(Objective objToTighten, Predicate<SearchStatistics> limit, Runnable subjectTo);
 
 
+    /**
+     * Executes a closure prior to optimizing a symbolic modeling objective with a stopping predicate.
+     *
+     * @param objToTighten the symbolic objective to optimize
+     * @param limit        a predicate called during search that stops it when returning {@code true}
+     * @param subjectTo    the closure to execute prior to starting the search
+     * @return an object with the statistics on the search
+     */
     public SearchStatistics optimizeSubjectTo(org.maxicp.modeling.symbolic.Objective objToTighten, Predicate<SearchStatistics> limit, Runnable subjectTo);
 }

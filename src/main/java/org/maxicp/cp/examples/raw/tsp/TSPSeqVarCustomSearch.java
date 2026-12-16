@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.tsp;
@@ -27,8 +27,14 @@ import static org.maxicp.search.Searches.EMPTY;
 import static org.maxicp.search.Searches.branch;
 
 /**
- * Traveling salesman problem.
- * <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
+ * The Traveling Salesman Problem (TSP) modeled with a sequence variable ({@link CPSeqVar})
+ * and a custom minimum-detour insertion search.
+ *
+ * <p>Given a set of cities and the pairwise travel distances between them, find the shortest
+ * Hamiltonian cycle visiting every city exactly once and returning to the starting city.
+ * At each search node, the branching selects an insertable city with the fewest insertion
+ * points and branches on inserting it at the position minimizing the detour cost.
+ * See <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
  */
 public class TSPSeqVarCustomSearch {
 

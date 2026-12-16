@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.utils;
 
 import org.maxicp.util.io.InputReader;
@@ -10,10 +16,10 @@ import java.util.List;
  * Flexible Jobshop Instances from
  * https://github.com/SchedulingLab/fjsp-instances/
  * Format:
- * First line: <number of jobs> <number of machines>
- * Then one line per job: <number of operations> and then, for each operation,
- * <number of machines for this operation> and for each machine, a pair
- * <machine> <processing time>.
+ * First line: {@code <number of jobs> <number of machines>}
+ * Then one line per job: {@code <number of operations>} and then, for each operation,
+ * {@code <number of machines for this operation>} and for each machine, a pair
+ * {@code <machine> <processing time>}.
  * Machine index starts at 0.
  */
 public class FJSInstance {

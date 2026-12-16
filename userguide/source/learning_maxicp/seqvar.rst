@@ -61,7 +61,7 @@ Global Constraints for Sequence Variables
 ==========================================
 
 Source:
-`org.maxicp.cp.engine.constraints (seqvar) <https://github.com/aia-uclouvain/maxicp/tree/main/src/main/java/org/maxicp/cp/engine/constraints>`_
+`org.maxicp.cp.engine.constraints.seqvar <https://github.com/aia-uclouvain/maxicp/tree/main/src/main/java/org/maxicp/cp/engine/constraints/seqvar>`_
 
 ``distance(SeqVar, int[][] dist, IntExpression totalDist)``
   Links the total route distance to a variable using a distance matrix :cite:`Schmied2024Distance`.
@@ -78,7 +78,7 @@ Modeling the TSPTW with a Sequence Variable
 =============================================
 
 Full source:
-`TSPTW.java (raw, SeqVar) <https://github.com/aia-uclouvain/maxicp/blob/main/src/main/java/org/maxicp/cp/examples/raw/tsptw/TSPTW.java>`_
+`TSPTWSeqVar.java (raw, SeqVar) <https://github.com/aia-uclouvain/maxicp/blob/main/src/main/java/org/maxicp/cp/examples/raw/tsptw/TSPTWSeqVar.java>`_
 
 .. code-block:: java
 

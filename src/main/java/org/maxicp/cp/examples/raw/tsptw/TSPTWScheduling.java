@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.tsptw;
@@ -16,6 +16,24 @@ import org.maxicp.util.Arrays;
 import static org.maxicp.cp.CPFactory.*;
 import static org.maxicp.search.Searches.*;
 
+/**
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a scheduling model
+ * with interval variables and a {@link NoOverlapWithPosition} constraint.
+ *
+ * <p>Given a set of cities with pairwise travel times and a time window {@code [earliest[i], latest[i]]}
+ * for each city {@code i}, find a tour starting and ending at the depot that visits every city
+ * exactly once within its time window (waiting is allowed upon early arrival) while minimizing
+ * the total travel distance.
+ *
+ * <p>Model:
+ * <ul>
+ *   <li>Each visit is an interval variable of length 0 with time windows as start/end bounds</li>
+ *   <li>{@link NoOverlapWithPosition} enforces non-overlapping visits with transition times and channels position variables</li>
+ *   <li>Transition cost computed with element constraints on {@code visitsInPos}</li>
+ * </ul>
+ *
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
+ */
 public class TSPTWScheduling {
 
 

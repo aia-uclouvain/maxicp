@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.modeling;
@@ -933,122 +934,301 @@ public final class Factory {
                 intervalInPos, minTransition);
     }
 
+    /**
+     * Creates an alternative constraint enforcing that if {@code real} is present,
+     * exactly one of {@code alternatives} is present and synchronized with {@code real}.
+     *
+     * @param real         the main interval variable
+     * @param alternatives the alternative interval variables
+     * @return an alternative constraint
+     */
     public static Constraint alternative(IntervalVar real, IntervalVar... alternatives) {
         return new org.maxicp.modeling.constraints.scheduling.Alternative(real,
                 new IntVarRangeImpl(real.getModelProxy(), 0, 1), alternatives);
     }
 
+    /**
+     * Creates an alternative constraint with cardinality {@code n}.
+     *
+     * @param real         the main interval variable
+     * @param n            the number of alternative intervals to select when {@code real} is present
+     * @param alternatives the alternative interval variables
+     * @return an alternative constraint
+     */
     public static Constraint alternative(IntervalVar real, IntExpression n, IntervalVar... alternatives) {
         return new org.maxicp.modeling.constraints.scheduling.Alternative(real, n, alternatives);
     }
 
+    /**
+     * Creates a constraint fixing the length (duration) of an interval variable.
+     *
+     * @param var    the interval variable
+     * @param length the required length
+     * @return a length constraint
+     */
     public static Constraint length(IntervalVar var, int length) {
         return new org.maxicp.modeling.constraints.scheduling.Length(var, length);
     }
 
-    // public static Constraint present(IntervalVar var) {
-    // return new org.maxicp.modeling.constraints.scheduling.Present(var);
-    // }
-
+    /**
+     * Returns a boolean expression representing whether an interval variable is present.
+     *
+     * @param var the interval variable
+     * @return a boolean expression true iff {@code var} is present
+     */
     public static BoolExpression present(IntervalVar var) {
         return new org.maxicp.modeling.algebra.bool.Present(var);
     }
 
+    /**
+     * Creates a constraint fixing the start time of an interval variable.
+     *
+     * @param var   the interval variable
+     * @param start the required start time
+     * @return a start constraint
+     */
     public static Constraint start(IntervalVar var, int start) {
         return new org.maxicp.modeling.constraints.scheduling.Start(var, start);
     }
 
-    /*
-     * public static Constraint startAfter(IntervalVar var, int start) {
-     * return new org.maxicp.modeling.constraints.scheduling.StartAfter(var, start);
-     * }
-     * 
+    /**
+     * Returns an integer expression equal to the start time of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the start time or fallback value
      */
-
     public static IntExpression startOr(IntervalVar interval, int v) {
         return new org.maxicp.modeling.algebra.integer.IntervalStartOrValue(interval, v);
     }
 
+    /**
+     * Returns an integer expression representing the start time of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the start time
+     */
     public static IntExpression start(IntervalVar interval) {
         return new org.maxicp.modeling.algebra.integer.IntervalStart(interval);
     }
 
+    /**
+     * Returns an integer expression equal to the end time of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the end time or fallback value
+     */
     public static IntExpression endOr(IntervalVar interval, int v) {
         return new org.maxicp.modeling.algebra.integer.IntervalEndOrValue(interval, v);
     }
 
+    /**
+     * Returns an integer expression representing the end time of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the end time
+     */
     public static IntExpression end(IntervalVar interval) {
         return new org.maxicp.modeling.algebra.integer.IntervalEnd(interval);
     }
 
+    /**
+     * Returns an integer expression representing the length of a present interval variable.
+     *
+     * @param interval the interval variable
+     * @return an integer expression for the length
+     */
     public static IntExpression length(IntervalVar interval) {
         return new org.maxicp.modeling.algebra.integer.IntervalLength(interval);
     }
 
+    /**
+     * Returns an integer expression equal to the length of {@code interval} if present,
+     * or {@code v} if absent.
+     *
+     * @param interval the interval variable
+     * @param v        the fallback value when {@code interval} is absent
+     * @return an integer expression for the length or fallback value
+     */
     public static IntExpression lengthOr(IntervalVar interval, int v) {
         return new org.maxicp.modeling.algebra.integer.IntervalLengthOrValue(interval, v);
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) <= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound expression on the end time
+     * @return a boolean expression for the end-before relation
+     */
     public static BoolExpression endBefore(IntervalVar intervalVar, IntExpression value) {
         return new org.maxicp.modeling.algebra.bool.EndBefore(intervalVar, value);
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) >= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound expression on the end time
+     * @return a boolean expression for the end-after relation
+     */
     public static BoolExpression endAfter(IntervalVar intervalVar, IntExpression value) {
         return new EndAfter(intervalVar, value);
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code end(intervalVar) >= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound on the end time
+     * @return a boolean expression for the end-after relation
+     */
     public static BoolExpression endAfter(IntervalVar intervalVar, int value) {
         return new EndAfter(intervalVar, cst(intervalVar.getModelProxy(), value));
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) <= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound expression on the start time
+     * @return a boolean expression for the start-before relation
+     */
     public static BoolExpression startBefore(IntervalVar intervalVar, IntExpression value) {
         return new StartBefore(intervalVar, value);
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) <= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the upper bound on the start time
+     * @return a boolean expression for the start-before relation
+     */
     public static BoolExpression startBefore(IntervalVar intervalVar, int value) {
         return new StartBefore(intervalVar, cst(intervalVar.getModelProxy(), value));
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) >= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound expression on the start time
+     * @return a boolean expression for the start-after relation
+     */
     public static BoolExpression startAfter(IntervalVar intervalVar, IntExpression value) {
         return new StartAfter(intervalVar, value);
     }
 
+    /**
+     * Returns a boolean expression enforcing {@code start(intervalVar) >= value} when present.
+     *
+     * @param intervalVar the interval variable
+     * @param value       the lower bound on the start time
+     * @return a boolean expression for the start-after relation
+     */
     public static BoolExpression startAfter(IntervalVar intervalVar, int value) {
         return new StartAfter(intervalVar, cst(intervalVar.getModelProxy(), value));
     }
 
+    /**
+     * Creates a flat (zero-height) cumulative function.
+     *
+     * @return a flat cumulative function
+     */
     public static CumulFunction flat() {
         return new org.maxicp.modeling.algebra.scheduling.FlatCumulFunction();
     }
 
+    /**
+     * Creates a pulse cumulative function of fixed height for an interval variable.
+     *
+     * @param interval the interval variable
+     * @param height   the pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, int height) {
         return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);
     }
 
+    /**
+     * Creates a pulse cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum pulse height
+     * @param hMax     the maximum pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, int hMin, int hMax) {
         return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, hMin, hMax);
     }
 
+    /**
+     * Creates a pulse cumulative function with variable height.
+     *
+     * @param interval the interval variable
+     * @param height   the integer expression representing the pulse height
+     * @return a pulse cumulative function
+     */
     public static CumulFunction pulse(IntervalVar interval, IntExpression height) {
         return new org.maxicp.modeling.algebra.scheduling.PulseCumulFunction(interval, height);
     }
 
+    /**
+     * Creates a cumulative function equal to the sum of the given cumulative functions.
+     *
+     * @param functions the cumulative functions to sum
+     * @return the summed cumulative function
+     */
     public static CumulFunction sum(CumulFunction... functions) {
         return new org.maxicp.modeling.algebra.scheduling.SumCumulFunction(functions);
     }
 
+    /**
+     * Creates a cumulative function equal to {@code left - right}.
+     *
+     * @param left  the left-hand side cumulative function
+     * @param right the right-hand side cumulative function
+     * @return the difference cumulative function
+     */
     public static CumulFunction minus(CumulFunction left, CumulFunction right) {
         return new org.maxicp.modeling.algebra.scheduling.MinusCumulFunction(left, right);
     }
 
+    /**
+     * Creates a step-at-end cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum step height
+     * @param hMax     the maximum step height
+     * @return a step-at-end cumulative function
+     */
     public static CumulFunction stepAtEnd(IntervalVar interval, int hMin, int hMax) {
         return new org.maxicp.modeling.algebra.scheduling.StepAtEndCumulFunction(interval, hMin, hMax);
     }
 
+    /**
+     * Creates a step-at-end cumulative function of fixed height.
+     *
+     * @param interval the interval variable
+     * @param height   the step height
+     * @return a step-at-end cumulative function
+     */
     public static CumulFunction stepAtEnd(IntervalVar interval, int height) {
         return stepAtEnd(interval, height, height);
     }
 
+    /**
+     * Creates a fixed step cumulative function of height {@code h} starting at time {@code from}.
+     *
+     * @param m    the model dispatcher
+     * @param from the start time of the step
+     * @param h    the step height
+     * @return a step cumulative function
+     */
     public static CumulFunction step(ModelDispatcher m, int from, int h) {
         int len = Constants.HORIZON - from;
         IntervalVar dummy = new org.maxicp.modeling.symbolic.IntervalVarImpl(
@@ -1056,18 +1236,48 @@ public final class Factory {
         return pulse(dummy, h);
     }
 
+    /**
+     * Creates a step-at-start cumulative function with height in {@code [hMin, hMax]}.
+     *
+     * @param interval the interval variable
+     * @param hMin     the minimum step height
+     * @param hMax     the maximum step height
+     * @return a step-at-start cumulative function
+     */
     public static CumulFunction stepAtStart(IntervalVar interval, int hMin, int hMax) {
         return new org.maxicp.modeling.algebra.scheduling.StepAtStartCumulFunction(interval, hMin, hMax);
     }
 
+    /**
+     * Creates a step-at-start cumulative function of fixed height.
+     *
+     * @param interval the interval variable
+     * @param height   the step height
+     * @return a step-at-start cumulative function
+     */
     public static CumulFunction stepAtStart(IntervalVar interval, int height) {
         return stepAtStart(interval, height, height);
     }
 
+    /**
+     * Creates a constraint enforcing {@code function <= limit} at all times.
+     *
+     * @param function the cumulative function
+     * @param limit    the maximum allowed resource level
+     * @return a less-or-equal cumulative constraint
+     */
     public static Constraint le(CumulFunction function, int limit) {
         return new LessOrEqual(function, limit);
     }
 
+    /**
+     * Creates a constraint enforcing {@code heightMin <= expression <= heightMax} at all times.
+     *
+     * @param expression the cumulative function
+     * @param heightMin  the minimum allowed resource level
+     * @param heightMax  the maximum allowed resource level
+     * @return an {@link AlwaysIn} constraint
+     */
     public static Constraint alwaysIn(CumulFunction expression, int heightMin, int heightMax) {
         return new AlwaysIn(expression, heightMin, heightMax);
     }

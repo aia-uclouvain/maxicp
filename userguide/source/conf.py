@@ -54,7 +54,7 @@ master_doc = 'index'
 
 # General information about the project.
 project = u'MaxiCP User-Guide'
-copyright = u'2025, MaxiCP'
+copyright = u'2023-2026, MaxiCP'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the

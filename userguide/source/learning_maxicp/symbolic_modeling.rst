@@ -172,12 +172,12 @@ custom search heuristics that need direct access to domain internals:
 
     model.runCP(cp -> {
         // Access the underlying CPIntVar for symbolic variable q[0]
-        CPIntVar cpQ0 = cp.of(q[0]);
+        CPIntVar cpQ0 = cp.getCPVar(q[0]);
         DFSearch dfs = cp.dfSearch(() -> {
             if (cpQ0.isFixed()) return EMPTY;
             int v = cpQ0.min();
-            return branch(() -> cp.post(eq(cpQ0, v)),
-                          () -> cp.post(neq(cpQ0, v)));
+            return branch(() -> cp.solver.post(CPFactory.eq(cpQ0, v)),
+                          () -> cp.solver.post(CPFactory.neq(cpQ0, v)));
         });
         dfs.solve();
     });

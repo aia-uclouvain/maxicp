@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -14,6 +15,10 @@ import org.maxicp.search.blackbox.BlackBoxSearch;
 import org.maxicp.state.StateManaged;
 import org.maxicp.util.exception.InconsistencyException;
 
+/**
+ * Core Constraint Programming solver interface managing constraint posting,
+ * fix-point propagation, objectives, and reversible state.
+ */
 public interface CPSolver extends StateManaged {
 
     /**
@@ -86,17 +91,22 @@ public interface CPSolver extends StateManaged {
      * Forces the boolean variable to be true and then
      * optionally computes the fix-point.
      *
-     * @param b the variable that must be set to true
+     * @param b               the variable that must be set to true
+     * @param enforceFixPoint whether to compute the fix-point after posting
      */
     void post(CPBoolVar b, boolean enforceFixPoint);
 
     /**
-     * Gives the ModelProxy associated with this CPSolver, if any
+     * Returns the {@link ModelProxy} associated with this {@code CPSolver}, if any.
+     *
+     * @return the associated model proxy, or {@code null} if none
      */
     ModelProxy getModelProxy();
 
     /**
      * Creates a black-box search that automatically discovers the solver's decision variables.
+     *
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch() {
         if (getModelProxy() instanceof ModelDispatcher md) {
@@ -107,6 +117,9 @@ public interface CPSolver extends StateManaged {
 
     /**
      * Creates a black-box search over the specified integer variables.
+     *
+     * @param vars the integer decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch(CPIntVar... vars) {
         if (getModelProxy() instanceof ModelDispatcher md) {
@@ -117,6 +130,9 @@ public interface CPSolver extends StateManaged {
 
     /**
      * Creates a black-box search over the specified interval variables.
+     *
+     * @param intervals the interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch(CPIntervalVar... intervals) {
         if (getModelProxy() instanceof ModelDispatcher md) {
@@ -127,6 +143,9 @@ public interface CPSolver extends StateManaged {
 
     /**
      * Creates a black-box search over the specified 2D matrix of interval variables.
+     *
+     * @param intervals the 2D array of interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     default BlackBoxSearch blackBoxSearch(CPIntervalVar[][] intervals) {
         if (getModelProxy() instanceof ModelDispatcher md) {

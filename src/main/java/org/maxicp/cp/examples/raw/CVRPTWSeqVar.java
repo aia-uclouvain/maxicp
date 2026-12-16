@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw;
@@ -29,7 +29,12 @@ import static org.maxicp.modeling.algebra.sequence.SeqStatus.MEMBER;
 import static org.maxicp.search.Searches.*;
 
 /**
- * capacitated vehicle routing, with time windows
+ * The Capacitated Vehicle Routing Problem with Time Windows (CVRPTW) modeled with sequence variables.
+ *
+ * <p>A fleet of identical vehicles with limited capacity starts and ends at a central depot
+ * to serve a set of customer requests. Each customer has a demand, a service duration, and a
+ * visit time window {@code [twStart, twEnd]}, and must be visited exactly once without exceeding
+ * vehicle capacity. The objective is to minimize the total distance traveled by the fleet.
  */
 public class CVRPTWSeqVar {
 

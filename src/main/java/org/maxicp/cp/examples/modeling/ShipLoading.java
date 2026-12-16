@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling;
@@ -41,7 +41,7 @@ import static org.maxicp.modeling.Factory.*;
  * resource).
  *
  * This problem was described in the paper:
- * Aggoun, A., & Beldiceanu, N. (1993). Extending CHIP in order to solve complex
+ * Aggoun, A., &amp; Beldiceanu, N. (1993). Extending CHIP in order to solve complex
  * scheduling and placement problems.
  * Mathematical and computer modelling, 17(7), 57-73.
  *

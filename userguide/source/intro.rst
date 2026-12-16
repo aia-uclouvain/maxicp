@@ -28,6 +28,8 @@ The key features of MaxiCP are:
 - **More global constraints** (e.g., bin-packing, gcc, soft-gcc, etc.).
 - **Sequence variables with optional visits** for modeling complex vehicle routing and insertion-based search heuristics, including LNS.
 - **Conditional task interval variables** including support for modeling with cumulative function expressions for scheduling problems.
+- **Black-box search** (``BlackBoxSearch``) for out-of-the-box solving and optimization of both combinatorial (``IntVar``) and scheduling (``IntervalVar``) models across both APIs.
+- **XCSP3 support** (``org.maxicp.modeling.xcsp3``) for loading and solving standard XCSP3 CSP and COP instances via Java API or CLI.
 
 MaxiCP is simultaneously well-suited for education, research, and practical deployment.
 

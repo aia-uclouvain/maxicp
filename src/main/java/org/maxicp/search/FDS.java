@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -217,6 +218,8 @@ public class FDS implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for integer variables.
+     *
+     * @param intVars the integer decision variables
      */
     public FDS(CPIntVar... intVars) {
         this(0.95, new CPIntervalVar[0], intVars);
@@ -224,20 +227,28 @@ public class FDS implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for a 2D matrix of integer variables.
+     *
+     * @param intVars the 2D array of integer decision variables
      */
     public FDS(CPIntVar[][] intVars) {
         this(0.95, new CPIntervalVar[0], flatten(intVars));
     }
 
     /**
-     * Creates a Failure-Directed Search for integer variables.
+     * Creates a Failure-Directed Search for integer variables with a custom smoothing factor.
+     *
+     * @param alpha   the exponential smoothing factor in {@code (0, 1]}
+     * @param intVars the integer decision variables
      */
     public FDS(double alpha, CPIntVar... intVars) {
         this(alpha, new CPIntervalVar[0], intVars);
     }
 
     /**
-     * Creates a Failure-Directed Search for a 2D matrix of integer variables.
+     * Creates a Failure-Directed Search for a 2D matrix of integer variables with a custom smoothing factor.
+     *
+     * @param alpha   the exponential smoothing factor in {@code (0, 1]}
+     * @param intVars the 2D array of integer decision variables
      */
     public FDS(double alpha, CPIntVar[][] intVars) {
         this(alpha, new CPIntervalVar[0], flatten(intVars));
@@ -245,6 +256,9 @@ public class FDS implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed interval and integer decisions.
+     *
+     * @param intervals the interval decision variables
+     * @param intVars   the integer decision variables
      */
     public FDS(CPIntervalVar[] intervals, CPIntVar... intVars) {
         this(0.95, intervals, intVars);
@@ -252,13 +266,20 @@ public class FDS implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed 2D interval and integer decisions.
+     *
+     * @param intervals the 2D array of interval decision variables
+     * @param intVars   the integer decision variables
      */
     public FDS(CPIntervalVar[][] intervals, CPIntVar... intVars) {
         this(0.95, flatten(intervals), intVars);
     }
 
     /**
-     * Creates a Failure-Directed Search for mixed 2D interval and integer decisions.
+     * Creates a Failure-Directed Search for mixed 2D interval and integer decisions with a custom smoothing factor.
+     *
+     * @param alpha     the exponential smoothing factor in {@code (0, 1]}
+     * @param intervals the 2D array of interval decision variables
+     * @param intVars   the integer decision variables
      */
     public FDS(double alpha, CPIntervalVar[][] intervals, CPIntVar... intVars) {
         this(alpha, flatten(intervals), intVars);
@@ -284,6 +305,10 @@ public class FDS implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed interval and integer decisions.
+     *
+     * @param alpha     the exponential smoothing factor in {@code (0, 1]}
+     * @param intervals the interval decision variables
+     * @param intVars   the integer decision variables
      */
     @SuppressWarnings("unchecked")
     public FDS(double alpha, CPIntervalVar[] intervals, CPIntVar... intVars) {

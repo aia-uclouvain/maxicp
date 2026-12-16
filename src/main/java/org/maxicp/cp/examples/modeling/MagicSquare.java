@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling;
@@ -23,8 +23,12 @@ import static org.maxicp.modeling.Factory.eq;
 import static org.maxicp.modeling.Factory.sum;
 
 /**
- * The Magic Square problem.
- * <a href="http://csplib.org/Problems/prob019/">CSPLib</a>.
+ * The Magic Square Problem.
+ *
+ * <p>Fill an {@code n x n} grid with distinct integers from {@code 1} to {@code n^2}
+ * such that the sum of the numbers in every row, every column, and both main diagonals
+ * equals the magic constant {@code n * (n^2 + 1) / 2}.
+ * See <a href="http://csplib.org/Problems/prob019/">CSPLib prob019</a>.
  */
 public class MagicSquare {
 

@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling.tsptw;
@@ -23,7 +23,12 @@ import static org.maxicp.search.Searches.EMPTY;
 import static org.maxicp.search.Searches.branch;
 
 /**
- * Traveling Salesman Problem with Time Windows (TSPTW) using a sequence variable model.
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a sequence variable model.
+ *
+ * <p>Given a set of cities with pairwise travel times and a time window {@code [earliest[i], latest[i]]}
+ * for each city {@code i}, find a tour starting and ending at the depot that visits every city
+ * exactly once within its time window (waiting is allowed upon early arrival) while minimizing
+ * the total travel distance.
  *
  * <p>Model:
  * <ul>
@@ -32,7 +37,7 @@ import static org.maxicp.search.Searches.branch;
  *   <li>{@link Factory#distance} for the total distance objective</li>
  * </ul>
  *
- * <p>Instances from: https://lopez-ibanez.eu/tsptw-instances
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
  */
 public class TSPTWSeqVar {
 

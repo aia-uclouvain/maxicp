@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.search.blackbox;
 
 import org.maxicp.ModelDispatcher;
@@ -41,16 +47,29 @@ public final class ModelingBlackBox {
             Optional<Integer> objectiveValue,
             Map<IntExpression, Integer> varValues) {
 
+        /**
+         * Creates a result with an unmodifiable copy of {@code varValues}.
+         */
         public Result {
             varValues = varValues == null ? Map.of() : Map.copyOf(varValues);
         }
 
+        /**
+         * Creates a result with an empty variable-value map.
+         *
+         * @param status overall search status
+         * @param solution incumbent values for decision variables when one exists
+         * @param objectiveValue incumbent objective value for optimization models
+         */
         public Result(SearchStatus status, Optional<List<Integer>> solution, Optional<Integer> objectiveValue) {
             this(status, solution, objectiveValue, Map.of());
         }
 
         /**
          * Returns the value of {@code expr} in the best incumbent solution, if available.
+         *
+         * @param expr the expression to look up
+         * @return the incumbent value of {@code expr}, or empty if unavailable
          */
         public Optional<Integer> value(IntExpression expr) {
             Integer v = varValues.get(expr);
@@ -65,6 +84,9 @@ public final class ModelingBlackBox {
 
         /**
          * Returns the values of {@code vars} in the best incumbent solution, if available.
+         *
+         * @param vars the expressions to look up
+         * @return an unmodifiable list of incumbent values, or empty if any expression has no recorded value
          */
         public Optional<List<Integer>> values(IntExpression... vars) {
             if (varValues.isEmpty() && solution.isEmpty()) {
@@ -102,7 +124,16 @@ public final class ModelingBlackBox {
         private Runnable solutionListener;
 
         /**
+         * Creates a feasibility configuration with default settings.
+         */
+        public SolveConfig() {
+        }
+
+        /**
          * Sets restart-phase options.
+         *
+         * @param options restart-phase configuration
+         * @return this configuration instance
          */
         public SolveConfig restart(BlackBoxSearch.RestartPhaseOptions options) {
             this.restart = options;
@@ -111,6 +142,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets exhaustive-phase options.
+         *
+         * @param options exhaustive-phase configuration
+         * @return this configuration instance
          */
         public SolveConfig exhaustive(BlackBoxSearch.ExhaustivePhaseOptions options) {
             this.exhaustive = options;
@@ -119,6 +153,10 @@ public final class ModelingBlackBox {
 
         /**
          * Sets time shares for restart and exhaustive phases.
+         *
+         * @param restartShare fraction of total time allocated to restarts
+         * @param exhaustiveShare fraction of total time allocated to exhaustive search
+         * @return this configuration instance
          */
         public SolveConfig shares(double restartShare, double exhaustiveShare) {
             this.restartShare = restartShare;
@@ -128,6 +166,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets the optional initial exhaustive phase time share.
+         *
+         * @param initialExhaustiveShare fraction of total time allocated to the initial exhaustive phase
+         * @return this configuration instance
          */
         public SolveConfig initialExhaustiveShare(double initialExhaustiveShare) {
             this.initialExhaustiveShare = initialExhaustiveShare;
@@ -136,6 +177,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets logging verbosity for the underlying {@link BlackBoxSearch}.
+         *
+         * @param verbosity desired logging verbosity
+         * @return this configuration instance
          */
         public SolveConfig verbosity(BlackBoxSearch.Verbosity verbosity) {
             this.verbosity = verbosity;
@@ -144,6 +188,9 @@ public final class ModelingBlackBox {
 
         /**
          * Registers a listener invoked whenever a new incumbent solution is found.
+         *
+         * @param listener callback receiving the incumbent values and objective value (may be {@code null})
+         * @return this configuration instance
          */
         public SolveConfig onIncumbent(BiConsumer<List<Integer>, Integer> listener) {
             this.incumbentListener = listener;
@@ -152,6 +199,9 @@ public final class ModelingBlackBox {
 
         /**
          * Registers a callback invoked while the solver is positioned at a new incumbent solution state.
+         *
+         * @param listener callback executed at each incumbent solution state
+         * @return this configuration instance
          */
         public SolveConfig onSolution(Runnable listener) {
             this.solutionListener = listener;
@@ -175,7 +225,16 @@ public final class ModelingBlackBox {
         private Runnable solutionListener;
 
         /**
+         * Creates an optimization configuration with default settings.
+         */
+        public OptimizeConfig() {
+        }
+
+        /**
          * Sets restart-phase options.
+         *
+         * @param options restart-phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig restart(BlackBoxSearch.RestartPhaseOptions options) {
             this.restart = options;
@@ -184,6 +243,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets LNS phase options.
+         *
+         * @param options LNS phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig lns(BlackBoxSearch.LnsPhaseOptions options) {
             this.lns = options;
@@ -192,6 +254,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets exhaustive-phase options.
+         *
+         * @param options exhaustive-phase configuration
+         * @return this configuration instance
          */
         public OptimizeConfig exhaustive(BlackBoxSearch.ExhaustivePhaseOptions options) {
             this.exhaustive = options;
@@ -200,6 +265,11 @@ public final class ModelingBlackBox {
 
         /**
          * Sets time shares for restart, LNS, and exhaustive phases.
+         *
+         * @param restartShare fraction of total time allocated to restarts
+         * @param lnsShare fraction of total time allocated to LNS
+         * @param exhaustiveShare fraction of total time allocated to exhaustive search
+         * @return this configuration instance
          */
         public OptimizeConfig shares(double restartShare, double lnsShare, double exhaustiveShare) {
             this.restartShare = restartShare;
@@ -210,6 +280,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets the optional initial exhaustive phase time share.
+         *
+         * @param initialExhaustiveShare fraction of total time allocated to the initial exhaustive phase
+         * @return this configuration instance
          */
         public OptimizeConfig initialExhaustiveShare(double initialExhaustiveShare) {
             this.initialExhaustiveShare = initialExhaustiveShare;
@@ -218,6 +291,9 @@ public final class ModelingBlackBox {
 
         /**
          * Sets logging verbosity for the underlying {@link BlackBoxSearch}.
+         *
+         * @param verbosity desired logging verbosity
+         * @return this configuration instance
          */
         public OptimizeConfig verbosity(BlackBoxSearch.Verbosity verbosity) {
             this.verbosity = verbosity;
@@ -226,6 +302,9 @@ public final class ModelingBlackBox {
 
         /**
          * Registers a listener invoked whenever a new incumbent solution is found.
+         *
+         * @param listener callback receiving the incumbent values and objective value
+         * @return this configuration instance
          */
         public OptimizeConfig onIncumbent(BiConsumer<List<Integer>, Integer> listener) {
             this.incumbentListener = listener;
@@ -234,6 +313,9 @@ public final class ModelingBlackBox {
 
         /**
          * Registers a callback invoked while the solver is positioned at a new incumbent solution state.
+         *
+         * @param listener callback executed at each incumbent solution state
+         * @return this configuration instance
          */
         public OptimizeConfig onSolution(Runnable listener) {
             this.solutionListener = listener;
@@ -243,6 +325,10 @@ public final class ModelingBlackBox {
 
     /**
      * Solves a feasibility model with automatic decision variable discovery and default black-box settings.
+     *
+     * @param model the model to solve
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, int timeLimitInSeconds) {
         return solve(model, (IntExpression[]) null, timeLimitInSeconds, cfg -> cfg);
@@ -250,6 +336,11 @@ public final class ModelingBlackBox {
 
     /**
      * Solves a feasibility model with automatic decision variable discovery and caller-provided configuration.
+     *
+     * @param model the model to solve
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link SolveConfig}
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, int timeLimitInSeconds, UnaryOperator<SolveConfig> configurer) {
         return solve(model, (IntExpression[]) null, timeLimitInSeconds, configurer);
@@ -257,6 +348,11 @@ public final class ModelingBlackBox {
 
     /**
      * Solves a feasibility model with default black-box settings.
+     *
+     * @param model the model to solve
+     * @param decisionVars explicit integer decision variables
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, IntExpression[] decisionVars, int timeLimitInSeconds) {
         return solve(model, decisionVars, timeLimitInSeconds, cfg -> cfg);
@@ -264,6 +360,12 @@ public final class ModelingBlackBox {
 
     /**
      * Solves a feasibility model with caller-provided configuration.
+     *
+     * @param model the model to solve
+     * @param decisionVars explicit integer decision variables, or {@code null} for automatic discovery
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link SolveConfig}
+     * @return the final search result
      */
     public static Result solve(ModelDispatcher model, IntExpression[] decisionVars, int timeLimitInSeconds,
                                UnaryOperator<SolveConfig> configurer) {
@@ -292,6 +394,11 @@ public final class ModelingBlackBox {
 
     /**
      * Solves an optimization model with automatic decision variable discovery and default black-box settings.
+     *
+     * @param model the model to optimize
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, Objective objective, int timeLimitInSeconds) {
         return optimize(model, null, objective, timeLimitInSeconds, cfg -> cfg);
@@ -299,6 +406,12 @@ public final class ModelingBlackBox {
 
     /**
      * Solves an optimization model with automatic decision variable discovery and caller-provided configuration.
+     *
+     * @param model the model to optimize
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link OptimizeConfig}
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, Objective objective, int timeLimitInSeconds,
                                   UnaryOperator<OptimizeConfig> configurer) {
@@ -307,6 +420,12 @@ public final class ModelingBlackBox {
 
     /**
      * Solves an optimization model with default black-box settings.
+     *
+     * @param model the model to optimize
+     * @param decisionVars explicit integer decision variables
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, IntExpression[] decisionVars, Objective objective, int timeLimitInSeconds) {
         return optimize(model, decisionVars, objective, timeLimitInSeconds, cfg -> cfg);
@@ -314,6 +433,13 @@ public final class ModelingBlackBox {
 
     /**
      * Solves an optimization model with caller-provided configuration.
+     *
+     * @param model the model to optimize
+     * @param decisionVars explicit integer decision variables, or {@code null} for automatic discovery
+     * @param objective the symbolic objective to minimize or maximize
+     * @param timeLimitInSeconds wall-clock timeout in seconds
+     * @param configurer customizer applied to the default {@link OptimizeConfig}
+     * @return the final search result
      */
     public static Result optimize(ModelDispatcher model, IntExpression[] decisionVars, Objective objective, int timeLimitInSeconds,
                                   UnaryOperator<OptimizeConfig> configurer) {

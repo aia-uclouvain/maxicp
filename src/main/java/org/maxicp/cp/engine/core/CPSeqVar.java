@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -14,6 +15,10 @@ import java.util.function.Predicate;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
 
+/**
+ * Sequence variable with optional visits managed by a {@link CPSolver},
+ * used for modeling routing and sequencing problems.
+ */
 public interface CPSeqVar extends CPVar, ConcreteSeqVar {
 
     /**

@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw;
@@ -22,8 +22,14 @@ import org.maxicp.search.SearchStatistics;
 import org.maxicp.util.io.InputReader;
 
 /**
- * Resource Constrained Project Scheduling Problem.
- * <a href="http://www.om-db.wi.tum.de/psplib/library.html">PSPLIB</a>.
+ * The Resource-Constrained Project Scheduling Problem (RCPSP).
+ *
+ * <p>Given a set of non-preemptive activities with fixed durations, precedence relations
+ * between activities, and a set of renewable resources with limited capacities, each
+ * activity consumes a given amount of each resource during its execution. The goal is
+ * to schedule all activities respecting both precedence and resource capacity constraints
+ * while minimizing the project makespan.
+ * See <a href="http://www.om-db.wi.tum.de/psplib/library.html">PSPLIB</a>.
  */
 public class RCPSP {
 

@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.modeling.xcsp3;
 
 import org.maxicp.ModelDispatcher;
@@ -36,10 +42,17 @@ import java.util.stream.IntStream;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * XCSP3 parser and model loader translating XCSP3 XML instances into MaxiCP modeling API models.
+ */
 public class XCSP3 extends XCallbacksDecomp {
 
     /**
-     * Runs BlackBoxSearch on the XCSP3 instance at {@code path}.
+     * Runs {@link BlackBoxSearch} on the XCSP3 instance at {@code path} and validates any solution found.
+     *
+     * @param path             the filesystem path to the XCSP3 XML instance
+     * @param timeoutInSeconds the search time limit in seconds
+     * @throws Exception if loading, solving, or checking the instance fails
      */
     public static void runWithBlackBox(String path, int timeoutInSeconds) throws Exception {
         try (XCSP3LoadedInstance instance = load(path)) {
@@ -68,12 +81,32 @@ public class XCSP3 extends XCallbacksDecomp {
         }
     }
 
+    /**
+     * Represents a loaded XCSP3 instance with its {@link ModelDispatcher}, decision variables,
+     * optional objective, and solution formatting helpers.
+     *
+     * @param md                the model dispatcher containing the loaded model
+     * @param decisionVars      the decision variable expressions in XCSP3 declaration order
+     * @param decisionVarIds    the XCSP3 variable identifiers corresponding to {@code decisionVars}
+     * @param solutionGenerator supplier formatting the current concrete assignment as an XCSP3 instantiation XML
+     * @param objective         the optimization objective, or {@code null} for CSP instances
+     * @param solutionFormatter function formatting a list of integer values as an XCSP3 instantiation XML
+     */
     public record XCSP3LoadedInstance(ModelDispatcher md, IntExpression[] decisionVars,
             String[] decisionVarIds,
             Supplier<String> solutionGenerator,
             Objective objective,
             Function<List<Integer>, String> solutionFormatter) implements AutoCloseable {
 
+        /**
+         * Creates a loaded XCSP3 instance using the default integer instantiation formatter.
+         *
+         * @param md                the model dispatcher containing the loaded model
+         * @param decisionVars      the decision variable expressions
+         * @param decisionVarIds    the XCSP3 variable identifiers
+         * @param solutionGenerator supplier formatting the current assignment
+         * @param objective         the optimization objective, or {@code null} for CSP instances
+         */
         public XCSP3LoadedInstance(ModelDispatcher md, IntExpression[] decisionVars,
                 String[] decisionVarIds,
                 Supplier<String> solutionGenerator,
@@ -82,10 +115,22 @@ public class XCSP3 extends XCallbacksDecomp {
                     vals -> buildInstantiation(decisionVarIds, vals));
         }
 
+        /**
+         * Formats the given list of decision variable values into an XCSP3 {@code <instantiation>} XML string.
+         *
+         * @param values the assigned values corresponding to {@link #decisionVarIds()}
+         * @return the formatted XCSP3 instantiation XML string
+         */
         public String formatSolution(List<Integer> values) {
             return solutionFormatter != null ? solutionFormatter.apply(values) : buildInstantiation(decisionVarIds, values);
         }
 
+        /**
+         * Formats the solution contained in a {@link ModelingBlackBox.Result} into an XCSP3 {@code <instantiation>} XML string.
+         *
+         * @param result the black-box search result containing a feasible solution
+         * @return the formatted XCSP3 instantiation XML string
+         */
         public String formatSolution(ModelingBlackBox.Result result) {
             List<Integer> values = result.values(decisionVars)
                     .orElseGet(() -> result.solution()
@@ -99,6 +144,13 @@ public class XCSP3 extends XCallbacksDecomp {
         }
     }
 
+    /**
+     * Loads and parses an XCSP3 XML instance file into a MaxiCP model.
+     *
+     * @param filename the path to the XCSP3 XML file
+     * @return the loaded XCSP3 instance
+     * @throws Exception if parsing or loading the file fails
+     */
     public static XCSP3LoadedInstance load(String filename) throws Exception {
         XCSP3 xcsp3 = new XCSP3();
         try {
@@ -134,6 +186,13 @@ public class XCSP3 extends XCallbacksDecomp {
                 formatter);
     }
 
+    /**
+     * Builds an XCSP3 {@code <instantiation>} XML string from variable identifiers and their integer values.
+     *
+     * @param varIds the variable identifiers
+     * @param values the corresponding assigned integer values
+     * @return the formatted XCSP3 instantiation XML string
+     */
     public static String buildInstantiation(String[] varIds, List<Integer> values) {
         if (varIds.length != values.size()) {
             throw new IllegalArgumentException("decision variable ids and values must have same size");
@@ -559,6 +618,7 @@ public class XCSP3 extends XCallbacksDecomp {
         md.add(Factory.or(lits));
     }
 
+    /** Cache mapping parsed XCSP3 AST nodes to their built MaxiCP integer expressions. */
     protected IdentityHashMap<XNode<?>, IntExpression> expr_cache = new IdentityHashMap<>();
 
     private <V extends IVar> IntExpression _recursiveIntentionBuilder(XNode<V> node) {

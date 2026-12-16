@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.darp;
@@ -30,7 +30,14 @@ import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
 import static org.maxicp.search.Searches.EMPTY;
 
 /**
- * Dial-A-Ride problem
+ * Model for the Dial-A-Ride Problem (DARP) using sequence variables.
+ *
+ * <p>The DARP consists in scheduling a fleet of vehicles to fulfill a set of transportation
+ * requests, where each request specifies a pickup location and a drop-off location.
+ * The objective is to minimize the total distance traveled while respecting vehicle capacity,
+ * customer time windows, maximum route duration, and user ride-time limits.
+ *
+ * @author Augustin Delecluse and Pierre Schaus
  */
 public class DARPSeqVar {
 

@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling.tsptw;
@@ -21,18 +21,23 @@ import java.util.Arrays;
 import static org.maxicp.modeling.Factory.*;
 
 /**
- * Traveling Salesman Problem with Time Windows (TSPTW) using a position-based routing model.
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a position-based routing model.
+ *
+ * <p>Given a set of cities with pairwise travel times and a time window {@code [earliest[i], latest[i]]}
+ * for each city {@code i}, find a tour starting and ending at the depot that visits every city
+ * exactly once within its time window (waiting is allowed upon early arrival) while minimizing
+ * the total travel distance.
  *
  * <p>Model:
  * <ul>
- *   <li>{@code x[i]} = node visited at position i in the tour</li>
- *   <li>{@code arrival[i]} = arrival time at position i</li>
- *   <li>{@link Factory#allDifferent} on x</li>
+ *   <li>{@code x[i]} = node visited at position {@code i} in the tour</li>
+ *   <li>{@code arrival[i]} = arrival time at position {@code i}</li>
+ *   <li>{@link Factory#allDifferent} on {@code x}</li>
  *   <li>Time windows enforced via element constraints on earliest/latest arrays</li>
  *   <li>Transition times via element constraints on the distance matrix</li>
  * </ul>
  *
- * <p>Instances from: https://lopez-ibanez.eu/tsptw-instances
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
  */
 public class TSPTW {
 

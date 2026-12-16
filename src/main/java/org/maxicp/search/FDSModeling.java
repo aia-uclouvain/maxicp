@@ -1,6 +1,7 @@
-                                                                                                                                            /*
+/*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -228,6 +229,8 @@ public class FDSModeling implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for integer expressions.
+     *
+     * @param intExpressions the integer decision expressions
      */
     public FDSModeling(IntExpression... intExpressions) {
         this(0.95, new IntervalVar[0], intExpressions);
@@ -235,20 +238,28 @@ public class FDSModeling implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for a 2D matrix of integer expressions.
+     *
+     * @param intExpressions the 2D array of integer decision expressions
      */
     public FDSModeling(IntExpression[][] intExpressions) {
         this(0.95, new IntervalVar[0], flatten(intExpressions));
     }
 
     /**
-     * Creates a Failure-Directed Search for integer expressions.
+     * Creates a Failure-Directed Search for integer expressions with a custom smoothing factor.
+     *
+     * @param alpha          the exponential smoothing factor in {@code (0, 1]}
+     * @param intExpressions the integer decision expressions
      */
     public FDSModeling(double alpha, IntExpression... intExpressions) {
         this(alpha, new IntervalVar[0], intExpressions);
     }
 
     /**
-     * Creates a Failure-Directed Search for a 2D matrix of integer expressions.
+     * Creates a Failure-Directed Search for a 2D matrix of integer expressions with a custom smoothing factor.
+     *
+     * @param alpha          the exponential smoothing factor in {@code (0, 1]}
+     * @param intExpressions the 2D array of integer decision expressions
      */
     public FDSModeling(double alpha, IntExpression[][] intExpressions) {
         this(alpha, new IntervalVar[0], flatten(intExpressions));
@@ -256,6 +267,9 @@ public class FDSModeling implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed interval and integer decisions.
+     *
+     * @param intervals      the interval decision variables
+     * @param intExpressions the integer decision expressions
      */
     public FDSModeling(IntervalVar[] intervals, IntExpression... intExpressions) {
         this(0.95, intervals, intExpressions);
@@ -263,13 +277,20 @@ public class FDSModeling implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed 2D interval and integer decisions.
+     *
+     * @param intervals      the 2D array of interval decision variables
+     * @param intExpressions the integer decision expressions
      */
     public FDSModeling(IntervalVar[][] intervals, IntExpression... intExpressions) {
         this(0.95, flatten(intervals), intExpressions);
     }
 
     /**
-     * Creates a Failure-Directed Search for mixed 2D interval and integer decisions.
+     * Creates a Failure-Directed Search for mixed 2D interval and integer decisions with a custom smoothing factor.
+     *
+     * @param alpha          the exponential smoothing factor in {@code (0, 1]}
+     * @param intervals      the 2D array of interval decision variables
+     * @param intExpressions the integer decision expressions
      */
     public FDSModeling(double alpha, IntervalVar[][] intervals, IntExpression... intExpressions) {
         this(alpha, flatten(intervals), intExpressions);
@@ -295,6 +316,10 @@ public class FDSModeling implements Supplier<Runnable[]> {
 
     /**
      * Creates a Failure-Directed Search for mixed interval and integer decisions.
+     *
+     * @param alpha          the exponential smoothing factor in {@code (0, 1]}
+     * @param intervals      the interval decision variables
+     * @param intExpressions the integer decision expressions
      */
     @SuppressWarnings("unchecked")
     public FDSModeling(double alpha, IntervalVar[] intervals, IntExpression... intExpressions) {

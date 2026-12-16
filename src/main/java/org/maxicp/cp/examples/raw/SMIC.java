@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw;
@@ -21,15 +21,16 @@ import static org.maxicp.cp.CPFactory.*;
 
 /**
  * A Single Machine with Inventory Constraints (SMIC) problem consists
- * of scheduling a set of J of n jobs split into in two:
- * - the loading jobs J+ and
- * - the unloading jobs J-.
- * Each job has a release date, a processing time and an inventory modification
- * delta with
- * delta > 0 for loading job and delta < 0 for unloading job.
+ * of scheduling a set J of n jobs split into two subsets:
+ * <ul>
+ *   <li>the loading jobs J+, and</li>
+ *   <li>the unloading jobs J-.</li>
+ * </ul>
+ * Each job has a release date, a processing time, and an inventory modification
+ * delta with {@code delta > 0} for loading jobs and {@code delta < 0} for unloading jobs.
  * An initial inventory and the capacity of the inventory storage are given.
- * The aim is to sequence the jobs such that the makespan is minimized
- * while the inventory is range between 0 and the capacity of the inventory.
+ * The aim is to sequence the jobs on a single machine without overlap so that the makespan
+ * is minimized while keeping the inventory level between 0 and the storage capacity at all times.
  */
 public class SMIC {
 

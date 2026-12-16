@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.tsptw;
@@ -21,27 +21,32 @@ import static org.maxicp.cp.CPFactory.*;
 import static org.maxicp.search.Searches.*;
 
 /**
- * Traveling Salesman Problem with Time Windows (TSPTW) using a successor-based routing model.
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a successor-based routing model.
+ *
+ * <p>Given a set of cities with pairwise travel times and a time window {@code [earliest[i], latest[i]]}
+ * for each city {@code i}, find a tour starting and ending at the depot that visits every city
+ * exactly once within its time window (waiting is allowed upon early arrival) while minimizing
+ * the total travel distance.
  *
  * <p>Model:
  * <ul>
- *   <li>{@code succ[i]} = successor of node i in the tour</li>
- *   <li>{@link org.maxicp.cp.engine.constraints.Circuit} on succ</li>
- *   <li>{@code arrive[i]} = arrival time at node i, propagated forward via successor: {@code arrive[succ[i]] >= arrive[i] + dist[i][succ[i]]}</li>
+ *   <li>{@code succ[i]} = successor of node {@code i} in the tour</li>
+ *   <li>{@link org.maxicp.cp.engine.constraints.Circuit} on {@code succ}</li>
+ *   <li>{@code arrive[i]} = arrival time at node {@code i}, propagated forward via successor: {@code arrive[succ[i]] >= arrive[i] + dist[i][succ[i]]}</li>
  *   <li>{@link CostAllDifferentDC} as a redundant filtering for the total distance</li>
  * </ul>
  *
- * <p>The depot is duplicated at the end of the instance (node n-1).
- * The tour starts at node 0 and ends at node n-1, so {@code succ[n-1] = 0} closes the circuit.
- * The arrival time at node 0 is fixed to 0.
+ * <p>The depot is duplicated at the end of the instance (node {@code n - 1}).
+ * The tour starts at node {@code 0} and ends at node {@code n - 1}, so {@code succ[n - 1] = 0} closes the circuit.
+ * The arrival time at node {@code 0} is fixed to {@code 0}.
  *
- * <p>Time window constraints: for each node i,
+ * <p>Time window constraints: for each node {@code i},
  * {@code earliest[i] <= arrive[i] <= latest[i]} and
  * {@code arrive[succ[i]] >= arrive[i] + dist[i][succ[i]]}.
  * The latter uses the row {@code dist[i]} directly via an element constraint,
  * avoiding the need to extract columns from the distance matrix.
  *
- * <p>Instances from: https://lopez-ibanez.eu/tsptw-instances
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
  */
 public class TSPTWSuccessor {
 

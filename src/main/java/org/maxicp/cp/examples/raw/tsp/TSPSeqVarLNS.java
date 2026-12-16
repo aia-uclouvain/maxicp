@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.tsp;
@@ -30,8 +30,14 @@ import static org.maxicp.cp.CPFactory.*;
 import static org.maxicp.search.Searches.*;
 
 /**
- * Traveling salesman problem.
- * <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
+ * The Traveling Salesman Problem (TSP) modeled with a sequence variable ({@link CPSeqVar})
+ * and solved using Large Neighborhood Search (LNS).
+ *
+ * <p>Given a set of cities and the pairwise travel distances between them, find the shortest
+ * Hamiltonian cycle visiting every city exactly once and returning to the starting city.
+ * Demonstrates iteratively relaxing random subsets of cities from the incumbent tour via
+ * {@link RelaxedSequence} and re-optimizing the relaxed subproblem.
+ * See <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
  */
 public class TSPSeqVarLNS {
 

@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.search;
@@ -21,6 +22,11 @@ public class DFSearch extends RunnableSearchMethod {
     private static final DFSListener EMPTY_LISTENER = new DFSListener(){};
     private DFSListener dfsListener = EMPTY_LISTENER;
 
+    /**
+     * Sets the listener notified of search tree events (branches, solutions, failures, state changes).
+     *
+     * @param listener the DFS listener to install
+     */
     public void setDFSListener(DFSListener listener) {
         this.dfsListener = listener;
     }
@@ -51,9 +57,22 @@ public class DFSearch extends RunnableSearchMethod {
 
     private int currNodeId = -1;
 
+    /**
+     * Creates a depth-first search backed by the given state manager and branching strategy.
+     *
+     * @param sm        the state manager used for backtracking
+     * @param branching the branching supplier producing alternative actions at each node
+     */
     public DFSearch(StateManager sm, Supplier<Runnable[]> branching) {
         super(sm, branching);
     }
+
+    /**
+     * Creates a depth-first search from a model proxy and branching strategy.
+     *
+     * @param modelProxy the model proxy providing the concrete model's state manager
+     * @param branching  the branching supplier producing alternative actions at each node
+     */
     public DFSearch(ModelProxy modelProxy, Supplier<Runnable[]> branching) { super(modelProxy.getConcreteModel().getStateManager(), branching); }
 
     // solution to DFS with explicit stack
@@ -113,6 +132,12 @@ public class DFSearch extends RunnableSearchMethod {
     }
 
 
+    /**
+     * Starts the search while notifying the given {@link DFSListener}.
+     *
+     * @param dfsListener the listener to record or observe DFS events
+     * @return the search statistics
+     */
     public SearchStatistics solve(DFSListener dfsListener) {
         dfsListener.clear();
         setDFSListener(dfsListener);
@@ -121,6 +146,13 @@ public class DFSearch extends RunnableSearchMethod {
         return stats;
     }
 
+    /**
+     * Optimizes the given objective while notifying the given {@link DFSListener}.
+     *
+     * @param obj         the objective to optimize
+     * @param dfsListener the listener to record or observe DFS events
+     * @return the search statistics
+     */
     public SearchStatistics optimize(Objective obj, DFSListener dfsListener) {
         dfsListener.clear();
         setDFSListener(dfsListener);
@@ -129,6 +161,15 @@ public class DFSearch extends RunnableSearchMethod {
         return stats;
     }
 
+    /**
+     * Optimizes the given objective subject to an initial closure, stopping predicate, and {@link DFSListener}.
+     *
+     * @param objToTighten the objective to optimize
+     * @param dfsListener  the listener to record or observe DFS events
+     * @param limit        stopping predicate evaluated during search
+     * @param subjectTo    closure executed before starting the search
+     * @return the search statistics
+     */
     public SearchStatistics optimizeSubjectTo(Objective objToTighten, DFSListener dfsListener, Predicate<SearchStatistics> limit, Runnable subjectTo) {
         dfsListener.clear();
         setDFSListener(dfsListener);

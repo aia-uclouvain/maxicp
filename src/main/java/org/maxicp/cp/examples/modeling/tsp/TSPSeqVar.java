@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.modeling.tsp;
 
 import org.maxicp.ModelDispatcher;
@@ -16,6 +22,15 @@ import java.util.List;
 
 import static org.maxicp.modeling.Factory.*;
 
+/**
+ * The Traveling Salesman Problem (TSP) modeled with a sequence variable ({@link SeqVar}).
+ *
+ * <p>Given a set of cities and the pairwise travel distances between them, find the shortest
+ * Hamiltonian cycle visiting every city exactly once and returning to the starting city.
+ * The starting city is duplicated as the route end node, all cities are required in the
+ * sequence, and a {@code distance} constraint links the route to the total distance objective.
+ * See <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
+ */
 public class TSPSeqVar {
 
     public static void main(String[] args) {

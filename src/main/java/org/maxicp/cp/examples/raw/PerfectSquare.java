@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.raw;
 
 import org.maxicp.cp.CPFactory;
@@ -15,6 +21,16 @@ import java.util.function.Supplier;
 
 import static org.maxicp.search.Searches.*;
 
+/**
+ * The Perfect Square Placement Problem.
+ *
+ * <p>Given a large square of fixed side length and a set of smaller squares whose areas
+ * sum exactly to the area of the large square, the goal is to place every smaller square
+ * inside the large square without overlap so that the large square is completely tiled.
+ *
+ * <p>Modeled using interval variables along the X and Y axes, cumulative functions to
+ * enforce full coverage at every coordinate, and pairwise non-overlap constraints.
+ */
 public class PerfectSquare {
 
     public static void main(String[] args) {

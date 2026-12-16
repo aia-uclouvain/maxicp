@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.magicsquare;
@@ -21,18 +21,19 @@ import java.util.Random;
 import static org.maxicp.cp.CPFactory.*;
 
 /**
- * The Magic Square problem.
- * <a href="http://csplib.org/Problems/prob019/">CSPLib</a>.
+ * The Magic Square Problem solved with Variable Objective Large Neighborhood Search (VOLNS).
  *
- * We solve the magic-square problem using LNS.
- * The magic-square problem is a ure feasibility problem but
- * we turn it into a minimization problem by adding a violation
- * for each sum row constraint measuring the gap from the target sum.
+ * <p>The Magic Square problem asks to fill an {@code n x n} grid with distinct integers
+ * from {@code 1} to {@code n^2} such that every row, every column, and both main diagonals
+ * sum to {@code n * (n^2 + 1) / 2}.
+ * See <a href="http://csplib.org/Problems/prob019/">CSPLib prob019</a>.
  *
- * We follow the approach described in the paper:
- * Variable Objective Large Neighborhood Search:
- * A practical approach to solve over-constrained problems (ICTAI 2013, Pierre Schaus)
- *
+ * <p>Although Magic Square is a pure feasibility problem, this example turns it into a
+ * minimization problem by introducing violation variables measuring the gap of each row,
+ * column, and diagonal sum from the magic target, and iteratively reduces the violation
+ * using LNS as described in:
+ * Pierre Schaus (ICTAI 2013), <i>Variable Objective Large Neighborhood Search:
+ * A practical approach to solve over-constrained problems</i>.
  */
 public class MagicSquareVOLNS {
 

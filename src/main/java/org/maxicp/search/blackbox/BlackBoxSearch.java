@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.search.blackbox;
 
 import org.maxicp.ModelDispatcher;
@@ -52,7 +58,14 @@ import java.util.function.Supplier;
  */
 public class BlackBoxSearch implements SearchMethod {
 
-    /** Snapshot of an {@link IntervalVar} in an incumbent solution. */
+    /**
+     * Snapshot of an {@link IntervalVar} in an incumbent solution.
+     *
+     * @param present whether the interval is present in the incumbent solution
+     * @param start start time of the interval
+     * @param length duration/length of the interval
+     * @param end end time of the interval
+     */
     public record IntervalSnapshot(boolean present, int start, int length, int end) {
     }
 
@@ -84,8 +97,17 @@ public class BlackBoxSearch implements SearchMethod {
         TRACE
     }
 
-    /** Configuration for restart-based feasibility phase. */
+    /**
+     * Configuration for restart-based feasibility phase.
+     *
+     * @param baseFailureLimit base failure cutoff used for Luby restarts (must be {@code > 0})
+     * @param randomSwapProbability probability in {@code [0, 1]} of swapping branch order
+     * @param randomSeed random seed for randomized branching decisions
+     */
     public record RestartPhaseOptions(int baseFailureLimit, double randomSwapProbability, long randomSeed) {
+        /**
+         * Validates the restart phase parameters.
+         */
         public RestartPhaseOptions {
             if (baseFailureLimit <= 0)
                 throw new IllegalArgumentException("baseFailureLimit must be > 0");
@@ -93,14 +115,30 @@ public class BlackBoxSearch implements SearchMethod {
                 throw new IllegalArgumentException("randomSwapProbability must be in [0,1]");
         }
 
+        /**
+         * Returns the default restart-phase options.
+         *
+         * @return default {@link RestartPhaseOptions}
+         */
         public static RestartPhaseOptions defaults() {
             return new RestartPhaseOptions(32, 0.50, 42L);
         }
     }
 
-    /** Configuration for LNS improvement phase. */
+    /**
+     * Configuration for LNS improvement phase.
+     *
+     * @param failureLimitPerRestart maximum failures per LNS restart (must be {@code > 0})
+     * @param freezeRatePercent percentage of variables to freeze in {@code [0, 100]}
+     * @param randomSwapProbability probability in {@code [0, 1]} of swapping branch order
+     * @param randomSeed random seed for neighborhood selection and branching
+     * @param fragmentSelectionStrategy strategy used to select frozen variables
+     */
     public record LnsPhaseOptions(int failureLimitPerRestart, int freezeRatePercent, double randomSwapProbability,
             long randomSeed, FragmentSelectionStrategy fragmentSelectionStrategy) {
+        /**
+         * Validates the LNS phase parameters.
+         */
         public LnsPhaseOptions {
             if (failureLimitPerRestart <= 0)
                 throw new IllegalArgumentException("failureLimitPerRestart must be > 0");
@@ -112,24 +150,50 @@ public class BlackBoxSearch implements SearchMethod {
                 throw new IllegalArgumentException("fragmentSelectionStrategy must not be null");
         }
 
+        /**
+         * Creates LNS phase options using the {@link FragmentSelectionStrategy#IMPACT_GUIDED} strategy.
+         *
+         * @param failureLimitPerRestart maximum failures per LNS restart (must be {@code > 0})
+         * @param freezeRatePercent percentage of variables to freeze in {@code [0, 100]}
+         * @param randomSwapProbability probability in {@code [0, 1]} of swapping branch order
+         * @param randomSeed random seed for neighborhood selection and branching
+         */
         public LnsPhaseOptions(int failureLimitPerRestart, int freezeRatePercent, double randomSwapProbability,
                 long randomSeed) {
             this(failureLimitPerRestart, freezeRatePercent, randomSwapProbability,
                     randomSeed, FragmentSelectionStrategy.IMPACT_GUIDED);
         }
 
+        /**
+         * Returns the default LNS phase options.
+         *
+         * @return default {@link LnsPhaseOptions}
+         */
         public static LnsPhaseOptions defaults() {
             return new LnsPhaseOptions(100, 95, 0.20, 43L, FragmentSelectionStrategy.GROUP_COHERENT);
         }
     }
 
-    /** Configuration for exhaustive DFS/FDS phase. */
+    /**
+     * Configuration for exhaustive DFS/FDS phase.
+     *
+     * @param randomSwapProbability probability in {@code [0, 1]} of swapping branch order
+     * @param randomSeed random seed for tie-breaking or randomized swaps
+     */
     public record ExhaustivePhaseOptions(double randomSwapProbability, long randomSeed) {
+        /**
+         * Validates the exhaustive phase parameters.
+         */
         public ExhaustivePhaseOptions {
             if (randomSwapProbability < 0.0 || randomSwapProbability > 1.0)
                 throw new IllegalArgumentException("randomSwapProbability must be in [0,1]");
         }
 
+        /**
+         * Returns the default exhaustive-phase options.
+         *
+         * @return default {@link ExhaustivePhaseOptions}
+         */
         public static ExhaustivePhaseOptions defaults() {
             return new ExhaustivePhaseOptions(0, 44L);
         }
@@ -181,6 +245,10 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search on explicit integer decision variables with an objective.
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param vars explicit integer decision variables
+     * @param objective optional symbolic objective (may be {@code null} for feasibility)
      */
     public BlackBoxSearch(ModelDispatcher model, List<IntExpression> vars, Objective objective) {
         this(model, vars, DecisionVarCollector.collectIntervals(model), objective, false);
@@ -201,6 +269,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search with automatic decision-variable and interval-variable inference.
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param objective optional symbolic objective (may be {@code null} for feasibility)
      */
     public BlackBoxSearch(ModelDispatcher model, Objective objective) {
         this(
@@ -213,6 +284,10 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search on an array of integer decision variables with an objective.
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param vars explicit integer decision variables
+     * @param objective optional symbolic objective (may be {@code null} for feasibility)
      */
     public BlackBoxSearch(ModelDispatcher model, IntExpression[] vars, Objective objective) {
         this(model, Arrays.asList(vars), List.of(), objective, false);
@@ -220,6 +295,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search on an array of integer decision variables without objective (feasibility).
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param vars explicit integer decision variables
      */
     public BlackBoxSearch(ModelDispatcher model, IntExpression[] vars) {
         this(model, Arrays.asList(vars), List.of(), null, false);
@@ -227,6 +305,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search on an array of scheduling interval variables.
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param intervals scheduling interval variables to branch on
      */
     public BlackBoxSearch(ModelDispatcher model, IntervalVar... intervals) {
         this(model, DecisionVarCollector.collectAllIntVars(model, null), Arrays.asList(intervals), null, true);
@@ -234,6 +315,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search on a 2D matrix of scheduling interval variables.
+     *
+     * @param model the model dispatcher hosting the problem
+     * @param intervals 2D array of scheduling interval variables to branch on
      */
     public BlackBoxSearch(ModelDispatcher model, IntervalVar[][] intervals) {
         this(
@@ -246,12 +330,19 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Creates a black-box search with automatic decision-variable and interval-variable inference.
+     *
+     * @param model the model dispatcher hosting the problem
      */
     public BlackBoxSearch(ModelDispatcher model) {
         this(model, (Objective) null);
     }
 
-    /** Sets logging verbosity for this search. */
+    /**
+     * Sets logging verbosity for this search.
+     *
+     * @param verbosity desired logging verbosity (defaults to {@link Verbosity#QUIET} when {@code null})
+     * @return this search instance
+     */
     public BlackBoxSearch withVerbosity(Verbosity verbosity) {
         this.verbosity = verbosity == null ? Verbosity.QUIET : verbosity;
         return this;
@@ -259,6 +350,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Registers a callback invoked whenever a new feasible or improving incumbent is recorded.
+     *
+     * @param listener callback receiving the incumbent values and current objective value (may be {@code null})
+     * @return this search instance
      */
     public BlackBoxSearch onIncumbent(BiConsumer<List<Integer>, Integer> listener) {
         this.incumbentListener = listener;
@@ -546,6 +640,12 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Registers one executable phase in the black-box plan.
+     *
+     * @param name human-readable phase name
+     * @param search runnable search executed during this phase
+     * @param timeShare fraction of total time budget in {@code [0, 1]} (non-positive shares are ignored)
+     * @param requiresFeasible whether this phase is skipped if no incumbent solution exists yet
+     * @return this search instance
      */
     public BlackBoxSearch addPhase(String name, RunnableSearch search, double timeShare, boolean requiresFeasible) {
         if (timeShare <= 0.0) {
@@ -556,7 +656,9 @@ public class BlackBoxSearch implements SearchMethod {
     }
 
     /**
-     * Builds the built-in default plan.
+     * Builds the built-in default phase plan suited to the model's variables and objective.
+     *
+     * @return this search instance
      */
     public BlackBoxSearch withDefaultPhasePlan() {
         phases.clear();
@@ -609,6 +711,15 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Configures the optimization phase plan explicitly.
+     *
+     * @param restart restart-phase options
+     * @param lns LNS phase options
+     * @param exhaustive exhaustive-phase options
+     * @param initialExhaustiveShare time share for the initial exhaustive phase
+     * @param restartShare time share for the restart phase
+     * @param lnsShare time share for the LNS phase
+     * @param exhaustiveShare time share for the final exhaustive phase
+     * @return this search instance
      */
     public BlackBoxSearch withOptimizationPlan(RestartPhaseOptions restart,
             LnsPhaseOptions lns,
@@ -644,6 +755,13 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Configures the feasibility phase plan explicitly.
+     *
+     * @param restart restart-phase options
+     * @param exhaustive exhaustive-phase options
+     * @param initialExhaustiveShare time share for the initial exhaustive phase
+     * @param restartShare time share for the restart phase
+     * @param exhaustiveShare time share for the final exhaustive phase
+     * @return this search instance
      */
     public BlackBoxSearch withFeasibilityPlan(RestartPhaseOptions restart,
             ExhaustivePhaseOptions exhaustive,
@@ -910,6 +1028,10 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Optimizes the given low-level objective within the specified time limit (in seconds).
+     *
+     * @param obj low-level objective to optimize
+     * @param timeLimitInSeconds timeout in seconds
+     * @return aggregated search statistics
      */
     public SearchStatistics optimize(org.maxicp.search.Objective obj, int timeLimitInSeconds) {
         long budgetMillis = Math.max(1L, timeLimitInSeconds) * 1000L;
@@ -1036,23 +1158,38 @@ public class BlackBoxSearch implements SearchMethod {
         return liveStats;
     }
 
-    /** Returns the overall status of the most recent search run. */
+    /**
+     * Returns the overall status of the most recent search run.
+     *
+     * @return the latest {@link SearchStatus}
+     */
     public SearchStatus status() {
         return lastStatus;
     }
 
-    /** Returns the best incumbent solution found so far, if any. */
+    /**
+     * Returns the best incumbent solution found so far, if any.
+     *
+     * @return an unmodifiable copy of the incumbent decision variable values, or empty if none found
+     */
     public Optional<List<Integer>> bestSolution() {
         return bestSolution.map(List::copyOf);
     }
 
-    /** Returns the best incumbent interval snapshots found so far, if any. */
+    /**
+     * Returns the best incumbent interval snapshots found so far, if any.
+     *
+     * @return an unmodifiable list of {@link IntervalSnapshot} instances, or empty if none recorded
+     */
     public Optional<List<IntervalSnapshot>> bestIntervalSolution() {
         return bestIntervalSolution;
     }
 
     /**
      * Returns the value of {@code var} in the best incumbent solution found so far, if available.
+     *
+     * @param var the expression to look up
+     * @return the incumbent value of {@code var}, or empty if unavailable
      */
     public Optional<Integer> bestValue(IntExpression var) {
         Integer v = bestVarValues.get(var);
@@ -1067,6 +1204,9 @@ public class BlackBoxSearch implements SearchMethod {
 
     /**
      * Returns the values of the given expressions in the best incumbent solution found so far.
+     *
+     * @param targetVars the expressions to look up
+     * @return an unmodifiable list of incumbent values, or empty if any expression is unavailable
      */
     public Optional<List<Integer>> bestValues(IntExpression... targetVars) {
         if (bestSolution.isEmpty() && bestIntervalSolution.isEmpty()) {
@@ -1086,17 +1226,29 @@ public class BlackBoxSearch implements SearchMethod {
         return Optional.of(Collections.unmodifiableList(out));
     }
 
-    /** Returns an unmodifiable view of the recorded variable values in the best solution. */
+    /**
+     * Returns an unmodifiable view of the recorded variable values in the best solution.
+     *
+     * @return mapping of expressions to their incumbent values
+     */
     public Map<IntExpression, Integer> bestVarValuesMap() {
         return Collections.unmodifiableMap(bestVarValues);
     }
 
-    /** Returns the incumbent objective value, if any. */
+    /**
+     * Returns the incumbent objective value, if any.
+     *
+     * @return the best objective value found so far, or empty if none recorded
+     */
     public Optional<Integer> bestObjectiveValue() {
         return bestObjectiveValue;
     }
 
-    /** Returns phase names that were actually executed (in execution order). */
+    /**
+     * Returns phase names that were actually executed (in execution order).
+     *
+     * @return an unmodifiable list of executed phase names
+     */
     public List<String> executedPhases() {
         return List.copyOf(executedPhaseNames);
     }
@@ -1109,6 +1261,11 @@ public class BlackBoxSearch implements SearchMethod {
         return evaluateObjective(objective);
     }
 
+    /**
+     * Updates the incumbent objective value if {@code objectiveValue} improves on the current best.
+     *
+     * @param objectiveValue candidate objective value (ignored if {@code null})
+     */
     public void updateObjective(Integer objectiveValue) {
         if (objectiveValue == null) {
             return;
@@ -1204,6 +1361,11 @@ public class BlackBoxSearch implements SearchMethod {
         return current;
     }
 
+    /**
+     * Records a new incumbent solution, notifies all configured phases, and triggers the incumbent listener.
+     *
+     * @param solution list of integer values corresponding to the decision variables
+     */
     public void updateSolution(List<Integer> solution) {
         boolean first = bestSolution.isEmpty();
         solutionCount++;
@@ -1265,6 +1427,11 @@ public class BlackBoxSearch implements SearchMethod {
         return " (first vars=" + solution.subList(0, maxLen) + (solution.size() > maxLen ? ", ..." : "") + ")";
     }
 
+    /**
+     * Returns the runnable searches associated with all configured phases, in phase order.
+     *
+     * @return list of configured {@link RunnableSearch} instances
+     */
     public List<RunnableSearch> getRunnableSearches() {
         return phases.stream().map(p -> p.search).toList();
     }

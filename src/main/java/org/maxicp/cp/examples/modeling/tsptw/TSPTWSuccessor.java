@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling.tsptw;
@@ -21,16 +21,21 @@ import java.util.Arrays;
 import static org.maxicp.modeling.Factory.*;
 
 /**
- * Traveling Salesman Problem with Time Windows (TSPTW) using a successor-based routing model.
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a successor-based routing model.
+ *
+ * <p>Given a set of cities with pairwise travel times and a time window {@code [earliest[i], latest[i]]}
+ * for each city {@code i}, find a tour starting and ending at the depot that visits every city
+ * exactly once within its time window (waiting is allowed upon early arrival) while minimizing
+ * the total travel distance.
  *
  * <p>Model:
  * <ul>
- *   <li>{@code succ[i]} = successor of node i in the tour</li>
- *   <li>{@link Factory#circuit} on succ</li>
- *   <li>{@code arrive[i]} = arrival time at node i, propagated forward: {@code arrive[succ[i]] >= arrive[i] + dist[i][succ[i]]}</li>
+ *   <li>{@code succ[i]} = successor of node {@code i} in the tour</li>
+ *   <li>{@link Factory#circuit} on {@code succ}</li>
+ *   <li>{@code arrive[i]} = arrival time at node {@code i}, propagated forward: {@code arrive[succ[i]] >= arrive[i] + dist[i][succ[i]]}</li>
  * </ul>
  *
- * <p>Instances from: https://lopez-ibanez.eu/tsptw-instances
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
  */
 public class TSPTWSuccessor {
 

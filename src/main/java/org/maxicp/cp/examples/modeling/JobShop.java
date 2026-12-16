@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.modeling;
 
 import org.maxicp.ModelDispatcher;
@@ -15,8 +21,14 @@ import static org.maxicp.modeling.Factory.*;
 import static org.maxicp.search.Searches.*;
 
 /**
- * The JobShop Problem.
- * <a href="https://en.wikipedia.org/wiki/Job_shop_scheduling">Wikipedia.</a>
+ * The Job-Shop Scheduling Problem (JSP).
+ *
+ * <p>Given a set of jobs and a set of machines, each job consists of a sequence of
+ * operations that must be executed in a fixed order, where each operation has a known
+ * duration and requires a specific machine. Each machine can process at most one
+ * operation at a time (no preemption). The objective is to schedule all operations
+ * so as to minimize the makespan (the completion time of the last operation).
+ * See <a href="https://en.wikipedia.org/wiki/Job_shop_scheduling">Wikipedia</a>.
  *
  * @author Pierre Schaus
  */

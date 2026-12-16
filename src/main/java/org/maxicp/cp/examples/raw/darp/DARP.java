@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.darp;
@@ -21,7 +21,14 @@ import static org.maxicp.cp.CPFactory.*;
 import static org.maxicp.search.Searches.firstFailBinary;
 
 /**
- * DARP
+ * The single-vehicle Dial-A-Ride Problem (DARP) modeled with successor/predecessor variables.
+ *
+ * <p>A vehicle with limited passenger capacity starts at a depot and must fulfill a set of
+ * transportation requests, each specifying a pickup location, a drop-off location, and a
+ * delivery deadline. Each request must be picked up before it is dropped off, the vehicle
+ * occupancy must never exceed its capacity, and all deliveries must occur before their
+ * respective deadlines.
+ *
  * @author Pierre Schaus
  */
 public class DARP {

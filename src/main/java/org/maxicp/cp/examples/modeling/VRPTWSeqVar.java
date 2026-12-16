@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.modeling;
 
 import org.maxicp.ModelDispatcher;
@@ -17,6 +23,14 @@ import java.util.stream.IntStream;
 
 import static org.maxicp.modeling.Factory.*;
 
+/**
+ * The Vehicle Routing Problem with Time Windows (VRPTW) modeled with sequence variables.
+ *
+ * <p>A fleet of vehicles starting and ending at a shared depot must visit every customer
+ * exactly once within the customer's time window {@code [earliest, latest]}.
+ * Travel between locations incurs known transition times. The objective is to minimize
+ * the total distance traveled across all vehicles.
+ */
 public class VRPTWSeqVar {
 
     public static void main(String[] args) {

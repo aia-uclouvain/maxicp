@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.modeling.tsp;
 
 import org.maxicp.ModelDispatcher;
@@ -18,6 +24,15 @@ import java.util.stream.IntStream;
 import static org.maxicp.modeling.Factory.*;
 import static org.maxicp.search.Searches.*;
 
+/**
+ * The Traveling Salesman Problem (TSP) solved with Bound-Impact Value Selection (BIVS).
+ *
+ * <p>Given a set of cities and the pairwise travel distances between them, find the shortest
+ * Hamiltonian cycle visiting every city exactly once and returning to the starting city.
+ * Modeled with successor variables and a {@code circuit} constraint, and solved with a
+ * minimum-domain variable selector paired with a bound-impact value selector on total distance.
+ * See <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
+ */
 public class TSPBoundImpact {
 
     public static void main(String[] args) {

@@ -4,7 +4,7 @@
 Architecture Overview
 *****************************
 
-MaxiCP is implemented in Java (version 17+) and consists of approximately 40,000 lines of code.
+MaxiCP is implemented in Java (version 21+) and consists of approximately 40,000 lines of code.
 Its architecture is organized into several coherent packages:
 
 .. list-table::
@@ -16,15 +16,15 @@ Its architecture is organized into several coherent packages:
    * - ``org.maxicp.state``
      - State management primitives and data structures for backtracking (trailing).
    * - ``org.maxicp.cp.engine.core``
-     - Core CP engine: solver (``MaxiCP``), variable implementations (``CPIntVar``, ``CPBoolVar``, ``CPSeqVar``, ``CPIntervalVar``), domains, and the priority-based propagation queue.
+     - Core CP engine: solver (``MaxiCP``), variable implementations (``CPIntVar``, ``CPBoolVar``, ``CPSeqVar``, ``CPIntervalVar``, ``CPSetVar``), domains, and the priority-based propagation queue.
    * - ``org.maxicp.cp.engine.constraints``
      - Constraint implementations, organized into sub-packages for specific computation domains.
    * - ``org.maxicp.modeling``
-     - Symbolic modeling layer: symbolic variables (``IntVar``, ``SeqVar``, ``IntervalVar``), the ``Factory`` with constraint creation methods, and the symbolic model representation.
+     - Symbolic modeling layer: symbolic variables (``IntVar``, ``SeqVar``, ``IntervalVar``), the ``Factory`` with constraint creation methods, the symbolic model representation, and the XCSP3 parser/solver (``org.maxicp.modeling.xcsp3``).
    * - ``org.maxicp.cp.modeling``
      - Bridge between the symbolic and concrete CP layers. ``ConcreteCPModel`` instantiates symbolic constraints into the CP engine.
    * - ``org.maxicp.search``
-     - Search strategies: ``DFSearch``, ``ConcurrentDFSearch``, ``BestFirstSearch``, and a rich library of variable and value selection heuristics (``Searches``).
+     - Search strategies under ``SearchMethod``: ``DFSearch``, ``ConcurrentDFSearch``, ``BestFirstSearch``, a rich library of variable and value selection heuristics (``Searches``), and automatic multi-phase black-box search (``org.maxicp.search.blackbox.BlackBoxSearch``).
 
 Browse the full source on GitHub:
 `src/main/java/org/maxicp <https://github.com/aia-uclouvain/maxicp/tree/main/src/main/java/org/maxicp>`__

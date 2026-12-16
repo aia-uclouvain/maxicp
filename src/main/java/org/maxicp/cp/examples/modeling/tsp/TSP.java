@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling.tsp;
@@ -21,6 +21,15 @@ import java.util.stream.IntStream;
 import static org.maxicp.modeling.Factory.*;
 import static org.maxicp.search.Searches.firstFailBinary;
 
+/**
+ * The Traveling Salesman Problem (TSP) using a successor-based routing model.
+ *
+ * <p>Given a set of cities and the pairwise travel distances between them, find the shortest
+ * Hamiltonian cycle visiting every city exactly once and returning to the starting city.
+ * Modeled with successor variables, a {@code circuit} constraint, element constraints for
+ * transition costs, and first-fail binary search.
+ * See <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia</a>.
+ */
 public class TSP {
 
     public static void main(String[] args) {

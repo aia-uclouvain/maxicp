@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.raw;
 
 import org.maxicp.cp.CPFactory;
@@ -21,10 +27,17 @@ import static org.maxicp.modeling.Factory.*;
 
 
 /**
- * The Inventory Scheduling Problem was introduced in the paper:
- * Minimizing makespan on a single machine with release dates and inventory constraints
- * Morteza Davari, Mohammad Ranjbar, Patrick De Causmaecker, Roel Leus
- * European Journal of Operational Research 2020
+ * The Single-Machine Inventory Scheduling Problem.
+ *
+ * <p>A set of non-preemptive jobs must be scheduled on a single machine without overlap.
+ * Each job has a release date, a processing time, and either adds to or withdraws a given
+ * amount from a shared inventory reservoir when it starts. Starting from a given initial
+ * inventory, the goal is to minimize the makespan while keeping the inventory level within
+ * {@code [0, capaInventory]} at all times.
+ *
+ * <p>Introduced in: Davari, M., Ranjbar, M., De Causmaecker, P., &amp; Leus, R. (2020).
+ * Minimizing makespan on a single machine with release dates and inventory constraints.
+ * European Journal of Operational Research.
  *
  * @author Roger Kameugne, Pierre Schaus
  */

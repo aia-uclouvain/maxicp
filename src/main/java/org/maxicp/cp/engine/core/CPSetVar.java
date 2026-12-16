@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.engine.core;
@@ -130,6 +131,11 @@ public interface CPSetVar extends CPVar, ConcreteVar {
      */
     int fillExcluded(int[] dest);
 
+    /**
+     * Returns the total size of the universe of elements for this set variable.
+     *
+     * @return the number of elements in the set universe
+     */
     int size();
 
     /**

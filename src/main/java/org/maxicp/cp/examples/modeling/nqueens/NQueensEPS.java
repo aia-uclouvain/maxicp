@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.modeling.nqueens;
@@ -28,8 +28,13 @@ import static org.maxicp.modeling.Factory.*;
 import static org.maxicp.search.Searches.*;
 
 /**
- * The N-Queens problem solved with Embarassingly Parallel Search (EPS).
- * <a href="http://csplib.org/Problems/prob054/">CSPLib</a>.
+ * The N-Queens Problem solved with Embarrassingly Parallel Search (EPS).
+ *
+ * <p>Place {@code n} queens on an {@code n x n} chessboard so that no two queens attack
+ * each other (no two queens share the same row, column, or diagonal).
+ * Demonstrates decomposing the search space into independent subproblems via a depth-limited
+ * search and solving them in parallel across multiple threads using symbolic model copies.
+ * See <a href="http://csplib.org/Problems/prob054/">CSPLib prob054</a>.
  */
 public class NQueensEPS {
     public static void main(String[] args) throws ExecutionException, InterruptedException {

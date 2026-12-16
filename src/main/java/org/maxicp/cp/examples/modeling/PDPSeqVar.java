@@ -1,3 +1,9 @@
+/*
+ * MaxiCP is under MIT License
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
+ */
+
 package org.maxicp.cp.examples.modeling;
 
 import org.maxicp.ModelDispatcher;
@@ -16,6 +22,15 @@ import java.util.stream.IntStream;
 
 import static org.maxicp.modeling.Factory.*;
 
+/**
+ * The Capacitated Pickup and Delivery Problem (PDP) modeled with sequence variables.
+ *
+ * <p>A fleet of vehicles with limited capacity must serve a set of transportation requests.
+ * Each request consists of a pickup node, a corresponding delivery node, and a load.
+ * For every request, the same vehicle must visit the pickup before the delivery, the vehicle's
+ * load must never exceed its capacity, and every node must be visited exactly once.
+ * The objective is to minimize the total distance traveled by all vehicles.
+ */
 public class PDPSeqVar {
 
     public static void main(String[] args) {

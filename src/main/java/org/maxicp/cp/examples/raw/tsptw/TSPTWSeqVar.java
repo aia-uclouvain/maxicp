@@ -1,7 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2024 UCLouvain
- *
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp.examples.raw.tsptw;
@@ -29,20 +29,21 @@ import static org.maxicp.search.Searches.EMPTY;
 import static org.maxicp.search.Searches.branch;
 
 /**
- * The Traveling Salesman Problem with Time Windows (TSPTW) is a variation of
- * the classic Traveling Salesman Problem (TSP) in which each city must
- * be visited within a specific time interval.
- * More exactly, each city i is associated with a time window [a_i, b_i],
- * meaning the salesman must arrive at that city no earlier than a_i and no later than b_i.
- * If the salesman arrives early, they may wait; arriving after b_i makes the solution infeasible.
- * The objective is to minimize the total travel time.
+ * The Traveling Salesman Problem with Time Windows (TSPTW) using a sequence variable model.
  *
- * This model makes use of the successor variables. See:
- * Augustin Delcluse, Pierre Schaus, Pascal Van Hentenryck
- * Sequence Variables: A Constraint Programming Computational Domain for Routing and Sequencing
- * https://pschaus.github.io/assets/publi/seqvars.pdf
+ * <p>The TSPTW is a variation of the classic Traveling Salesman Problem (TSP) in which each
+ * city must be visited within a specific time interval. More precisely, each city {@code i}
+ * is associated with a time window {@code [a_i, b_i]}, meaning the salesman must arrive at
+ * that city no earlier than {@code a_i} and no later than {@code b_i}. If the salesman
+ * arrives early, they may wait; arriving after {@code b_i} makes the solution infeasible.
+ * The objective is to minimize the total travel distance.
  *
- * Instances from: https://lopez-ibanez.eu/tsptw-instances
+ * <p>This model makes use of sequence variables ({@link CPSeqVar}). See:
+ * Augustin Delecluse, Pierre Schaus, Pascal Van Hentenryck,
+ * <i>Sequence Variables: A Constraint Programming Computational Domain for Routing and Sequencing</i>,
+ * <a href="https://pschaus.github.io/assets/publi/seqvars.pdf">PDF</a>.
+ *
+ * <p>Instances from: <a href="https://lopez-ibanez.eu/tsptw-instances">https://lopez-ibanez.eu/tsptw-instances</a>
  */
 public class TSPTWSeqVar {
     public static void main(String[] args) {

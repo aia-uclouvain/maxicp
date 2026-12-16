@@ -1,6 +1,7 @@
 /*
  * MaxiCP is under MIT License
- * Copyright (c)  2023 UCLouvain
+ * Copyright (c) 2023-2026 UCLouvain
+ * Authors: Pierre Schaus, Guillaume Derval, Augustin Delecluse, Laurent Michel, Pascal Van Hentenryck
  */
 
 package org.maxicp.cp;
@@ -303,8 +304,11 @@ public final class CPFactory {
     /**
      * Creates a sequence variable.
      *
-     * @param cp the solver in which the variable is created
-     * @return an uninstantiated boolean variable
+     * @param cp     the solver in which the variable is created
+     * @param nNodes the total number of nodes in the sequence (including start and end)
+     * @param start  the index of the start node
+     * @param end    the index of the end node
+     * @return a new sequence variable
      */
     public static CPSeqVar makeSeqVar(CPSolver cp, int nNodes, int start, int end) {
         return new CPSeqVarImpl(cp, nNodes, start, end);
@@ -448,6 +452,9 @@ public final class CPFactory {
 
     /**
      * Creates a black-box search that automatically discovers the solver's decision variables.
+     *
+     * @param cp the solver
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public static BlackBoxSearch makeBlackBox(CPSolver cp) {
         return cp.blackBoxSearch();
@@ -455,6 +462,10 @@ public final class CPFactory {
 
     /**
      * Creates a black-box search over the specified integer variables.
+     *
+     * @param cp   the solver
+     * @param vars the integer decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public static BlackBoxSearch makeBlackBox(CPSolver cp, CPIntVar... vars) {
         return cp.blackBoxSearch(vars);
@@ -462,6 +473,10 @@ public final class CPFactory {
 
     /**
      * Creates a black-box search over the specified interval variables.
+     *
+     * @param cp        the solver
+     * @param intervals the interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public static BlackBoxSearch makeBlackBox(CPSolver cp, CPIntervalVar... intervals) {
         return cp.blackBoxSearch(intervals);
@@ -469,6 +484,10 @@ public final class CPFactory {
 
     /**
      * Creates a black-box search over the specified 2D matrix of interval variables.
+     *
+     * @param cp        the solver
+     * @param intervals the 2D array of interval decision variables
+     * @return a configured {@link BlackBoxSearch} instance
      */
     public static BlackBoxSearch makeBlackBox(CPSolver cp, CPIntervalVar[][] intervals) {
         return cp.blackBoxSearch(intervals);
@@ -692,9 +711,11 @@ public final class CPFactory {
     }
 
     /**
-     * @param x a variable in the same store as y
-     * @param y a variable in the same store as x
-     * @return a variable in the same store representing: x * y
+     * Returns a variable representing the product {@code x * y}.
+     *
+     * @param x a variable in the same store as {@code y}
+     * @param y a variable in the same store as {@code x}
+     * @return a variable in the same store representing {@code x * y}
      */
     public static CPIntVar mul(CPIntVar x, CPIntVar y) {
         int a = x.min();
@@ -1256,9 +1277,10 @@ public final class CPFactory {
     // ********************
 
     /**
-     * Returns a variable that is true if at least one variable in x is true, false otherwise.
+     * Returns a variable that is true if at least one variable in {@code x} is true, false otherwise.
      *
-     * @param x an array of variables
+     * @param x an array of boolean variables
+     * @return a boolean variable equal to the disjunction of {@code x}
      */
     public static CPBoolVar isOr(CPBoolVar... x) {
         CPBoolVar b = makeAuxBoolVar(x[0].getSolver());
@@ -2025,10 +2047,11 @@ public final class CPFactory {
      * The sequence variable must have {@code intervals.length + 2} nodes, with nodes
      * {@code intervals.length} and {@code intervals.length+1} as start and end nodes.
      *
-     * @param seqVar       sequence variable with {@code intervals.length + 2} nodes
-     * @param intervals    intervals that must not overlap and be linked with the sequence variable
+     * @param seqVar        sequence variable with {@code intervals.length + 2} nodes
+     * @param intervals     intervals that must not overlap and be linked with the sequence variable
      * @param minTransition n×n transition time matrix where {@code minTransition[i][j]} is the
      *                      minimum transition time from interval i to interval j
+     * @return a {@link NoOverlapSequence} constraint
      */
     public static NoOverlapSequence noOverlap(CPSeqVar seqVar, CPIntervalVar[] intervals, int[][] minTransition) {
         return new NoOverlapSequence(seqVar, intervals, minTransition);
@@ -2041,8 +2064,9 @@ public final class CPFactory {
      * The sequence variable must have {@code intervals.length + 2} nodes, with nodes
      * {@code intervals.length} and {@code intervals.length+1} as start and end nodes.
      *
-     * @param seqVar       sequence variable with {@code intervals.length + 2} nodes
-     * @param intervals    intervals that must not overlap and be linked with the sequence variable
+     * @param seqVar    sequence variable with {@code intervals.length + 2} nodes
+     * @param intervals intervals that must not overlap and be linked with the sequence variable
+     * @return a {@link NoOverlapSequence} constraint
      */
     public static NoOverlapSequence noOverlap(CPSeqVar seqVar, CPIntervalVar[] intervals) {
         return new NoOverlapSequence(seqVar, intervals, new int[intervals.length][intervals.length]);
@@ -2145,6 +2169,14 @@ public final class CPFactory {
         return new CPPulseCumulFunction(var, hMin, hMax);
     }
 
+    /**
+     * Creates an elementary cumulative function that is a pulse with variable height
+     * occurring when the interval variable {@code var} is present.
+     *
+     * @param var    an interval variable
+     * @param height the integer variable representing the pulse height
+     * @return a cumulative function pulsing with {@code height} when {@code var} is present
+     */
     public static CPCumulFunction pulse(CPIntervalVar var, CPIntVar height) {
         return new CPPulseCumulFunction(var, height);
     }
@@ -2202,11 +2234,12 @@ public final class CPFactory {
     }
 
     /**
-     * Creates an elementary Cumulative Function that is a step of height h that happen at time from.
+     * Creates an elementary cumulative function that is a step of height {@code h} starting at time {@code from}.
      *
-     * @param from an int value
-     * @param h an int value
-     * @return a cumulative function that is a step of height h at time from
+     * @param cp   the solver
+     * @param from the start time of the step
+     * @param h    the step height
+     * @return a cumulative function with a step of height {@code h} from {@code from}
      */
     public static CPCumulFunction step(CPSolver cp, int from, int h) {
         int len = Constants.HORIZON - from;
@@ -2216,11 +2249,13 @@ public final class CPFactory {
     }
 
     /**
-     * Creates an elementary Cumulative Function that is a pulse of height h that happen at time from.
+     * Creates an elementary cumulative function that is a fixed pulse of height {@code h} over {@code [from, to)}.
      *
-     * @param from an int value
-     * @param h an int value
-     * @return a cumulative function that is a step of height h at time from
+     * @param cp   the solver
+     * @param from the start time of the pulse
+     * @param to   the end time of the pulse
+     * @param h    the pulse height
+     * @return a cumulative function with a pulse of height {@code h} over {@code [from, to)}
      */
     public static CPCumulFunction pulse(CPSolver cp, int from, int to, int h) {
         int len = to - from;
@@ -2332,15 +2367,16 @@ public final class CPFactory {
     }
 
     /**
-     * Requires a cumulative function to always be within the range [minValue..maxValue]
-     * on the execution range [from..to).
+     * Requires a cumulative function to always be within the range {@code [minValue..maxValue]}
+     * on the execution range {@code [from..to)}.
      *
-     * @param fun a cumulative function
-     * @param minValue an int value
-     * @param maxValue an int value
-     * @param from an int value
-     * @param to an int value
-     * @return a constraint which enforces the cumulative function fun to stay within the range [minValue..maxValue]
+     * @param fun      a cumulative function
+     * @param minValue the minimum allowed height
+     * @param maxValue the maximum allowed height
+     * @param from     the start of the checked time range
+     * @param to       the end of the checked time range
+     * @param algo     the cumulative filtering algorithm to use
+     * @return a constraint enforcing {@code fun} to stay within {@code [minValue..maxValue]} on {@code [from..to)}
      */
     public static CPConstraint alwaysIn(CPCumulFunction fun, int minValue, int maxValue, int from, int to, Constants.CumulativeAlgo algo) {
         // copy: flatten may return an immutable list and post() adds a dummy activity

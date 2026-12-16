@@ -233,7 +233,7 @@ Section~\ref{sec:conclusion} concludes.
 \label{sec:architecture}
 % ==================================================================================
 
-\maxicp\ is implemented in Java (version 17+) and consists of approximately 40\,000 lines of code.
+\maxicp\ is implemented in Java (version 21+) and consists of approximately 40\,000 lines of code.
 Its architecture is organized into several coherent packages:
 
 \begin{description}[leftmargin=0pt, labelwidth=0pt, itemindent=!]
@@ -842,6 +842,7 @@ For interval variables:
           so it can still be applied when tasks are optional.
           However, it may be incomplete in cases where delaying a task is beneficial, such as in just-in-time scheduling.
     \item \texttt{rank(tasks)} imposes a total order on the tasks. It also assumes that all tasks are mandatory.
+    \item \texttt{branchOnIntervals(tasks)} provides a basic complete branching strategy on interval variables, fixing presence status, start time, and length for each unfixed interval in turn.
 \end{itemize}
 
 For sequence variables: \texttt{firstFailBinary(seqVars)} selects the insertable node with the fewest insertion points and creates one branch per possible predecessor (plus an exclusion branch for optional nodes); \texttt{branchesInsertingNode} sorts insertion branches by a user-supplied detour cost.
@@ -1108,6 +1109,7 @@ for (int i = 0; i < n; i++) {
 
 The second argument of \texttt{makeIntervalVar} is a boolean indicating whether the task is optional (\texttt{true}) or present (\texttt{false}).
 Methods \texttt{setLength} and \texttt{setPresent} can be called on the variable to fix the duration and mark the task as mandatory.
+By default, \texttt{makeIntervalVar} bounds the interval within $[0, \texttt{Constants.HORIZON}]$ ($100\,000\,000$); when negative start times or a larger horizon are needed, explicit bounds can be passed via \texttt{makeIntervalVar(cp, startMin, endMax, optional, length)} (or \texttt{model.intervalVar(startMin, endMax, duration, isPresent)} in the modeling API).
 
 
 \subsection{Modeling the Job-Shop}
