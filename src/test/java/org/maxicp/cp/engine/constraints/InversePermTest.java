@@ -52,4 +52,22 @@ public class InversePermTest extends CPSolverTest {
         assertEquals(6, dfs.solve().numberOfSolutions());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testDomainsOutsideIndexRange(CPSolver cp) {
+        CPIntVar[] x = new CPIntVar[]{CPFactory.makeIntVar(cp, -1, 1), CPFactory.makeIntVar(cp, 0, 1)};
+        CPIntVar[] y = new CPIntVar[]{CPFactory.makeIntVar(cp, 0, 2), CPFactory.makeIntVar(cp, 0, 1)};
+        cp.post(new InversePerm(x, y));
+        assertEquals(0, x[0].min());
+        assertEquals(1, y[0].max());
+
+        DFSearch dfs = CPFactory.makeDfs(cp, Searches.firstFailBinary(x));
+        dfs.onSolution(() -> {
+            for (int i = 0; i < x.length; i++) {
+                assertEquals(i, y[x[i].min()].min());
+            }
+        });
+        assertEquals(2, dfs.solve().numberOfSolutions());
+    }
+
 }
