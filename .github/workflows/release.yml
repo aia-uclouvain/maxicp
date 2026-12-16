@@ -1,0 +1,38 @@
+name: GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate release notes (CHANGELOG.md + PRs + direct commits)
+        run: |
+          python3 scripts/generate-release-notes.py \
+            --tag "${GITHUB_REF_NAME}" \
+            --output /tmp/release_notes.md
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" \
+              --title "MaxiCP ${GITHUB_REF_NAME}" \
+              --notes-file /tmp/release_notes.md
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "MaxiCP ${GITHUB_REF_NAME}" \
+              --notes-file /tmp/release_notes.md
+          fi

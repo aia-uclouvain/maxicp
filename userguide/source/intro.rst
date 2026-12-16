@@ -70,7 +70,9 @@ routing, and the symbolic modeling layer.
 Install MaxiCP
 ==============
 
-MaxiCP source code is available on `GitHub <https://github.com/aia-uclouvain/maxicp>`_.
+MaxiCP source code is available on `GitHub <https://github.com/aia-uclouvain/maxicp>`_,
+and release notes for each version are published under
+`GitHub Releases <https://github.com/aia-uclouvain/maxicp/releases>`_.
 
 Using MaxiCP as a Maven Dependency
 ------------------------------------

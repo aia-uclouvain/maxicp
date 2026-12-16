@@ -103,28 +103,29 @@ Maven Central publishing is configured in `pom.xml` via `central-publishing-mave
 
 To publish a new release `X.Y.Z`:
 
-1. **Bump the version** in all five locations:
+1. **Update `CHANGELOG.md`**: add a `## [X.Y.Z] - YYYY-MM-DD` section summarizing highlights, bug fixes, API changes, and doc updates since the previous tag (reviewing both PRs and direct commits via `git log --first-parent --oneline v<prev>..HEAD`).
+2. **Bump the version** in all five locations:
    - `pom.xml` (`<version>X.Y.Z</version>`)
    - `README.md` (Maven dependency snippet)
    - `userguide/source/index.rst` (hero badge and Maven dependency snippet)
    - `userguide/source/intro.rst` (Maven dependency snippet)
    - `userguide/source/conf.py` (`release = 'X.Y.Z'`, and `version = 'X.Y'` when major/minor changes)
-2. **Run full verification**:
+3. **Run full verification**:
    ```bash
    mvn clean test
    mvn javadoc:javadoc
    python3 userguide/check_source_links.py
    ```
-3. **Commit, tag, and push**:
+4. **Commit, tag, and push**:
    ```bash
-   git add pom.xml README.md userguide/source/intro.rst userguide/source/conf.py
+   git add CHANGELOG.md pom.xml README.md userguide/source/index.rst userguide/source/intro.rst userguide/source/conf.py
    git commit -m "Release X.Y.Z"
    git tag -a vX.Y.Z -m "Release X.Y.Z"
    git push origin main --tags
    ```
-4. **Deploy to Maven Central** (requires local `~/.m2/settings.xml` with the `central` server token and a configured GPG signing key):
+   Pushing the `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which runs `scripts/generate-release-notes.py` and automatically publishes the GitHub Release combining the `CHANGELOG.md` section with all merged PRs and direct commits since the previous tag.
+5. **Deploy to Maven Central** (requires local `~/.m2/settings.xml` with the `central` server token and a configured GPG signing key):
    ```bash
    mvn clean deploy
    ```
-   (Optionally publish release notes under GitHub Releases for tag `vX.Y.Z`.)
 
