@@ -34,66 +34,69 @@ import java.util.Arrays;
 <span class="fc" id="L34">        this.values = new int[x.length];</span>
 <span class="fc" id="L35">        this.deltaX = new DeltaCPIntVar[x.length];</span>
 <span class="fc" id="L36">        this.deltaY = new DeltaCPIntVar[y.length];</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L38">            deltaX[i] = x[i].delta(this);</span>
-<span class="fc" id="L39">            deltaY[i] = y[i].delta(this);</span>
-        }
-<span class="fc" id="L41">    }</span>
+<span class="fc" id="L37">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L45">        getSolver().post(new AllDifferentDC(x));</span>
-<span class="fc" id="L46">        getSolver().post(new AllDifferentDC(y));</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L48">            x[i].removeBelow(0);</span>
-<span class="fc" id="L49">            x[i].removeAbove(x.length - 1);</span>
-<span class="fc" id="L50">            x[i].propagateOnDomainChange(this);</span>
-<span class="fc" id="L51">            y[i].propagateOnDomainChange(this);</span>
+<span class="fc" id="L41">        getSolver().post(new AllDifferentDC(x));</span>
+<span class="fc" id="L42">        getSolver().post(new AllDifferentDC(y));</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L44">            x[i].removeBelow(0);</span>
+<span class="fc" id="L45">            x[i].removeAbove(x.length - 1);</span>
+<span class="fc" id="L46">            y[i].removeBelow(0);</span>
+<span class="fc" id="L47">            y[i].removeAbove(y.length - 1);</span>
+        }
+        // deltas are created once the domains are within the index range
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L51">            deltaX[i] = x[i].delta(this);</span>
+<span class="fc" id="L52">            deltaY[i] = y[i].delta(this);</span>
+<span class="fc" id="L53">            x[i].propagateOnDomainChange(this);</span>
+<span class="fc" id="L54">            y[i].propagateOnDomainChange(this);</span>
         }
         // first filtering
-<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (x[i].isFixed()) {</span>
-<span class="fc" id="L56">                y[x[i].min()].fix(i);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (x[i].isFixed()) {</span>
+<span class="fc" id="L59">                y[x[i].min()].fix(i);</span>
             } else {
-<span class="fc" id="L58">                int nX = x[i].fillArray(values);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">                    if (!y[values[j]].contains(i)) {</span>
-<span class="fc" id="L61">                        x[i].remove(values[j]);</span>
+<span class="fc" id="L61">                int nX = x[i].fillArray(values);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                    if (!y[values[j]].contains(i)) {</span>
+<span class="fc" id="L64">                        x[i].remove(values[j]);</span>
                     }
                 }
             }
-<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (y[i].isFixed()) {</span>
-<span class="fc" id="L66">                x[y[i].min()].fix(i);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (y[i].isFixed()) {</span>
+<span class="fc" id="L69">                x[y[i].min()].fix(i);</span>
             } else {
-<span class="fc" id="L68">                int nY = y[i].fillArray(values);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
-<span class="fc bfc" id="L70" title="All 2 branches covered.">                    if (!x[values[j]].contains(i)) {</span>
-<span class="fc" id="L71">                        y[i].remove(values[j]);</span>
+<span class="fc" id="L71">                int nY = y[i].fillArray(values);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                    if (!x[values[j]].contains(i)) {</span>
+<span class="fc" id="L74">                        y[i].remove(values[j]);</span>
                     }
                 }
             }
         }
 
-<span class="fc" id="L77">        propagate();</span>
-<span class="fc" id="L78">    }</span>
+<span class="fc" id="L80">        propagate();</span>
+<span class="fc" id="L81">    }</span>
 
     @Override
     public void propagate() {
         // filtering based on deltas
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (deltaX[i].changed()) {</span>
-<span class="fc" id="L85">                int nX = deltaX[i].fillArray(values);</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
-<span class="fc" id="L87">                    y[values[j]].remove(i);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (deltaX[i].changed()) {</span>
+<span class="fc" id="L88">                int nX = deltaX[i].fillArray(values);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                for (int j = 0; j &lt; nX; j++) {</span>
+<span class="fc" id="L90">                    y[values[j]].remove(i);</span>
                 }
             }
-<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (deltaY[i].changed()) {</span>
-<span class="fc" id="L91">                int nY = deltaY[i].fillArray(values);</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
-<span class="fc" id="L93">                    x[values[j]].remove(i);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (deltaY[i].changed()) {</span>
+<span class="fc" id="L94">                int nY = deltaY[i].fillArray(values);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                for (int j = 0; j &lt; nY; j++) {</span>
+<span class="fc" id="L96">                    x[values[j]].remove(i);</span>
                 }
             }
         }
-<span class="fc" id="L97">    }</span>
+<span class="fc" id="L100">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
