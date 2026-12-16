@@ -164,7 +164,22 @@ by posting constraints that define each alternative branch.</p>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">removeAbove</span></code> / <code class="docutils literal notranslate"><span class="pre">removeBelow</span></code> throw <code class="docutils literal notranslate"><span class="pre">InconsistencyException</span></code> when the domain
-becomes empty, triggering backtracking.</p>
+becomes empty, triggering backtracking.
+When a custom propagator detects failure directly, signal it with
+<code class="docutils literal notranslate"><span class="pre">throw</span> <span class="pre">new</span> <span class="pre">InconsistencyException()</span></code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p><strong>Debugging inconsistencies with stack traces</strong></p>
+<p>For performance, <code class="docutils literal notranslate"><span class="pre">InconsistencyException</span></code> disables JVM stack-trace capture by default
+because failures are part of normal backtracking control flow. When debugging a model or
+custom constraint, enable full stack traces by passing the JVM system property
+<code class="docutils literal notranslate"><span class="pre">-Dmaxicp.inconsistency.stacktrace=true</span></code> (or setting the environment variable
+<code class="docutils literal notranslate"><span class="pre">MAXICP_INCONSISTENCY_STACKTRACE=true</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>java<span class="w"> </span>-Dmaxicp.inconsistency.stacktrace<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-cp<span class="w"> </span>...<span class="w"> </span>MyModel
+mvn<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-Dmaxicp.inconsistency.stacktrace<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dtest<span class="o">=</span>MyConstraintTest
+</pre></div>
+</div>
+</div>
 </section>
 <section id="delta-based-incremental-propagation">
 <h2>Delta-Based Incremental Propagation<a class="headerlink" href="#delta-based-incremental-propagation" title="Permalink to this heading">¶</a></h2>

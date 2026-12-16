@@ -116,6 +116,21 @@ Source:
 
 ``removeAbove`` / ``removeBelow`` throw ``InconsistencyException`` when the domain
 becomes empty, triggering backtracking.
+When a custom propagator detects failure directly, signal it with
+``throw new InconsistencyException()``.
+
+.. tip:: **Debugging inconsistencies with stack traces**
+
+   For performance, ``InconsistencyException`` disables JVM stack-trace capture by default
+   because failures are part of normal backtracking control flow. When debugging a model or
+   custom constraint, enable full stack traces by passing the JVM system property
+   ``-Dmaxicp.inconsistency.stacktrace=true`` (or setting the environment variable
+   ``MAXICP_INCONSISTENCY_STACKTRACE=true``):
+
+   .. code-block:: bash
+
+       java -Dmaxicp.inconsistency.stacktrace=true -cp ... MyModel
+       mvn test -Dmaxicp.inconsistency.stacktrace=true -Dtest=MyConstraintTest
 
 Delta-Based Incremental Propagation
 =====================================
