@@ -209,7 +209,26 @@ to your ``pom.xml``:
         <version>1.0.1</version>
     </dependency>
 
-See :ref:`intro` for citation details, Javadoc links, and building from source.
+See :ref:`intro` for Javadoc links and building from source.
+
+
+Citing MaxiCP
+=============
+
+If you use MaxiCP in your research or teaching, please cite it using the following
+LaTeX BibTeX entry:
+
+.. code-block:: bibtex
+
+    @misc{maxicp,
+      title        = {{MaxiCP: A Not So Mini Constraint Programming Solver}},
+      author       = {Pierre Schaus and Guillaume Derval and Augustin Delecluse and Laurent Michel and Pascal Van Hentenryck},
+      year         = {2026},
+      howpublished = {\url{https://www.maxicp.org/}},
+    }
+
+A detailed presentation of MaxiCP's architecture and algorithms is also available in the
+`MaxiCP Technical Report (PDF) <https://aia-uclouvain.github.io/maxicp/tech-report/maxicp.pdf>`_.
 
 
 User Guide
