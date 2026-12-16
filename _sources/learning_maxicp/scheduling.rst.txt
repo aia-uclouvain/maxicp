@@ -192,8 +192,8 @@ Full source:
 
     CPIntVar makespan = makespan(tasks);
     Objective obj = cp.minimize(makespan);
-    DFSearch dfs = makeDfs(cp, fds(tasks));   // Failure-Directed Search :cite:`failureDirectedSearch`
-    dfs.optimize(obj);
+    SearchMethod search = makeBlackBox(cp);   // or makeDfs(cp, fds(tasks)) :cite:`failureDirectedSearch`
+    search.optimize(obj);
 
 Producer-Consumer Scheduling
 ==============================
