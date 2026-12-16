@@ -17,68 +17,68 @@ import java.util.function.Function;
 
     @Override
     public Abs mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="nc" id="L20">        return new Abs((IntExpression) f.apply(expr));</span>
+<span class="fc" id="L20">        return new Abs((IntExpression) f.apply(expr));</span>
     }
 
     @Override
     public int defaultEvaluate() throws VariableNotFixedException {
-<span class="nc" id="L25">        return Math.abs(expr.evaluate());</span>
+<span class="fc" id="L25">        return Math.abs(expr.evaluate());</span>
     }
 
     @Override
     public int defaultMin() {
-<span class="nc" id="L30">        int m = expr.min();</span>
-<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (m &gt;= 0)</span>
+<span class="fc" id="L30">        int m = expr.min();</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (m &gt;= 0)</span>
 <span class="nc" id="L32">            return m;</span>
-<span class="nc" id="L33">        m = expr.max();</span>
-<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (m &lt;= 0)</span>
+<span class="fc" id="L33">        m = expr.max();</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (m &lt;= 0)</span>
 <span class="nc" id="L35">            return -m;</span>
-<span class="nc" id="L36">        return 0;</span>
+<span class="fc" id="L36">        return 0;</span>
     }
 
     @Override
     public int defaultMax() {
-<span class="nc" id="L41">        return Math.max(Math.abs(expr.min()), Math.abs(expr.max()));</span>
+<span class="fc" id="L41">        return Math.max(Math.abs(expr.min()), Math.abs(expr.max()));</span>
     }
 
     @Override
     public boolean defaultContains(int v) {
-<span class="nc bnc" id="L46" title="All 4 branches missed.">        return expr.contains(-v) || expr.contains(v);</span>
+<span class="pc bpc" id="L46" title="3 of 6 branches missed.">        return v &gt;= 0 &amp;&amp; (expr.contains(-v) || expr.contains(v));</span>
     }
 
     @Override
     public int defaultFillArray(int[] array) {
-<span class="nc" id="L51">        int v = expr.fillArray(array);</span>
-<span class="nc" id="L52">        Arrays.sort(array, 0, v);</span>
-<span class="nc" id="L53">        int lastNeg = -1;</span>
-<span class="nc" id="L54">        int pos = 0;</span>
-<span class="nc bnc" id="L55" title="All 2 branches missed.">        for(int i = 0; i &lt; v; i++) {</span>
-<span class="nc bnc" id="L56" title="All 2 branches missed.">            if(array[i] &lt; 0) {</span>
-<span class="nc" id="L57">                array[pos] = -array[i];</span>
-<span class="nc" id="L58">                lastNeg = pos;</span>
-<span class="nc" id="L59">                pos += 1;</span>
+<span class="fc" id="L51">        int v = expr.fillArray(array);</span>
+<span class="fc" id="L52">        Arrays.sort(array, 0, v);</span>
+<span class="fc" id="L53">        int lastNeg = -1;</span>
+<span class="fc" id="L54">        int pos = 0;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for(int i = 0; i &lt; v; i++) {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if(array[i] &lt; 0) {</span>
+<span class="fc" id="L57">                array[pos] = -array[i];</span>
+<span class="fc" id="L58">                lastNeg = pos;</span>
+<span class="fc" id="L59">                pos += 1;</span>
             }
             else {
                 //array[i] is positive, check for duplicates
-<span class="nc bnc" id="L63" title="All 4 branches missed.">                while (lastNeg != -1 &amp;&amp; array[lastNeg] &lt; array[i])</span>
-<span class="nc" id="L64">                    lastNeg--;</span>
-<span class="nc bnc" id="L65" title="All 4 branches missed.">                if(lastNeg != -1 &amp;&amp; array[lastNeg] == array[i])</span>
-<span class="nc" id="L66">                    continue;</span>
-<span class="nc" id="L67">                array[pos] = array[i];</span>
-<span class="nc" id="L68">                pos += 1;</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">                while (lastNeg != -1 &amp;&amp; array[lastNeg] &lt; array[i])</span>
+<span class="fc" id="L64">                    lastNeg--;</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">                if(lastNeg != -1 &amp;&amp; array[lastNeg] == array[i])</span>
+<span class="fc" id="L66">                    continue;</span>
+<span class="fc" id="L67">                array[pos] = array[i];</span>
+<span class="fc" id="L68">                pos += 1;</span>
             }
         }
-<span class="nc" id="L71">        return pos;</span>
+<span class="fc" id="L71">        return pos;</span>
     }
 
     @Override
     public int defaultSize() {
-<span class="nc" id="L76">        return expr.size();</span>
+<span class="fc" id="L76">        return expr.size();</span>
     }
 
     @Override
     public String toString() {
-<span class="nc" id="L81">        return show();</span>
+<span class="fc" id="L81">        return show();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -14,10 +14,10 @@ import java.util.Arrays;
  */
 public class Profile {
     //TODO : class only used in some tests. Should we remove it?
-<span class="nc" id="L17">    private record Entry(int key, int value) implements Comparable&lt;Entry&gt; {</span>
+<span class="fc" id="L17">    private record Entry(int key, int value) implements Comparable&lt;Entry&gt; {</span>
         @Override
         public int compareTo(Entry other) {
-<span class="nc" id="L20">            return Integer.compare(key, other.key);</span>
+<span class="fc" id="L20">            return Integer.compare(key, other.key);</span>
         }
     }
 
@@ -30,7 +30,7 @@ public class Profile {
      * @return the cumulated profile is a contiguous sequence of {@link Rectangle}
      */
     public Rectangle[] rectangles() {
-<span class="nc" id="L33">        return profileRectangles;</span>
+<span class="fc" id="L33">        return profileRectangles;</span>
     }
 
     /**
@@ -38,33 +38,33 @@ public class Profile {
      *
      * @param rectangles the input rectangles to aggregate into a profile
      */
-<span class="nc" id="L41">    public Profile(Rectangle... rectangles) {</span>
-<span class="nc" id="L42">        ArrayList&lt;Rectangle&gt; profile = new ArrayList&lt;Rectangle&gt;();</span>
-<span class="nc" id="L43">        Entry[] points = new Entry[2 * rectangles.length + 2];</span>
-<span class="nc bnc" id="L44" title="All 2 branches missed.">        for (int i = 0; i &lt; rectangles.length; i++) {</span>
-<span class="nc" id="L45">            Rectangle r = rectangles[i];</span>
-<span class="nc" id="L46">            points[i] = new Entry(r.start, r.height);</span>
-<span class="nc" id="L47">            points[rectangles.length + i] = new Entry(r.end, -r.height);</span>
+<span class="fc" id="L41">    public Profile(Rectangle... rectangles) {</span>
+<span class="fc" id="L42">        ArrayList&lt;Rectangle&gt; profile = new ArrayList&lt;Rectangle&gt;();</span>
+<span class="fc" id="L43">        Entry[] points = new Entry[2 * rectangles.length + 2];</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = 0; i &lt; rectangles.length; i++) {</span>
+<span class="fc" id="L45">            Rectangle r = rectangles[i];</span>
+<span class="fc" id="L46">            points[i] = new Entry(r.start, r.height);</span>
+<span class="fc" id="L47">            points[rectangles.length + i] = new Entry(r.end, -r.height);</span>
         }
-<span class="nc" id="L49">        points[2 * rectangles.length] = new Entry(Integer.MIN_VALUE, 0);</span>
-<span class="nc" id="L50">        points[2 * rectangles.length + 1] = new Entry(Integer.MAX_VALUE, 0);</span>
+<span class="fc" id="L49">        points[2 * rectangles.length] = new Entry(Integer.MIN_VALUE, 0);</span>
+<span class="fc" id="L50">        points[2 * rectangles.length + 1] = new Entry(Integer.MAX_VALUE, 0);</span>
 
-<span class="nc" id="L52">        Arrays.sort(points);</span>
+<span class="fc" id="L52">        Arrays.sort(points);</span>
 
-<span class="nc" id="L54">        int sweepHeight = 0;</span>
-<span class="nc" id="L55">        int sweepTime = points[0].key;</span>
-<span class="nc bnc" id="L56" title="All 2 branches missed.">        for (Entry e : points) {</span>
-<span class="nc" id="L57">            int t = e.key;</span>
-<span class="nc" id="L58">            int h = e.value;</span>
-<span class="nc bnc" id="L59" title="All 2 branches missed.">            if (t != sweepTime) {</span>
+<span class="fc" id="L54">        int sweepHeight = 0;</span>
+<span class="fc" id="L55">        int sweepTime = points[0].key;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (Entry e : points) {</span>
+<span class="fc" id="L57">            int t = e.key;</span>
+<span class="fc" id="L58">            int h = e.value;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (t != sweepTime) {</span>
                 //System.out.println(sweep_t+&quot; &quot;+t);
-<span class="nc" id="L61">                profile.add(new Rectangle(sweepTime, t, sweepHeight));</span>
-<span class="nc" id="L62">                sweepTime = t;</span>
+<span class="fc" id="L61">                profile.add(new Rectangle(sweepTime, t, sweepHeight));</span>
+<span class="fc" id="L62">                sweepTime = t;</span>
             }
-<span class="nc" id="L64">            sweepHeight += h;</span>
+<span class="fc" id="L64">            sweepHeight += h;</span>
         }
-<span class="nc" id="L66">        this.profileRectangles = profile.toArray(new Rectangle[0]);</span>
-<span class="nc" id="L67">    }</span>
+<span class="fc" id="L66">        this.profileRectangles = profile.toArray(new Rectangle[0]);</span>
+<span class="fc" id="L67">    }</span>
 
     /**
      * Retrieves the rectangle index of the profile that overlaps a given time.
@@ -73,11 +73,11 @@ public class Profile {
      * @return the rectangle index r of the profile such that {@code r.start &lt;= t} and {@code r.end &gt; t}
      */
     public int rectangleIndex(int t) {
-<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (int i = 0; i &lt; profileRectangles.length; i++) {</span>
-<span class="nc bnc" id="L77" title="All 4 branches missed.">            if (profileRectangles[i].start &lt;= t &amp;&amp; profileRectangles[i].end &gt; t)</span>
-<span class="nc" id="L78">                return i;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0; i &lt; profileRectangles.length; i++) {</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">            if (profileRectangles[i].start &lt;= t &amp;&amp; profileRectangles[i].end &gt; t)</span>
+<span class="fc" id="L78">                return i;</span>
         }
-<span class="nc" id="L80">        return -1;</span>
+<span class="fc" id="L80">        return -1;</span>
     }
 
     /**
@@ -86,7 +86,7 @@ public class Profile {
      * @return the number of rectangles in the profile
      */
     public int size() {
-<span class="nc" id="L89">        return profileRectangles.length;</span>
+<span class="fc" id="L89">        return profileRectangles.length;</span>
     }
 
     /**
@@ -95,12 +95,12 @@ public class Profile {
      * @see #rectangleIndex(int)
      */
     public Rectangle get(int i) {
-<span class="nc" id="L98">        return profileRectangles[i];</span>
+<span class="fc" id="L98">        return profileRectangles[i];</span>
     }
 
     @Override
     public String toString() {
-<span class="nc" id="L103">        return Arrays.toString(profileRectangles);</span>
+<span class="fc" id="L103">        return Arrays.toString(profileRectangles);</span>
     }
 
     /**
@@ -125,7 +125,7 @@ public class Profile {
         }
 
         long dur() {
-<span class="nc" id="L128">            return dur;</span>
+<span class="fc" id="L128">            return dur;</span>
         }
 
         final int height() {
@@ -138,7 +138,7 @@ public class Profile {
 
         @Override
         public String toString() {
-<span class="nc" id="L141">            return &quot;[solve:&quot; + start + &quot; dur:&quot; + dur + &quot; end:&quot; + (end) + &quot;] h:&quot; + height;</span>
+<span class="fc" id="L141">            return &quot;[solve:&quot; + start + &quot; dur:&quot; + dur + &quot; end:&quot; + (end) + &quot;] h:&quot; + height;</span>
         }
     }
 }

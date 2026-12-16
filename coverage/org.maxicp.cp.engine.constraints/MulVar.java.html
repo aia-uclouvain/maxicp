@@ -37,8 +37,8 @@ import org.maxicp.util.exception.InconsistencyException;
 
     @Override
     public void post() {
-<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (x == y) {</span>
-<span class="nc" id="L41">            getSolver().post(new Square(x,z), false);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (x == y) {</span>
+<span class="fc" id="L41">            getSolver().post(new Square(x,z), false);</span>
         }
 <span class="fc bfc" id="L43" title="All 2 branches covered.">        else if (z.isFixed()) {</span>
 <span class="fc" id="L44">            getSolver().post(new MulCteRes(x,y,z.min()), false);</span>
@@ -123,24 +123,27 @@ import org.maxicp.util.exception.InconsistencyException;
             //it is possible for z to be fixed as before we call propagateMul there is a first cut on z domain.
             //assert(!z.isFixed());
 
-<span class="fc" id="L126">            int after0 = w.after(0);</span>
-<span class="fc" id="L127">            int before0 = w.before(0);</span>
-<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (w.min() == 0) {</span>
-<span class="nc" id="L129">                propagDiv(u, z.min(), z.max(), after0, w.max());</span>
+            // z excludes 0, so w = {0} is infeasible (z may have lost 0 during this propagation through aliasing)
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (w.isFixed()) throw InconsistencyException.INCONSISTENCY;</span>
+
+<span class="fc" id="L129">            int after0 = w.after(0);</span>
+<span class="fc" id="L130">            int before0 = w.before(0);</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            if (w.min() == 0) {</span>
+<span class="nc" id="L132">                propagDiv(u, z.min(), z.max(), after0, w.max());</span>
             }
-<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            else if (w.max() == 0) {</span>
-<span class="nc" id="L132">                propagDiv(u, z.min(), z.max(), w.min(), before0);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            else if (w.max() == 0) {</span>
+<span class="nc" id="L135">                propagDiv(u, z.min(), z.max(), w.min(), before0);</span>
             }
             else {
                 // w_min ... before0 ... 0 ... after0 ... w_max
-<span class="fc" id="L136">                int umin = Math.min(NumberUtils.minCeilDiv(z.min(), w.min(), w.max(), before0, after0),</span>
-<span class="fc" id="L137">                        NumberUtils.minCeilDiv(z.max(), w.min(), w.max(), before0, after0));</span>
-<span class="fc" id="L138">                u.removeBelow(umin);</span>
-<span class="fc" id="L139">                int umax = Math.max(NumberUtils.maxFloorDiv(z.min(), w.min(), w.max(), before0, after0),</span>
-<span class="fc" id="L140">                        NumberUtils.maxFloorDiv(z.max(), w.min(), w.max(), before0, after0));</span>
-<span class="fc" id="L141">                u.removeAbove(umax);</span>
+<span class="fc" id="L139">                int umin = Math.min(NumberUtils.minCeilDiv(z.min(), w.min(), w.max(), before0, after0),</span>
+<span class="fc" id="L140">                        NumberUtils.minCeilDiv(z.max(), w.min(), w.max(), before0, after0));</span>
+<span class="fc" id="L141">                u.removeBelow(umin);</span>
+<span class="fc" id="L142">                int umax = Math.max(NumberUtils.maxFloorDiv(z.min(), w.min(), w.max(), before0, after0),</span>
+<span class="fc" id="L143">                        NumberUtils.maxFloorDiv(z.max(), w.min(), w.max(), before0, after0));</span>
+<span class="fc" id="L144">                u.removeAbove(umax);</span>
             }
         }
-<span class="fc" id="L144">    }</span>
+<span class="fc" id="L147">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

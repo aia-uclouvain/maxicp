@@ -9,32 +9,52 @@ import org.maxicp.util.ImmutableSet;
 import java.util.Collection;
 import java.util.function.Function;
 
-<span class="nc" id="L12">public record And(ImmutableSet&lt;BoolExpression&gt; exprs) implements SymbolicBoolExpression, NonLeafExpressionNode {</span>
+<span class="fc" id="L12">public record And(ImmutableSet&lt;BoolExpression&gt; exprs) implements SymbolicBoolExpression, NonLeafExpressionNode {</span>
 
     public And(BoolExpression[] exprs) {
-<span class="nc" id="L15">        this(ImmutableSet.of(exprs));</span>
-<span class="nc" id="L16">    }</span>
+<span class="fc" id="L15">        this(ImmutableSet.of(exprs));</span>
+<span class="fc" id="L16">    }</span>
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="nc" id="L20">        return exprs;</span>
+<span class="fc" id="L20">        return exprs;</span>
     }
 
     @Override
     public boolean defaultEvaluateBool() throws VariableNotFixedException {
-<span class="nc bnc" id="L25" title="All 2 branches missed.">        for (BoolExpression expr : exprs)</span>
-<span class="nc bnc" id="L26" title="All 2 branches missed.">            if (!expr.evaluateBool()) return false;</span>
-<span class="nc" id="L27">        return true;</span>
+<span class="fc" id="L25">        boolean atLeastOneNotFixed = false;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (BoolExpression b : exprs) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (!b.isFixed()) {</span>
+<span class="fc" id="L28">                atLeastOneNotFixed = true;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            } else if (!b.evaluateBool()) {</span>
+<span class="fc" id="L30">                return false;</span>
+            }
+<span class="fc" id="L32">        }</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (atLeastOneNotFixed)</span>
+<span class="fc" id="L34">            throw new VariableNotFixedException();</span>
+<span class="fc" id="L35">        return true;</span>
+    }
+
+    @Override
+    public boolean isFixed() {
+<span class="fc" id="L40">        boolean atLeastOneUnfixed = false;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (BoolExpression b : exprs) {</span>
+<span class="fc bfc" id="L42" title="All 4 branches covered.">            if (b.isFixed() &amp;&amp; b.max() == 0)</span>
+<span class="fc" id="L43">                return true;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (!b.isFixed())</span>
+<span class="fc" id="L45">                atLeastOneUnfixed = true;</span>
+<span class="fc" id="L46">        }</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        return !atLeastOneUnfixed;</span>
     }
 
     @Override
     public IntExpression mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="nc" id="L32">        return new And(exprs.stream().map(x -&gt; (BoolExpression) f.apply(x)).collect(ImmutableSet.toImmutableSet()));</span>
+<span class="fc" id="L52">        return new And(exprs.stream().map(x -&gt; (BoolExpression) f.apply(x)).collect(ImmutableSet.toImmutableSet()));</span>
     }
 
     @Override
     public String toString() {
-<span class="nc" id="L37">        return show();</span>
+<span class="fc" id="L57">        return show();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

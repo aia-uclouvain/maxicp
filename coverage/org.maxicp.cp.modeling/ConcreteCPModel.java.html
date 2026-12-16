@@ -85,7 +85,7 @@ public class ConcreteCPModel implements ConcreteModel {
      * Post to enforce that the variable is true
      */
     private void post(CPBoolVar b) {
-<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        solver.post(b, !disableFixPoint);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        solver.post(b, !disableFixPoint);</span>
 <span class="fc" id="L89">    }</span>
 
     /**
@@ -135,9 +135,9 @@ public class ConcreteCPModel implements ConcreteModel {
      * @return
      */
     private static IntExpression isViewOf(IntExpression expr) {
-<span class="pc bpc" id="L138" title="2 of 3 branches missed.">        return switch (expr) {</span>
+<span class="pc bpc" id="L138" title="1 of 3 branches missed.">        return switch (expr) {</span>
 <span class="nc" id="L139">            case CstOffset co -&gt; isViewOf(co.expr());</span>
-<span class="nc" id="L140">            case UnaryMinus um -&gt; isViewOf(um.expr());</span>
+<span class="fc" id="L140">            case UnaryMinus um -&gt; isViewOf(um.expr());</span>
 <span class="fc" id="L141">            default -&gt; expr;</span>
         };
     }
@@ -166,20 +166,20 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="fc bfc" id="L166" title="All 2 branches covered.">        if (cached != null)</span>
 <span class="fc" id="L167">            return cached;</span>
 
-<span class="pc bpc" id="L169" title="7 of 18 branches missed.">        CPBoolVar newVar = switch (v) {</span>
+<span class="pc bpc" id="L169" title="5 of 18 branches missed.">        CPBoolVar newVar = switch (v) {</span>
 <span class="fc" id="L170">            case IsNodeRequired bv -&gt; getCPVar(bv.seqVar).getNodeVar(bv.node).isRequired();</span>
 <span class="fc" id="L171">            case IntervalStatus s -&gt; getCPVar(s.intervalVar).status();</span>
-<span class="nc" id="L172">            case BoolVarImpl bv -&gt; CPFactory.makeBoolVar(solver, bv.contains(1), bv.contains(0));</span>
+<span class="fc" id="L172">            case BoolVarImpl bv -&gt; CPFactory.makeBoolVar(solver, bv.defaultContains(1), bv.defaultContains(0));</span>
 <span class="fc" id="L173">            case Not e -&gt; CPFactory.not(getCPVar(e.a()));</span>
 <span class="fc" id="L174">            case Eq e -&gt; CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b()));</span>
 <span class="fc" id="L175">            case NotEq e -&gt; CPFactory.not(CPFactory.isEq(getCPVar(e.a()), getCPVar(e.b())));</span>
 <span class="fc" id="L176">            case LessOrEq e -&gt; CPFactory.isLe(getCPVar(e.a()), getCPVar(e.b()));</span>
 <span class="fc" id="L177">            case GreaterOrEq e -&gt; CPFactory.isGe(getCPVar(e.a()), getCPVar(e.b()));</span>
-<span class="nc" id="L178">            case And e -&gt; {</span>
-<span class="nc" id="L179">                CPIntVar s = CPFactory.makeIntVar(solver, 0, e.exprs().size());</span>
-<span class="nc" id="L180">                post(new org.maxicp.cp.engine.constraints.Sum(</span>
-<span class="nc" id="L181">                        e.exprs().stream().map(x -&gt; getCPVar((IntExpression) x)).toArray(CPIntVar[]::new), s));</span>
-<span class="nc" id="L182">                yield CPFactory.isEq(s, e.exprs().size());</span>
+<span class="fc" id="L178">            case And e -&gt; {</span>
+<span class="fc" id="L179">                CPIntVar s = CPFactory.makeIntVar(solver, 0, e.exprs().size());</span>
+<span class="fc" id="L180">                post(new org.maxicp.cp.engine.constraints.Sum(</span>
+<span class="fc" id="L181">                        e.exprs().stream().map(x -&gt; getCPVar((IntExpression) x)).toArray(CPIntVar[]::new), s));</span>
+<span class="fc" id="L182">                yield CPFactory.isEq(s, e.exprs().size());</span>
             }
 <span class="fc" id="L184">            case Or or -&gt; {</span>
 <span class="fc" id="L185">                CPBoolVar b = CPFactory.makeBoolVar(solver);</span>
@@ -322,10 +322,10 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="fc" id="L322">            case IntervalLength i -&gt; CPFactory.length(getCPVar(i.interval()));</span>
 <span class="fc" id="L323">            case Mul ie -&gt; CPFactory.mul(Arrays.stream(ie.subexprs()).map(this::getCPVar).toArray(CPIntVar[]::new));</span>
 <span class="fc" id="L324">            case MulBinary ie -&gt; {</span>
-<span class="pc bpc" id="L325" title="1 of 2 branches missed.">                if (ie.b().min() == 1) // x * 1 ==&gt; x</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">                if (ie.b().min() == 1) // x * 1 ==&gt; x</span>
 <span class="fc" id="L326">                    yield getCPVar(ie.x());</span>
                 else
-<span class="nc" id="L328">                    yield CPFactory.mul(getCPVar(ie.x()), getCPVar(ie.b()));</span>
+<span class="fc" id="L328">                    yield CPFactory.mul(getCPVar(ie.x()), getCPVar(ie.b()));</span>
             }
 <span class="fc" id="L330">            case Div div -&gt; {</span>
 <span class="fc" id="L331">                CPIntVar x = getCPVar(div.x());</span>
@@ -349,7 +349,7 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="pc bpc" id="L349" title="2 of 6 branches missed.">        if ((expr instanceof BoolExpression &amp;&amp; boolExprMapping.containsKey(expr)) || intExprMapping.containsKey(expr))</span>
 <span class="nc" id="L350">            throw new RuntimeException(</span>
                     &quot;enforceEqualityIntExpression cannot force equality on an already-instantiated expression&quot;);
-<span class="pc bpc" id="L352" title="22 of 43 branches missed.">        switch (expr) {</span>
+<span class="pc bpc" id="L352" title="4 of 43 branches missed.">        switch (expr) {</span>
 <span class="fc" id="L353">            case IntVarSetImpl iv -&gt; {</span>
 <span class="fc" id="L354">                int[] content = new int[v.size()];</span>
 <span class="fc" id="L355">                v.fillArray(content);</span>
@@ -361,7 +361,7 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="fc" id="L361">                v.removeBelow(iv.min());</span>
 <span class="fc" id="L362">                v.removeAbove(iv.max());</span>
 <span class="fc" id="L363">            }</span>
-<span class="nc" id="L364">            case IsNodeRequired bv -&gt; post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(bv), v));</span>
+<span class="fc" id="L364">            case IsNodeRequired bv -&gt; post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(bv), v));</span>
 <span class="fc" id="L365">            case IntervalStatus s -&gt; post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(s), v));</span>
 <span class="fc" id="L366">            case BoolVarImpl bv -&gt; {</span>
 <span class="fc" id="L367">                v.removeBelow(bv.min());</span>
@@ -371,748 +371,756 @@ public class ConcreteCPModel implements ConcreteModel {
 <span class="nc" id="L371">            case Constant c -&gt; v.fix(c.v());</span>
 <span class="nc" id="L372">            case CstOffset co -&gt; {</span>
                 // co.expr + c == v &lt;=&gt; co.expr == v - c
-<span class="nc" id="L374">                enforceEqualityIntExpression(co.expr(), CPFactory.minus(v, co.v()));</span>
-<span class="nc" id="L375">            }</span>
-<span class="fc" id="L376">            case CstMul cm -&gt; {</span>
+<span class="nc bnc" id="L374" title="All 4 branches missed.">                if ((co.expr() instanceof BoolExpression &amp;&amp; boolExprMapping.containsKey(co.expr()))</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">                        || intExprMapping.containsKey(co.expr())) {</span>
+<span class="nc" id="L376">                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.plus(getCPVar(co.expr()), co.v()), v));</span>
+                } else {
+<span class="nc" id="L378">                    enforceEqualityIntExpression(co.expr(), CPFactory.minus(v, co.v()));</span>
+                }
+<span class="nc" id="L380">            }</span>
+<span class="fc" id="L381">            case CstMul cm -&gt; {</span>
                 // fallback
-<span class="fc" id="L378">                post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.mul(getCPVar(cm.expr()), cm.mul()), v));</span>
-<span class="fc" id="L379">            }</span>
-<span class="fc" id="L380">            case Mul m -&gt; {</span>
+<span class="fc" id="L383">                post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.mul(getCPVar(cm.expr()), cm.mul()), v));</span>
+<span class="fc" id="L384">            }</span>
+<span class="fc" id="L385">            case Mul m -&gt; {</span>
                 // m.exprs[0] * m.exprs[1] * ... == v
-<span class="fc" id="L382">                CPIntVar[] exprs = Arrays.stream(m.subexprs()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="pc bpc" id="L383" title="1 of 2 branches missed.">                if (exprs.length == 2) {</span>
+<span class="fc" id="L387">                CPIntVar[] exprs = Arrays.stream(m.subexprs()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc bfc" id="L388" title="All 2 branches covered.">                if (exprs.length == 2) {</span>
                     // m.exprs[0] * m.exprs[1] == v
-<span class="fc" id="L385">                    post(new org.maxicp.cp.engine.constraints.MulVar(exprs[0], exprs[1], v));</span>
+<span class="fc" id="L390">                    post(new org.maxicp.cp.engine.constraints.MulVar(exprs[0], exprs[1], v));</span>
                 } else {
-<span class="nc" id="L387">                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.mul(exprs), v));</span>
+<span class="fc" id="L392">                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.mul(exprs), v));</span>
                 }
-<span class="fc" id="L389">            }</span>
-<span class="nc" id="L390">            case UnaryMinus um -&gt; {</span>
+<span class="fc" id="L394">            }</span>
+<span class="fc" id="L395">            case UnaryMinus um -&gt; {</span>
                 // -um.expr == v &lt;=&gt; um.expr == -v
-<span class="nc" id="L392">                enforceEqualityIntExpression(um.expr(), CPFactory.minus(v));</span>
-<span class="nc" id="L393">            }</span>
-<span class="fc" id="L394">            case Abs abs -&gt; post(new org.maxicp.cp.engine.constraints.Absolute(getCPVar(abs.expr()), v));</span>
-<span class="fc" id="L395">            case Sum sum -&gt; post(new org.maxicp.cp.engine.constraints.Sum(getCPVar(sum.subexprs()), v));</span>
-<span class="fc" id="L396">            case WeightedSum ie -&gt; post(new org.maxicp.cp.engine.constraints.Sum(</span>
-<span class="fc" id="L397">                    IntStream.range(0, ie.subexprs().length)</span>
-<span class="fc" id="L398">                            .mapToObj(i -&gt; CPFactory.mul(getCPVar(ie.subexprs()[i]), ie.weights()[i]))</span>
-<span class="fc" id="L399">                            .toArray(CPIntVar[]::new),</span>
+<span class="pc bpc" id="L397" title="3 of 4 branches missed.">                if ((um.expr() instanceof BoolExpression &amp;&amp; boolExprMapping.containsKey(um.expr()))</span>
+<span class="pc bpc" id="L398" title="1 of 2 branches missed.">                        || intExprMapping.containsKey(um.expr())) {</span>
+<span class="fc" id="L399">                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.minus(getCPVar(um.expr())), v));</span>
+                } else {
+<span class="nc" id="L401">                    enforceEqualityIntExpression(um.expr(), CPFactory.minus(v));</span>
+                }
+<span class="nc" id="L403">            }</span>
+<span class="fc" id="L404">            case Abs abs -&gt; post(new org.maxicp.cp.engine.constraints.Absolute(getCPVar(abs.expr()), v));</span>
+<span class="fc" id="L405">            case Sum sum -&gt; post(new org.maxicp.cp.engine.constraints.Sum(getCPVar(sum.subexprs()), v));</span>
+<span class="fc" id="L406">            case WeightedSum ie -&gt; post(new org.maxicp.cp.engine.constraints.Sum(</span>
+<span class="fc" id="L407">                    IntStream.range(0, ie.subexprs().length)</span>
+<span class="fc" id="L408">                            .mapToObj(i -&gt; CPFactory.mul(getCPVar(ie.subexprs()[i]), ie.weights()[i]))</span>
+<span class="fc" id="L409">                            .toArray(CPIntVar[]::new),</span>
                     v));
-<span class="nc" id="L401">            case Min m -&gt;</span>
-<span class="nc" id="L402">                post(new org.maxicp.cp.engine.constraints.Maximum(</span>
-<span class="nc" id="L403">                        Arrays.stream(getCPVar(m.exprs())).map(CPFactory::minus).toArray(CPIntVar[]::new),</span>
-<span class="nc" id="L404">                        CPFactory.minus(v)));</span>
-<span class="nc" id="L405">            case Max m -&gt; post(new org.maxicp.cp.engine.constraints.Maximum(getCPVar(m.exprs()), v));</span>
-<span class="fc" id="L406">            case Element1D e -&gt; post(new org.maxicp.cp.engine.constraints.Element1D(e.array(), getCPVar(e.index()), v));</span>
-<span class="fc" id="L407">            case Element1DVar e -&gt;</span>
-<span class="fc" id="L408">                post(new org.maxicp.cp.engine.constraints.Element1DVar(getCPVar(e.array()), getCPVar(e.index()), v));</span>
-<span class="fc" id="L409">            case Element2D e -&gt;</span>
-<span class="fc" id="L410">                post(new org.maxicp.cp.engine.constraints.Element2D(e.array(), getCPVar(e.x()), getCPVar(e.y()), v));</span>
-<span class="fc" id="L411">            case Element2DVar e -&gt; {</span>
-<span class="fc" id="L412">                int nRows = e.array().length;</span>
-<span class="fc" id="L413">                int nCols = e.array()[0].length;</span>
-<span class="fc" id="L414">                CPIntVar rx = getCPVar(e.x());</span>
-<span class="fc" id="L415">                CPIntVar cy = getCPVar(e.y());</span>
-<span class="fc" id="L416">                rx.removeBelow(0);</span>
-<span class="fc" id="L417">                rx.removeAbove(nRows - 1);</span>
-<span class="fc" id="L418">                cy.removeBelow(0);</span>
-<span class="fc" id="L419">                cy.removeAbove(nCols - 1);</span>
-<span class="fc" id="L420">                CPIntVar[] flat = new CPIntVar[nRows * nCols];</span>
-<span class="fc" id="L421">                int[][] idxTuples = new int[nRows * nCols][3];</span>
-<span class="fc bfc" id="L422" title="All 2 branches covered.">                for (int r = 0; r &lt; nRows; r++) {</span>
-<span class="fc bfc" id="L423" title="All 2 branches covered.">                    for (int c = 0; c &lt; nCols; c++) {</span>
-<span class="fc" id="L424">                        int k = r * nCols + c;</span>
-<span class="fc" id="L425">                        flat[k] = getCPVar(e.array()[r][c]);</span>
-<span class="fc" id="L426">                        idxTuples[k][0] = r;</span>
-<span class="fc" id="L427">                        idxTuples[k][1] = c;</span>
-<span class="fc" id="L428">                        idxTuples[k][2] = k;</span>
+<span class="fc" id="L411">            case Min m -&gt;</span>
+<span class="fc" id="L412">                post(new org.maxicp.cp.engine.constraints.Maximum(</span>
+<span class="fc" id="L413">                        Arrays.stream(getCPVar(m.exprs())).map(CPFactory::minus).toArray(CPIntVar[]::new),</span>
+<span class="fc" id="L414">                        CPFactory.minus(v)));</span>
+<span class="fc" id="L415">            case Max m -&gt; post(new org.maxicp.cp.engine.constraints.Maximum(getCPVar(m.exprs()), v));</span>
+<span class="fc" id="L416">            case Element1D e -&gt; post(new org.maxicp.cp.engine.constraints.Element1D(e.array(), getCPVar(e.index()), v));</span>
+<span class="fc" id="L417">            case Element1DVar e -&gt;</span>
+<span class="fc" id="L418">                post(new org.maxicp.cp.engine.constraints.Element1DVar(getCPVar(e.array()), getCPVar(e.index()), v));</span>
+<span class="fc" id="L419">            case Element2D e -&gt;</span>
+<span class="fc" id="L420">                post(new org.maxicp.cp.engine.constraints.Element2D(e.array(), getCPVar(e.x()), getCPVar(e.y()), v));</span>
+<span class="fc" id="L421">            case Element2DVar e -&gt; {</span>
+<span class="fc" id="L422">                int nRows = e.array().length;</span>
+<span class="fc" id="L423">                int nCols = e.array()[0].length;</span>
+<span class="fc" id="L424">                CPIntVar rx = getCPVar(e.x());</span>
+<span class="fc" id="L425">                CPIntVar cy = getCPVar(e.y());</span>
+<span class="fc" id="L426">                rx.removeBelow(0);</span>
+<span class="fc" id="L427">                rx.removeAbove(nRows - 1);</span>
+<span class="fc" id="L428">                cy.removeBelow(0);</span>
+<span class="fc" id="L429">                cy.removeAbove(nCols - 1);</span>
+<span class="fc" id="L430">                CPIntVar[] flat = new CPIntVar[nRows * nCols];</span>
+<span class="fc" id="L431">                int[][] idxTuples = new int[nRows * nCols][3];</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">                for (int r = 0; r &lt; nRows; r++) {</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">                    for (int c = 0; c &lt; nCols; c++) {</span>
+<span class="fc" id="L434">                        int k = r * nCols + c;</span>
+<span class="fc" id="L435">                        flat[k] = getCPVar(e.array()[r][c]);</span>
+<span class="fc" id="L436">                        idxTuples[k][0] = r;</span>
+<span class="fc" id="L437">                        idxTuples[k][1] = c;</span>
+<span class="fc" id="L438">                        idxTuples[k][2] = k;</span>
                     }
                 }
-<span class="fc" id="L431">                CPIntVar idx = CPFactory.makeIntVar(solver, 0, nRows * nCols - 1);</span>
-<span class="fc" id="L432">                post(new org.maxicp.cp.engine.constraints.TableCT(new CPIntVar[]{rx, cy, idx}, idxTuples));</span>
-<span class="fc" id="L433">                post(new org.maxicp.cp.engine.constraints.Element1DVar(flat, idx, v));</span>
-<span class="fc" id="L434">            }</span>
-<span class="nc" id="L435">            case MulBinary ie -&gt; {</span>
-<span class="nc bnc" id="L436" title="All 2 branches missed.">                if (ie.b().min() == 1) {</span>
-<span class="nc" id="L437">                    post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(ie.x()), v));</span>
+<span class="fc" id="L441">                CPIntVar idx = CPFactory.makeIntVar(solver, 0, nRows * nCols - 1);</span>
+<span class="fc" id="L442">                post(new org.maxicp.cp.engine.constraints.TableCT(new CPIntVar[]{rx, cy, idx}, idxTuples));</span>
+<span class="fc" id="L443">                post(new org.maxicp.cp.engine.constraints.Element1DVar(flat, idx, v));</span>
+<span class="fc" id="L444">            }</span>
+<span class="fc" id="L445">            case MulBinary ie -&gt; {</span>
+<span class="pc bpc" id="L446" title="1 of 2 branches missed.">                if (ie.b().min() == 1) {</span>
+<span class="nc" id="L447">                    post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(ie.x()), v));</span>
                 } else {
-<span class="nc" id="L439">                    post(new org.maxicp.cp.engine.constraints.Mul(getCPVar(ie.x()), getCPVar(ie.b()), v));</span>
+<span class="fc" id="L449">                    post(new org.maxicp.cp.engine.constraints.Mul(getCPVar(ie.x()), getCPVar(ie.b()), v));</span>
                 }
-<span class="nc" id="L441">            }</span>
-<span class="fc" id="L442">            case Eq e -&gt;</span>
-<span class="fc" id="L443">                post(new org.maxicp.cp.engine.constraints.IsEqualVar(asBoolVar(v), getCPVar(e.a()), getCPVar(e.b())));</span>
-<span class="nc" id="L444">            case NotEq e -&gt;</span>
-<span class="nc" id="L445">                post(new org.maxicp.cp.engine.constraints.IsEqualVar(CPFactory.not(asBoolVar(v)), getCPVar(e.a()),</span>
-<span class="nc" id="L446">                        getCPVar(e.b())));</span>
-<span class="nc" id="L447">            case LessOrEq e -&gt;</span>
-<span class="nc" id="L448">                post(new org.maxicp.cp.engine.constraints.IsLessOrEqualVar(asBoolVar(v), getCPVar(e.a()),</span>
-<span class="nc" id="L449">                        getCPVar(e.b())));</span>
-<span class="nc" id="L450">            case GreaterOrEq e -&gt;</span>
-<span class="nc" id="L451">                post(new org.maxicp.cp.engine.constraints.IsLessOrEqualVar(asBoolVar(v), getCPVar(e.b()),</span>
-<span class="nc" id="L452">                        getCPVar(e.a())));</span>
-<span class="nc" id="L453">            case Or or -&gt;</span>
-<span class="nc" id="L454">                post(new IsOr(asBoolVar(v), or.exprs().stream().map(this::getCPVar).toArray(CPBoolVar[]::new)));</span>
-<span class="nc" id="L455">            case InSet e -&gt; {</span>
-<span class="nc" id="L456">                CPIntVar x = getCPVar(e.a());</span>
-<span class="nc" id="L457">                int[] dom = new int[x.size()];</span>
-<span class="nc" id="L458">                int sz = x.fillArray(dom);</span>
-<span class="nc" id="L459">                java.util.List&lt;CPBoolVar&gt; inList = new java.util.ArrayList&lt;&gt;();</span>
-<span class="nc" id="L460">                java.util.List&lt;CPBoolVar&gt; outList = new java.util.ArrayList&lt;&gt;();</span>
-<span class="nc bnc" id="L461" title="All 2 branches missed.">                for (int i = 0; i &lt; sz; i++) {</span>
-<span class="nc bnc" id="L462" title="All 2 branches missed.">                    if (e.b().contains(dom[i])) {</span>
-<span class="nc" id="L463">                        inList.add(CPFactory.isEq(x, dom[i]));</span>
+<span class="fc" id="L451">            }</span>
+<span class="fc" id="L452">            case Eq e -&gt;</span>
+<span class="fc" id="L453">                post(new org.maxicp.cp.engine.constraints.IsEqualVar(asBoolVar(v), getCPVar(e.a()), getCPVar(e.b())));</span>
+<span class="fc" id="L454">            case NotEq e -&gt;</span>
+<span class="fc" id="L455">                post(new org.maxicp.cp.engine.constraints.IsEqualVar(CPFactory.not(asBoolVar(v)), getCPVar(e.a()),</span>
+<span class="fc" id="L456">                        getCPVar(e.b())));</span>
+<span class="fc" id="L457">            case LessOrEq e -&gt;</span>
+<span class="fc" id="L458">                post(new org.maxicp.cp.engine.constraints.IsLessOrEqualVar(asBoolVar(v), getCPVar(e.a()),</span>
+<span class="fc" id="L459">                        getCPVar(e.b())));</span>
+<span class="fc" id="L460">            case GreaterOrEq e -&gt;</span>
+<span class="fc" id="L461">                post(new org.maxicp.cp.engine.constraints.IsLessOrEqualVar(asBoolVar(v), getCPVar(e.b()),</span>
+<span class="fc" id="L462">                        getCPVar(e.a())));</span>
+<span class="fc" id="L463">            case Or or -&gt;</span>
+<span class="fc" id="L464">                post(new IsOr(asBoolVar(v), or.exprs().stream().map(this::getCPVar).toArray(CPBoolVar[]::new)));</span>
+<span class="fc" id="L465">            case InSet e -&gt; {</span>
+<span class="fc" id="L466">                CPIntVar x = getCPVar(e.a());</span>
+<span class="fc" id="L467">                int[] dom = new int[x.size()];</span>
+<span class="fc" id="L468">                int sz = x.fillArray(dom);</span>
+<span class="fc" id="L469">                java.util.List&lt;CPBoolVar&gt; inList = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L470">                java.util.List&lt;CPBoolVar&gt; outList = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L471" title="All 2 branches covered.">                for (int i = 0; i &lt; sz; i++) {</span>
+<span class="fc bfc" id="L472" title="All 2 branches covered.">                    if (e.b().contains(dom[i])) {</span>
+<span class="fc" id="L473">                        inList.add(CPFactory.isEq(x, dom[i]));</span>
                     } else {
-<span class="nc" id="L465">                        outList.add(CPFactory.isEq(x, dom[i]));</span>
+<span class="fc" id="L475">                        outList.add(CPFactory.isEq(x, dom[i]));</span>
                     }
                 }
-<span class="nc" id="L468">                CPBoolVar b = asBoolVar(v);</span>
-<span class="nc bnc" id="L469" title="All 2 branches missed.">                if (inList.isEmpty()) {</span>
-<span class="nc" id="L470">                    b.fix(false);</span>
-<span class="nc bnc" id="L471" title="All 2 branches missed.">                } else if (outList.isEmpty()) {</span>
-<span class="nc" id="L472">                    b.fix(true);</span>
+<span class="fc" id="L478">                CPBoolVar b = asBoolVar(v);</span>
+<span class="fc bfc" id="L479" title="All 2 branches covered.">                if (inList.isEmpty()) {</span>
+<span class="fc" id="L480">                    b.fix(false);</span>
+<span class="fc bfc" id="L481" title="All 2 branches covered.">                } else if (outList.isEmpty()) {</span>
+<span class="fc" id="L482">                    b.fix(true);</span>
                 } else {
-<span class="nc" id="L474">                    post(new IsOr(b, inList.toArray(CPBoolVar[]::new)));</span>
-<span class="nc" id="L475">                    post(new IsOr(CPFactory.not(b), outList.toArray(CPBoolVar[]::new)));</span>
+<span class="fc" id="L484">                    post(new IsOr(b, inList.toArray(CPBoolVar[]::new)));</span>
+<span class="fc" id="L485">                    post(new IsOr(CPFactory.not(b), outList.toArray(CPBoolVar[]::new)));</span>
                 }
-<span class="nc" id="L477">            }</span>
-<span class="nc" id="L478">            case And e -&gt; {</span>
-<span class="nc" id="L479">                CPIntVar s = CPFactory.makeIntVar(solver, 0, e.exprs().size());</span>
-<span class="nc" id="L480">                post(new org.maxicp.cp.engine.constraints.Sum(</span>
-<span class="nc" id="L481">                        e.exprs().stream().map(x -&gt; getCPVar((IntExpression) x)).toArray(CPIntVar[]::new), s));</span>
-<span class="nc" id="L482">                post(new org.maxicp.cp.engine.constraints.IsEqual(asBoolVar(v), s, e.exprs().size()));</span>
-<span class="nc" id="L483">            }</span>
-<span class="nc" id="L484">            case Not e -&gt; {</span>
+<span class="fc" id="L487">            }</span>
+<span class="fc" id="L488">            case And e -&gt; {</span>
+<span class="fc" id="L489">                CPIntVar s = CPFactory.makeIntVar(solver, 0, e.exprs().size());</span>
+<span class="fc" id="L490">                post(new org.maxicp.cp.engine.constraints.Sum(</span>
+<span class="fc" id="L491">                        e.exprs().stream().map(x -&gt; getCPVar((IntExpression) x)).toArray(CPIntVar[]::new), s));</span>
+<span class="fc" id="L492">                post(new org.maxicp.cp.engine.constraints.IsEqual(asBoolVar(v), s, e.exprs().size()));</span>
+<span class="fc" id="L493">            }</span>
+<span class="fc" id="L494">            case Not e -&gt; {</span>
                 // fallback. Note that we don't use e but expr below, so we put v Equals expr
                 // === v Equals Not(e).
-<span class="nc" id="L487">                post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(expr), v));</span>
-<span class="nc" id="L488">            }</span>
-<span class="fc" id="L489">            case IntervalStart ivs -&gt; {</span>
-<span class="fc" id="L490">                post(new Equal(getCPVar(ivs), getCPVar(v)));</span>
-<span class="fc" id="L491">            }</span>
-<span class="fc" id="L492">            case IntervalEnd ive -&gt; {</span>
-<span class="fc" id="L493">                post(new Equal(getCPVar(ive), getCPVar(v)));</span>
-<span class="fc" id="L494">            }</span>
-<span class="fc" id="L495">            case IntervalLength ivl -&gt; {</span>
-<span class="fc" id="L496">                post(new Equal(getCPVar(ivl), getCPVar(v)));</span>
-<span class="fc" id="L497">            }</span>
-<span class="fc" id="L498">            case IntervalStartOrValue ivs -&gt; {</span>
-<span class="fc" id="L499">                post(new Equal(getCPVar(ivs), getCPVar(v)));</span>
-<span class="fc" id="L500">            }</span>
-<span class="fc" id="L501">            case IntervalEndOrValue ive -&gt; {</span>
-<span class="fc" id="L502">                post(new Equal(getCPVar(ive), getCPVar(v)));</span>
-<span class="fc" id="L503">            }</span>
-<span class="fc" id="L504">            case IntervalLengthOrValue ivl -&gt; {</span>
-<span class="fc" id="L505">                post(new Equal(getCPVar(ivl), getCPVar(v)));</span>
-<span class="fc" id="L506">            }</span>
-<span class="nc" id="L507">            case EndBeforeStart is -&gt; {</span>
-<span class="nc" id="L508">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndBeforeStart(getCPVar(is.a()),</span>
-<span class="nc" id="L509">                        getCPVar(is.b()), asBoolVar(v)));</span>
-<span class="nc" id="L510">            }</span>
-<span class="nc" id="L511">            case EndBefore e -&gt; {</span>
-<span class="nc" id="L512">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndBefore(asBoolVar(v), getCPVar(e.intervalVar()),</span>
-<span class="nc" id="L513">                        getCPVar(e.end())));</span>
-<span class="nc" id="L514">            }</span>
-<span class="nc" id="L515">            case EndAfter e -&gt; {</span>
-<span class="nc" id="L516">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndAfter(asBoolVar(v), getCPVar(e.interval()),</span>
-<span class="nc" id="L517">                        getCPVar(e.value())));</span>
-<span class="nc" id="L518">            }</span>
-<span class="nc" id="L519">            case StartBefore e -&gt; {</span>
-<span class="nc" id="L520">                post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(asBoolVar(v), getCPVar(e.interval()),</span>
-<span class="nc" id="L521">                        getCPVar(e.value())));</span>
-<span class="nc" id="L522">            }</span>
-<span class="nc" id="L523">            case StartAfter e -&gt; {</span>
+<span class="fc" id="L497">                post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(expr), v));</span>
+<span class="fc" id="L498">            }</span>
+<span class="fc" id="L499">            case IntervalStart ivs -&gt; {</span>
+<span class="fc" id="L500">                post(new Equal(getCPVar(ivs), getCPVar(v)));</span>
+<span class="fc" id="L501">            }</span>
+<span class="fc" id="L502">            case IntervalEnd ive -&gt; {</span>
+<span class="fc" id="L503">                post(new Equal(getCPVar(ive), getCPVar(v)));</span>
+<span class="fc" id="L504">            }</span>
+<span class="fc" id="L505">            case IntervalLength ivl -&gt; {</span>
+<span class="fc" id="L506">                post(new Equal(getCPVar(ivl), getCPVar(v)));</span>
+<span class="fc" id="L507">            }</span>
+<span class="fc" id="L508">            case IntervalStartOrValue ivs -&gt; {</span>
+<span class="fc" id="L509">                post(new Equal(getCPVar(ivs), getCPVar(v)));</span>
+<span class="fc" id="L510">            }</span>
+<span class="fc" id="L511">            case IntervalEndOrValue ive -&gt; {</span>
+<span class="fc" id="L512">                post(new Equal(getCPVar(ive), getCPVar(v)));</span>
+<span class="fc" id="L513">            }</span>
+<span class="fc" id="L514">            case IntervalLengthOrValue ivl -&gt; {</span>
+<span class="fc" id="L515">                post(new Equal(getCPVar(ivl), getCPVar(v)));</span>
+<span class="fc" id="L516">            }</span>
+<span class="fc" id="L517">            case EndBeforeStart is -&gt; {</span>
+<span class="fc" id="L518">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndBeforeStart(getCPVar(is.a()),</span>
+<span class="fc" id="L519">                        getCPVar(is.b()), asBoolVar(v)));</span>
+<span class="fc" id="L520">            }</span>
+<span class="fc" id="L521">            case EndBefore e -&gt; {</span>
+<span class="fc" id="L522">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndBefore(asBoolVar(v), getCPVar(e.intervalVar()),</span>
+<span class="fc" id="L523">                        getCPVar(e.end())));</span>
+<span class="fc" id="L524">            }</span>
+<span class="fc" id="L525">            case EndAfter e -&gt; {</span>
+<span class="fc" id="L526">                post(new org.maxicp.cp.engine.constraints.scheduling.IsEndAfter(asBoolVar(v), getCPVar(e.interval()),</span>
+<span class="fc" id="L527">                        getCPVar(e.value())));</span>
+<span class="fc" id="L528">            }</span>
+<span class="fc" id="L529">            case StartBefore e -&gt; {</span>
+<span class="fc" id="L530">                post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(asBoolVar(v), getCPVar(e.interval()),</span>
+<span class="fc" id="L531">                        getCPVar(e.value())));</span>
+<span class="fc" id="L532">            }</span>
+<span class="fc" id="L533">            case StartAfter e -&gt; {</span>
                 // start &gt;= v &lt;=&gt; !(start &lt;= v - 1)
-<span class="nc" id="L525">                post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(CPFactory.not(asBoolVar(v)),</span>
-<span class="nc" id="L526">                        getCPVar(e.interval()), CPFactory.minus(getCPVar(e.value()), 1)));</span>
-<span class="nc" id="L527">            }</span>
-<span class="nc" id="L528">            case org.maxicp.modeling.algebra.bool.Present p -&gt; {</span>
-<span class="nc" id="L529">                post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(p.interval()).status(), v));</span>
-<span class="nc" id="L530">            }</span>
-<span class="fc" id="L531">            case Div div -&gt; {</span>
-<span class="fc" id="L532">                CPIntVar x = getCPVar(div.x());</span>
-<span class="fc" id="L533">                CPIntVar y = getCPVar(div.y());</span>
-<span class="fc" id="L534">                y.remove(0);</span>
-<span class="fc" id="L535">                post(new org.maxicp.cp.engine.constraints.DivVar(x, y, v));</span>
-<span class="fc" id="L536">            }</span>
+<span class="fc" id="L535">                post(new org.maxicp.cp.engine.constraints.scheduling.IsStartBefore(CPFactory.not(asBoolVar(v)),</span>
+<span class="fc" id="L536">                        getCPVar(e.interval()), CPFactory.minus(getCPVar(e.value()), 1)));</span>
+<span class="fc" id="L537">            }</span>
+<span class="fc" id="L538">            case org.maxicp.modeling.algebra.bool.Present p -&gt; {</span>
+<span class="fc" id="L539">                post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(p.interval()).status(), v));</span>
+<span class="fc" id="L540">            }</span>
+<span class="fc" id="L541">            case Div div -&gt; {</span>
+<span class="fc" id="L542">                CPIntVar x = getCPVar(div.x());</span>
+<span class="fc" id="L543">                CPIntVar y = getCPVar(div.y());</span>
+<span class="fc" id="L544">                y.remove(0);</span>
+<span class="fc" id="L545">                post(new org.maxicp.cp.engine.constraints.DivVar(x, y, v));</span>
+<span class="fc" id="L546">            }</span>
             default -&gt;
-<span class="nc" id="L538">                throw new NotYetImplementedException(</span>
-<span class="nc" id="L539">                        &quot;Unknown expression type %s in enforceEqualityIntExpression&quot;.formatted(expr.getClass()));</span>
+<span class="nc" id="L548">                throw new NotYetImplementedException(</span>
+<span class="nc" id="L549">                        &quot;Unknown expression type %s in enforceEqualityIntExpression&quot;.formatted(expr.getClass()));</span>
         }
-<span class="fc bfc" id="L541" title="All 4 branches covered.">        if (expr instanceof BoolExpression be &amp;&amp; !boolExprMapping.containsKey(be)) {</span>
-<span class="fc" id="L542">            boolExprMapping.put(be, asBoolVar(v));</span>
+<span class="fc bfc" id="L551" title="All 4 branches covered.">        if (expr instanceof BoolExpression be &amp;&amp; !boolExprMapping.containsKey(be)) {</span>
+<span class="fc" id="L552">            boolExprMapping.put(be, asBoolVar(v));</span>
         }
-<span class="fc" id="L544">        intExprMapping.put(expr, v);</span>
-<span class="fc" id="L545">    }</span>
+<span class="fc" id="L554">        intExprMapping.put(expr, v);</span>
+<span class="fc" id="L555">    }</span>
 
     public CPBoolVar asBoolVar(CPIntVar v) {
-<span class="fc bfc" id="L548" title="All 2 branches covered.">        if (v instanceof CPBoolVar bv)</span>
-<span class="fc" id="L549">            return bv;</span>
-<span class="fc" id="L550">        return new CPBoolVarImpl(v);</span>
+<span class="fc bfc" id="L558" title="All 2 branches covered.">        if (v instanceof CPBoolVar bv)</span>
+<span class="fc" id="L559">            return bv;</span>
+<span class="fc" id="L560">        return new CPBoolVarImpl(v);</span>
     }
 
     public org.maxicp.search.Objective minimize(IntVar v) {
-<span class="fc" id="L554">        return new Minimize(getCPVar(v));</span>
+<span class="fc" id="L564">        return new Minimize(getCPVar(v));</span>
     }
 
     public CPIntVar[] getCPVar(IntExpression[] v) {
-<span class="fc" id="L558">        return Arrays.stream(v).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L568">        return Arrays.stream(v).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
     }
 
     public CPBoolVar[] getCPVar(BoolExpression[] v) {
-<span class="fc" id="L562">        return Arrays.stream(v).map(this::getCPVar).toArray(CPBoolVar[]::new);</span>
+<span class="fc" id="L572">        return Arrays.stream(v).map(this::getCPVar).toArray(CPBoolVar[]::new);</span>
     }
 
     public CPSeqVar getCPVar(SeqExpression v) {
-<span class="fc bfc" id="L566" title="All 2 branches covered.">        if (v instanceof CPSeqVar cpv)</span>
-<span class="fc" id="L567">            return cpv;</span>
+<span class="fc bfc" id="L576" title="All 2 branches covered.">        if (v instanceof CPSeqVar cpv)</span>
+<span class="fc" id="L577">            return cpv;</span>
 
-<span class="fc" id="L569">        CPSeqVar cached = seqExprMapping.get(v);</span>
-<span class="fc bfc" id="L570" title="All 2 branches covered.">        if (cached != null)</span>
-<span class="fc" id="L571">            return cached;</span>
-<span class="pc bpc" id="L572" title="1 of 2 branches missed.">        CPSeqVar newVar = switch (v) {</span>
-<span class="fc" id="L573">            case SeqVarImpl sv -&gt; CPFactory.makeSeqVar(solver, sv.nNode(), sv.start(), sv.end());</span>
-<span class="pc" id="L574">            default -&gt; throw new NotImplementedException(&quot;Unknown var type %s&quot;.formatted(v.getClass()));</span>
+<span class="fc" id="L579">        CPSeqVar cached = seqExprMapping.get(v);</span>
+<span class="fc bfc" id="L580" title="All 2 branches covered.">        if (cached != null)</span>
+<span class="fc" id="L581">            return cached;</span>
+<span class="pc bpc" id="L582" title="1 of 2 branches missed.">        CPSeqVar newVar = switch (v) {</span>
+<span class="fc" id="L583">            case SeqVarImpl sv -&gt; CPFactory.makeSeqVar(solver, sv.nNode(), sv.start(), sv.end());</span>
+<span class="pc" id="L584">            default -&gt; throw new NotImplementedException(&quot;Unknown var type %s&quot;.formatted(v.getClass()));</span>
         };
-<span class="fc" id="L576">        seqExprMapping.put(v, newVar);</span>
-<span class="fc" id="L577">        return newVar;</span>
+<span class="fc" id="L586">        seqExprMapping.put(v, newVar);</span>
+<span class="fc" id="L587">        return newVar;</span>
     }
 
     public CPIntervalVar[] getCPVar(IntervalExpression[] v) {
-<span class="fc" id="L581">        return Arrays.stream(v).map(this::getCPVar).toArray(CPIntervalVar[]::new);</span>
+<span class="fc" id="L591">        return Arrays.stream(v).map(this::getCPVar).toArray(CPIntervalVar[]::new);</span>
     }
 
     public CPIntervalVar getCPVar(IntervalExpression v) {
-<span class="fc bfc" id="L585" title="All 2 branches covered.">        if (v instanceof CPIntervalVar cpv) {</span>
-<span class="fc" id="L586">            return cpv;</span>
+<span class="fc bfc" id="L595" title="All 2 branches covered.">        if (v instanceof CPIntervalVar cpv) {</span>
+<span class="fc" id="L596">            return cpv;</span>
         }
-<span class="fc" id="L588">        CPIntervalVar cached = intervalExprMapping.get(v);</span>
-<span class="fc bfc" id="L589" title="All 2 branches covered.">        if (cached != null) {</span>
-<span class="fc" id="L590">            return cached;</span>
+<span class="fc" id="L598">        CPIntervalVar cached = intervalExprMapping.get(v);</span>
+<span class="fc bfc" id="L599" title="All 2 branches covered.">        if (cached != null) {</span>
+<span class="fc" id="L600">            return cached;</span>
         }
 
-<span class="pc bpc" id="L593" title="1 of 2 branches missed.">        CPIntervalVar newVar = switch (v) {</span>
-<span class="fc" id="L594">            case IntervalVarImpl iv -&gt; {</span>
-<span class="fc" id="L595">                CPIntervalVar intervalVar = CPFactory.makeIntervalVar(solver,</span>
-<span class="fc" id="L596">                        iv.defaultStartMin(), iv.defaultStartMax(),</span>
-<span class="fc" id="L597">                        iv.defaultEndMin(), iv.defaultEndMax(),</span>
-<span class="fc" id="L598">                        iv.defaultLengthMin(), iv.defaultLengthMax(),</span>
-<span class="fc" id="L599">                        iv.defaultIsOptional());</span>
-<span class="pc bpc" id="L600" title="1 of 2 branches missed.">                if (iv.defaultIsAbsent()) {</span>
-<span class="nc" id="L601">                    intervalVar.setAbsent();</span>
+<span class="pc bpc" id="L603" title="1 of 2 branches missed.">        CPIntervalVar newVar = switch (v) {</span>
+<span class="fc" id="L604">            case IntervalVarImpl iv -&gt; {</span>
+<span class="fc" id="L605">                CPIntervalVar intervalVar = CPFactory.makeIntervalVar(solver,</span>
+<span class="fc" id="L606">                        iv.defaultStartMin(), iv.defaultStartMax(),</span>
+<span class="fc" id="L607">                        iv.defaultEndMin(), iv.defaultEndMax(),</span>
+<span class="fc" id="L608">                        iv.defaultLengthMin(), iv.defaultLengthMax(),</span>
+<span class="fc" id="L609">                        iv.defaultIsOptional());</span>
+<span class="pc bpc" id="L610" title="1 of 2 branches missed.">                if (iv.defaultIsAbsent()) {</span>
+<span class="nc" id="L611">                    intervalVar.setAbsent();</span>
                 }
-<span class="fc" id="L603">                yield intervalVar;</span>
+<span class="fc" id="L613">                yield intervalVar;</span>
             }
             default -&gt; {
-<span class="pc" id="L606">                throw new NotImplementedException(&quot;Unknown var type %s&quot;.formatted(v.getClass()));</span>
+<span class="pc" id="L616">                throw new NotImplementedException(&quot;Unknown var type %s&quot;.formatted(v.getClass()));</span>
             }
         };
-<span class="fc" id="L609">        intervalExprMapping.put(v, newVar);</span>
-<span class="fc" id="L610">        return newVar;</span>
+<span class="fc" id="L619">        intervalExprMapping.put(v, newVar);</span>
+<span class="fc" id="L620">        return newVar;</span>
     }
 
     public CPCumulFunction getCumulFunction(CumulFunction f) {
-<span class="pc bpc" id="L614" title="1 of 2 branches missed.">        if (f instanceof CPCumulFunction cpe)</span>
-<span class="nc" id="L615">            return cpe;</span>
-<span class="fc" id="L616">        CPCumulFunction cached = cumulFunMapping.get(f);</span>
-<span class="pc bpc" id="L617" title="1 of 2 branches missed.">        if (cached != null)</span>
-<span class="nc" id="L618">            return cached;</span>
-<span class="pc bpc" id="L619" title="5 of 8 branches missed.">        CPCumulFunction c = switch (f) {</span>
-<span class="fc" id="L620">            case FlatCumulFunction ignored -&gt; new CPFlatCumulFunction();</span>
-<span class="nc" id="L621">            case MinusCumulFunction minus -&gt;</span>
-<span class="nc" id="L622">                new CPMinusCumulFunction(getCumulFunction(minus.left()), getCumulFunction(minus.right()));</span>
-<span class="nc" id="L623">            case PlusCumulFunction plus -&gt;</span>
-<span class="nc" id="L624">                new CPPlusCumulFunction(getCumulFunction(plus.left()), getCumulFunction(plus.right()));</span>
-<span class="fc" id="L625">            case PulseCumulFunction pulse -&gt;</span>
-<span class="fc" id="L626">                new CPPulseCumulFunction(getCPVar(pulse.interval), getCPVar(pulse.height));</span>
-<span class="nc" id="L627">            case StepAtEndCumulFunction step -&gt;</span>
-<span class="nc" id="L628">                new CPStepAtEndCumulFunction(getCPVar(step.interval), step.hMin, step.hMax);</span>
-<span class="nc" id="L629">            case StepAtStartCumulFunction step -&gt;</span>
-<span class="nc" id="L630">                new CPStepAtStartCumulFunction(getCPVar(step.interval), step.hMin, step.hMax);</span>
-<span class="fc" id="L631">            case SumCumulFunction sum -&gt;</span>
-<span class="fc" id="L632">                new CPSumCumulFunction(</span>
-<span class="fc" id="L633">                        Arrays.stream(sum.functions).map(this::getCumulFunction).toArray(CPCumulFunction[]::new));</span>
-<span class="pc" id="L634">            default -&gt; throw new NotImplementedException(&quot;Unknown cumul expression type %s&quot;.formatted(f.getClass()));</span>
+<span class="pc bpc" id="L624" title="1 of 2 branches missed.">        if (f instanceof CPCumulFunction cpe)</span>
+<span class="nc" id="L625">            return cpe;</span>
+<span class="fc" id="L626">        CPCumulFunction cached = cumulFunMapping.get(f);</span>
+<span class="pc bpc" id="L627" title="1 of 2 branches missed.">        if (cached != null)</span>
+<span class="nc" id="L628">            return cached;</span>
+<span class="pc bpc" id="L629" title="1 of 8 branches missed.">        CPCumulFunction c = switch (f) {</span>
+<span class="fc" id="L630">            case FlatCumulFunction ignored -&gt; new CPFlatCumulFunction();</span>
+<span class="fc" id="L631">            case MinusCumulFunction minus -&gt;</span>
+<span class="fc" id="L632">                new CPMinusCumulFunction(getCumulFunction(minus.left()), getCumulFunction(minus.right()));</span>
+<span class="fc" id="L633">            case PlusCumulFunction plus -&gt;</span>
+<span class="fc" id="L634">                new CPPlusCumulFunction(getCumulFunction(plus.left()), getCumulFunction(plus.right()));</span>
+<span class="fc" id="L635">            case PulseCumulFunction pulse -&gt;</span>
+<span class="fc" id="L636">                new CPPulseCumulFunction(getCPVar(pulse.interval), getCPVar(pulse.height));</span>
+<span class="fc" id="L637">            case StepAtEndCumulFunction step -&gt;</span>
+<span class="fc" id="L638">                new CPStepAtEndCumulFunction(getCPVar(step.interval), step.hMin, step.hMax);</span>
+<span class="fc" id="L639">            case StepAtStartCumulFunction step -&gt;</span>
+<span class="fc" id="L640">                new CPStepAtStartCumulFunction(getCPVar(step.interval), step.hMin, step.hMax);</span>
+<span class="fc" id="L641">            case SumCumulFunction sum -&gt;</span>
+<span class="fc" id="L642">                new CPSumCumulFunction(</span>
+<span class="fc" id="L643">                        Arrays.stream(sum.functions).map(this::getCumulFunction).toArray(CPCumulFunction[]::new));</span>
+<span class="pc" id="L644">            default -&gt; throw new NotImplementedException(&quot;Unknown cumul expression type %s&quot;.formatted(f.getClass()));</span>
         };
-<span class="fc" id="L636">        cumulFunMapping.put(f, c);</span>
-<span class="fc" id="L637">        return c;</span>
+<span class="fc" id="L646">        cumulFunMapping.put(f, c);</span>
+<span class="fc" id="L647">        return c;</span>
     }
 
     public IntObjective minimize(IntExpression v) {
-<span class="fc" id="L641">        return solver.minimize(getCPVar(v));</span>
+<span class="fc" id="L651">        return solver.minimize(getCPVar(v));</span>
     }
 
     public IntObjective maximize(IntExpression v) {
-<span class="nc" id="L645">        return solver.maximize(getCPVar(v));</span>
+<span class="nc" id="L655">        return solver.maximize(getCPVar(v));</span>
     }
 
     @Override
     public void add(Constraint c, boolean enforceFixPoint) {
-<span class="fc bfc" id="L650" title="All 2 branches covered.">        if (!enforceFixPoint) {</span>
-<span class="nc" id="L651">            noFixPoint(() -&gt; instantiateConstraint(c));</span>
+<span class="fc bfc" id="L660" title="All 2 branches covered.">        if (!enforceFixPoint) {</span>
+<span class="fc" id="L661">            noFixPoint(() -&gt; instantiateConstraint(c));</span>
         } else {
-<span class="fc" id="L653">            instantiateConstraint(c);</span>
+<span class="fc" id="L663">            instantiateConstraint(c);</span>
         }
 
-<span class="fc" id="L656">        model.setValue(model.value().add(c));</span>
-<span class="fc" id="L657">    }</span>
+<span class="fc" id="L666">        model.setValue(model.value().add(c));</span>
+<span class="fc" id="L667">    }</span>
 
     @Override
     public void jumpTo(SymbolicModel node, boolean enforceFixPoint) {
         // Find the first node in common
         // Nodes are compared by identity. SymbolicModel is a record, whose hashCode/equals walk the whole chain of
         // parents and constraints for each node: quadratic in the size of the model, and a stack overflow on long ones.
-<span class="fc" id="L664">        Set&lt;SymbolicModel&gt; nodeCurrentlyPresent = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap&lt;&gt;());</span>
+<span class="fc" id="L674">        Set&lt;SymbolicModel&gt; nodeCurrentlyPresent = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap&lt;&gt;());</span>
 
-<span class="fc" id="L666">        SymbolicModel cur = model.value();</span>
-<span class="fc bfc" id="L667" title="All 2 branches covered.">        while (cur != concretizedNode) {</span>
-<span class="fc" id="L668">            nodeCurrentlyPresent.add(cur);</span>
-<span class="fc" id="L669">            cur = cur.parent();</span>
+<span class="fc" id="L676">        SymbolicModel cur = model.value();</span>
+<span class="fc bfc" id="L677" title="All 2 branches covered.">        while (cur != concretizedNode) {</span>
+<span class="fc" id="L678">            nodeCurrentlyPresent.add(cur);</span>
+<span class="fc" id="L679">            cur = cur.parent();</span>
         }
-<span class="fc" id="L671">        nodeCurrentlyPresent.add(cur);</span>
+<span class="fc" id="L681">        nodeCurrentlyPresent.add(cur);</span>
 
-<span class="fc" id="L673">        cur = node;</span>
-<span class="pc bpc" id="L674" title="1 of 4 branches missed.">        while (cur != null &amp;&amp; !nodeCurrentlyPresent.contains(cur)) {</span>
-<span class="fc" id="L675">            cur = cur.parent();</span>
+<span class="fc" id="L683">        cur = node;</span>
+<span class="pc bpc" id="L684" title="1 of 4 branches missed.">        while (cur != null &amp;&amp; !nodeCurrentlyPresent.contains(cur)) {</span>
+<span class="fc" id="L685">            cur = cur.parent();</span>
         }
-<span class="fc" id="L677">        SymbolicModel firstCommonNode = cur;</span>
+<span class="fc" id="L687">        SymbolicModel firstCommonNode = cur;</span>
 
         // Now list the nodes before this first common node
-<span class="fc" id="L680">        nodeCurrentlyPresent.clear();</span>
-<span class="fc" id="L681">        cur = firstCommonNode;</span>
-<span class="fc bfc" id="L682" title="All 2 branches covered.">        while (cur != null) {</span>
-<span class="fc" id="L683">            nodeCurrentlyPresent.add(cur);</span>
-<span class="fc" id="L684">            cur = cur.parent();</span>
+<span class="fc" id="L690">        nodeCurrentlyPresent.clear();</span>
+<span class="fc" id="L691">        cur = firstCommonNode;</span>
+<span class="fc bfc" id="L692" title="All 2 branches covered.">        while (cur != null) {</span>
+<span class="fc" id="L693">            nodeCurrentlyPresent.add(cur);</span>
+<span class="fc" id="L694">            cur = cur.parent();</span>
         }
 
         // Now revert the solver until we are at a node below the first common node
-<span class="fc" id="L688">        boolean hasJumped = false; // set to true if the solver has actually jumped (in case jumping to the current</span>
+<span class="fc" id="L698">        boolean hasJumped = false; // set to true if the solver has actually jumped (in case jumping to the current</span>
                                    // location)
-<span class="fc bfc" id="L690" title="All 2 branches covered.">        while (!nodeCurrentlyPresent.contains(model.value())) {</span>
-<span class="fc" id="L691">            hasJumped = true;</span>
-<span class="fc" id="L692">            getStateManager().restoreState();</span>
+<span class="fc bfc" id="L700" title="All 2 branches covered.">        while (!nodeCurrentlyPresent.contains(model.value())) {</span>
+<span class="fc" id="L701">            hasJumped = true;</span>
+<span class="fc" id="L702">            getStateManager().restoreState();</span>
         }
-<span class="fc bfc" id="L694" title="All 2 branches covered.">        if (hasJumped)</span>
-<span class="fc" id="L695">            getStateManager().saveState();</span>
+<span class="fc bfc" id="L704" title="All 2 branches covered.">        if (hasJumped)</span>
+<span class="fc" id="L705">            getStateManager().saveState();</span>
 
         // We now just have to add constraints until we are at the right node
-<span class="fc" id="L698">        ArrayDeque&lt;Constraint&gt; needConcretization = new ArrayDeque&lt;&gt;();</span>
-<span class="fc" id="L699">        cur = node;</span>
-<span class="fc bfc" id="L700" title="All 2 branches covered.">        while (cur != model.value()) {</span>
-<span class="fc" id="L701">            needConcretization.addFirst(cur.constraint());</span>
-<span class="fc" id="L702">            cur = cur.parent();</span>
+<span class="fc" id="L708">        ArrayDeque&lt;Constraint&gt; needConcretization = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L709">        cur = node;</span>
+<span class="fc bfc" id="L710" title="All 2 branches covered.">        while (cur != model.value()) {</span>
+<span class="fc" id="L711">            needConcretization.addFirst(cur.constraint());</span>
+<span class="fc" id="L712">            cur = cur.parent();</span>
         }
 
-<span class="fc" id="L705">        noFixPoint(() -&gt; {</span>
-<span class="fc bfc" id="L706" title="All 2 branches covered.">            for (Constraint cln : needConcretization) {</span>
-<span class="fc" id="L707">                instantiateConstraint(cln);</span>
-<span class="fc" id="L708">            }</span>
-<span class="fc" id="L709">        });</span>
-<span class="pc bpc" id="L710" title="1 of 2 branches missed.">        if (enforceFixPoint)</span>
-<span class="fc" id="L711">            solver.fixPoint();</span>
+<span class="fc" id="L715">        noFixPoint(() -&gt; {</span>
+<span class="fc bfc" id="L716" title="All 2 branches covered.">            for (Constraint cln : needConcretization) {</span>
+<span class="fc" id="L717">                instantiateConstraint(cln);</span>
+<span class="fc" id="L718">            }</span>
+<span class="fc" id="L719">        });</span>
+<span class="fc bfc" id="L720" title="All 2 branches covered.">        if (enforceFixPoint)</span>
+<span class="fc" id="L721">            solver.fixPoint();</span>
 
-<span class="fc" id="L713">        model.setValue(node);</span>
-<span class="fc" id="L714">    }</span>
+<span class="fc" id="L723">        model.setValue(node);</span>
+<span class="fc" id="L724">    }</span>
 
     @Override
     public void jumpToChild(SymbolicModel m, boolean enforceFixPoint) {
-<span class="fc" id="L718">        SymbolicModel me = model.value();</span>
-<span class="fc" id="L719">        ArrayDeque&lt;Constraint&gt; todo = new ArrayDeque&lt;&gt;();</span>
-<span class="fc" id="L720">        SymbolicModel child = m;</span>
-<span class="fc bfc" id="L721" title="All 2 branches covered.">        while (child != me) {</span>
-<span class="fc bfc" id="L722" title="All 2 branches covered.">            if (child.isEmpty())</span>
-<span class="fc" id="L723">                throw new NotAChildModelException();</span>
-<span class="fc" id="L724">            todo.addLast(child.constraint());</span>
-<span class="pc bpc" id="L725" title="1 of 2 branches missed.">            if (child.parent() == null)</span>
-<span class="nc" id="L726">                throw new NotAChildModelException();</span>
-<span class="fc" id="L727">            child = child.parent();</span>
+<span class="fc" id="L728">        SymbolicModel me = model.value();</span>
+<span class="fc" id="L729">        ArrayDeque&lt;Constraint&gt; todo = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L730">        SymbolicModel child = m;</span>
+<span class="fc bfc" id="L731" title="All 2 branches covered.">        while (child != me) {</span>
+<span class="fc bfc" id="L732" title="All 2 branches covered.">            if (child.isEmpty())</span>
+<span class="fc" id="L733">                throw new NotAChildModelException();</span>
+<span class="fc" id="L734">            todo.addLast(child.constraint());</span>
+<span class="pc bpc" id="L735" title="1 of 2 branches missed.">            if (child.parent() == null)</span>
+<span class="nc" id="L736">                throw new NotAChildModelException();</span>
+<span class="fc" id="L737">            child = child.parent();</span>
         }
-<span class="fc" id="L729">        noFixPoint(() -&gt; {</span>
-<span class="fc bfc" id="L730" title="All 2 branches covered.">            for (Constraint cln : todo) {</span>
-<span class="fc" id="L731">                instantiateConstraint(cln);</span>
-<span class="fc" id="L732">            }</span>
-<span class="fc" id="L733">        });</span>
-<span class="pc bpc" id="L734" title="1 of 2 branches missed.">        if (enforceFixPoint)</span>
-<span class="fc" id="L735">            solver.fixPoint();</span>
-<span class="fc" id="L736">    }</span>
+<span class="fc" id="L739">        noFixPoint(() -&gt; {</span>
+<span class="fc bfc" id="L740" title="All 2 branches covered.">            for (Constraint cln : todo) {</span>
+<span class="fc" id="L741">                instantiateConstraint(cln);</span>
+<span class="fc" id="L742">            }</span>
+<span class="fc" id="L743">        });</span>
+<span class="pc bpc" id="L744" title="1 of 2 branches missed.">        if (enforceFixPoint)</span>
+<span class="fc" id="L745">            solver.fixPoint();</span>
+<span class="fc" id="L746">    }</span>
 
     @Override
     public SymbolicModel symbolicCopy() {
-<span class="fc" id="L740">        return model.value();</span>
+<span class="fc" id="L750">        return model.value();</span>
     }
 
     @Override
     public java.util.List&lt;java.util.List&lt;IntExpression&gt;&gt; getVariableGroups() {
-<span class="fc" id="L745">        return model.value().getVariableGroups();</span>
+<span class="fc" id="L755">        return model.value().getVariableGroups();</span>
     }
 
     @Override
     public Iterable&lt;Constraint&gt; getConstraints() {
-<span class="fc" id="L750">        return model.value().getConstraints();</span>
+<span class="fc" id="L760">        return model.value().getConstraints();</span>
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L755">        return modelProxy;</span>
+<span class="fc" id="L765">        return modelProxy;</span>
     }
 
     private void instantiateBoolExpression(BoolExpression expr) {
-<span class="pc bpc" id="L759" title="2 of 15 branches missed.">        switch (expr) {</span>
-<span class="fc" id="L760">            case Eq e -&gt; {</span>
-<span class="pc bpc" id="L761" title="1 of 2 branches missed.">                if (firstConstruction)</span>
-<span class="nc" id="L762">                    throw new RuntimeException(&quot;It should be impossible to post new Equal constraints while building&quot;);</span>
-<span class="fc bfc" id="L763" title="All 2 branches covered.">                if (e.a() instanceof Constant c) {</span>
-<span class="fc" id="L764">                    getCPVar(e.b()).fix(c.v());</span>
-<span class="fc" id="L765">                    fixpoint();</span>
-<span class="pc bpc" id="L766" title="1 of 2 branches missed.">                } else if (e.b() instanceof Constant c) {</span>
-<span class="fc" id="L767">                    getCPVar(e.a()).fix(c.v());</span>
-<span class="fc" id="L768">                    fixpoint();</span>
+<span class="pc bpc" id="L769" title="1 of 15 branches missed.">        switch (expr) {</span>
+<span class="fc" id="L770">            case Eq e -&gt; {</span>
+<span class="fc bfc" id="L771" title="All 2 branches covered.">                if (e.a() instanceof Constant c) {</span>
+<span class="fc" id="L772">                    getCPVar(e.b()).fix(c.v());</span>
+<span class="fc" id="L773">                    fixpoint();</span>
+<span class="fc bfc" id="L774" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
+<span class="fc" id="L775">                    getCPVar(e.a()).fix(c.v());</span>
+<span class="fc" id="L776">                    fixpoint();</span>
                 } else {
-<span class="nc" id="L770">                    post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(e.a()), getCPVar(e.b())));</span>
+<span class="fc" id="L778">                    post(new org.maxicp.cp.engine.constraints.Equal(getCPVar(e.a()), getCPVar(e.b())));</span>
                 }
-<span class="nc" id="L772">            }</span>
-<span class="nc" id="L773">            case And a -&gt; {</span>
-<span class="nc bnc" id="L774" title="All 2 branches missed.">                for (BoolExpression e : a.exprs()) {</span>
-<span class="nc" id="L775">                    instantiateBoolExpression(e);</span>
-<span class="nc" id="L776">                }</span>
-<span class="nc" id="L777">            }</span>
-<span class="fc" id="L778">            case Not e -&gt; {</span>
-<span class="fc" id="L779">                CPBoolVar b = getCPVar(e.a());</span>
-<span class="fc" id="L780">                post(CPFactory.not(b));</span>
-<span class="fc" id="L781">            }</span>
-<span class="fc" id="L782">            case NotEq e -&gt; {</span>
-<span class="fc bfc" id="L783" title="All 2 branches covered.">                if (e.a() instanceof Constant c) {</span>
-<span class="fc" id="L784">                    getCPVar(e.b()).remove(c.v());</span>
-<span class="fc" id="L785">                    fixpoint();</span>
-<span class="fc bfc" id="L786" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
-<span class="fc" id="L787">                    getCPVar(e.a()).remove(c.v());</span>
-<span class="fc" id="L788">                    fixpoint();</span>
+<span class="fc" id="L780">            }</span>
+<span class="fc" id="L781">            case And a -&gt; {</span>
+<span class="fc bfc" id="L782" title="All 2 branches covered.">                for (BoolExpression e : a.exprs()) {</span>
+<span class="fc" id="L783">                    instantiateBoolExpression(e);</span>
+<span class="fc" id="L784">                }</span>
+<span class="fc" id="L785">            }</span>
+<span class="fc" id="L786">            case Not e -&gt; {</span>
+<span class="fc" id="L787">                CPBoolVar b = getCPVar(e.a());</span>
+<span class="fc" id="L788">                post(CPFactory.not(b));</span>
+<span class="fc" id="L789">            }</span>
+<span class="fc" id="L790">            case NotEq e -&gt; {</span>
+<span class="fc bfc" id="L791" title="All 2 branches covered.">                if (e.a() instanceof Constant c) {</span>
+<span class="fc" id="L792">                    getCPVar(e.b()).remove(c.v());</span>
+<span class="fc" id="L793">                    fixpoint();</span>
+<span class="fc bfc" id="L794" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
+<span class="fc" id="L795">                    getCPVar(e.a()).remove(c.v());</span>
+<span class="fc" id="L796">                    fixpoint();</span>
                 } else {
-<span class="fc" id="L790">                    post(new org.maxicp.cp.engine.constraints.NotEqual(getCPVar(e.a()), getCPVar(e.b())));</span>
+<span class="fc" id="L798">                    post(new org.maxicp.cp.engine.constraints.NotEqual(getCPVar(e.a()), getCPVar(e.b())));</span>
                 }
-<span class="fc" id="L792">            }</span>
-<span class="fc" id="L793">            case LessOrEq e -&gt; {</span>
-<span class="pc bpc" id="L794" title="1 of 2 branches missed.">                if (e.a() instanceof Constant c) {</span>
-<span class="nc" id="L795">                    getCPVar(e.b()).removeBelow(c.v());</span>
-<span class="nc" id="L796">                    fixpoint();</span>
-<span class="fc bfc" id="L797" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
-<span class="fc" id="L798">                    getCPVar(e.a()).removeAbove(c.v());</span>
-<span class="fc" id="L799">                    fixpoint();</span>
+<span class="fc" id="L800">            }</span>
+<span class="fc" id="L801">            case LessOrEq e -&gt; {</span>
+<span class="pc bpc" id="L802" title="1 of 2 branches missed.">                if (e.a() instanceof Constant c) {</span>
+<span class="nc" id="L803">                    getCPVar(e.b()).removeBelow(c.v());</span>
+<span class="nc" id="L804">                    fixpoint();</span>
+<span class="fc bfc" id="L805" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
+<span class="fc" id="L806">                    getCPVar(e.a()).removeAbove(c.v());</span>
+<span class="fc" id="L807">                    fixpoint();</span>
                 } else {
-<span class="fc" id="L801">                    post(new org.maxicp.cp.engine.constraints.LessOrEqual(getCPVar(e.a()), getCPVar(e.b())));</span>
+<span class="fc" id="L809">                    post(new org.maxicp.cp.engine.constraints.LessOrEqual(getCPVar(e.a()), getCPVar(e.b())));</span>
                 }
-<span class="fc" id="L803">            }</span>
-<span class="fc" id="L804">            case GreaterOrEq e -&gt; {</span>
-<span class="pc bpc" id="L805" title="1 of 2 branches missed.">                if (e.a() instanceof Constant c) {</span>
-<span class="nc" id="L806">                    getCPVar(e.b()).removeAbove(c.v());</span>
-<span class="nc" id="L807">                    fixpoint();</span>
-<span class="pc bpc" id="L808" title="1 of 2 branches missed.">                } else if (e.b() instanceof Constant c) {</span>
-<span class="fc" id="L809">                    getCPVar(e.a()).removeBelow(c.v());</span>
-<span class="fc" id="L810">                    fixpoint();</span>
+<span class="fc" id="L811">            }</span>
+<span class="fc" id="L812">            case GreaterOrEq e -&gt; {</span>
+<span class="pc bpc" id="L813" title="1 of 2 branches missed.">                if (e.a() instanceof Constant c) {</span>
+<span class="nc" id="L814">                    getCPVar(e.b()).removeAbove(c.v());</span>
+<span class="nc" id="L815">                    fixpoint();</span>
+<span class="fc bfc" id="L816" title="All 2 branches covered.">                } else if (e.b() instanceof Constant c) {</span>
+<span class="fc" id="L817">                    getCPVar(e.a()).removeBelow(c.v());</span>
+<span class="fc" id="L818">                    fixpoint();</span>
                 } else {
-<span class="nc" id="L812">                    post(new org.maxicp.cp.engine.constraints.LessOrEqual(getCPVar(e.b()), getCPVar(e.a())));</span>
+<span class="fc" id="L820">                    post(new org.maxicp.cp.engine.constraints.LessOrEqual(getCPVar(e.b()), getCPVar(e.a())));</span>
                 }
-<span class="nc" id="L814">            }</span>
-<span class="fc" id="L815">            case Or e -&gt;</span>
-<span class="fc" id="L816">                post(new org.maxicp.cp.engine.constraints.Or(getCPVar(e.exprs().toArray(BoolExpression[]::new))));</span>
-<span class="fc" id="L817">            case InSet e -&gt; {</span>
-<span class="fc" id="L818">                CPIntVar v = getCPVar(e.a());</span>
-<span class="fc" id="L819">                int[] values = new int[v.size()];</span>
-<span class="fc" id="L820">                v.fillArray(values);</span>
-<span class="fc bfc" id="L821" title="All 2 branches covered.">                for (int val : values) {</span>
-<span class="fc bfc" id="L822" title="All 2 branches covered.">                    if (!e.b().contains(val))</span>
-<span class="fc" id="L823">                        v.remove(val);</span>
+<span class="fc" id="L822">            }</span>
+<span class="fc" id="L823">            case Or e -&gt;</span>
+<span class="fc" id="L824">                post(new org.maxicp.cp.engine.constraints.Or(getCPVar(e.exprs().toArray(BoolExpression[]::new))));</span>
+<span class="fc" id="L825">            case InSet e -&gt; {</span>
+<span class="fc" id="L826">                CPIntVar v = getCPVar(e.a());</span>
+<span class="fc" id="L827">                int[] values = new int[v.size()];</span>
+<span class="fc" id="L828">                v.fillArray(values);</span>
+<span class="fc bfc" id="L829" title="All 2 branches covered.">                for (int val : values) {</span>
+<span class="fc bfc" id="L830" title="All 2 branches covered.">                    if (!e.b().contains(val))</span>
+<span class="fc" id="L831">                        v.remove(val);</span>
                 }
-<span class="fc" id="L825">                fixpoint();</span>
-<span class="fc" id="L826">            }</span>
-<span class="fc" id="L827">            case EndBeforeStart e -&gt; {</span>
-<span class="fc" id="L828">                post(new org.maxicp.cp.engine.constraints.scheduling.EndBeforeStart(getCPVar(e.a()), getCPVar(e.b())));</span>
-<span class="fc" id="L829">            }</span>
-<span class="fc" id="L830">            case EndBefore e -&gt; {</span>
-<span class="fc" id="L831">                post(new org.maxicp.cp.engine.constraints.scheduling.EndBefore(getCPVar(e.intervalVar()),</span>
-<span class="fc" id="L832">                        getCPVar(e.end())));</span>
-<span class="fc" id="L833">            }</span>
-<span class="fc" id="L834">            case EndAfter e -&gt; {</span>
-<span class="fc" id="L835">                post(new org.maxicp.cp.engine.constraints.scheduling.EndAfter(getCPVar(e.interval()),</span>
-<span class="fc" id="L836">                        getCPVar(e.value())));</span>
+<span class="fc" id="L833">                fixpoint();</span>
+<span class="fc" id="L834">            }</span>
+<span class="fc" id="L835">            case EndBeforeStart e -&gt; {</span>
+<span class="fc" id="L836">                post(new org.maxicp.cp.engine.constraints.scheduling.EndBeforeStart(getCPVar(e.a()), getCPVar(e.b())));</span>
 <span class="fc" id="L837">            }</span>
-<span class="fc" id="L838">            case StartAfter s -&gt; {</span>
-<span class="fc" id="L839">                post(new org.maxicp.cp.engine.constraints.scheduling.StartAfter(getCPVar(s.interval()),</span>
-<span class="fc" id="L840">                        getCPVar(s.value())));</span>
+<span class="fc" id="L838">            case EndBefore e -&gt; {</span>
+<span class="fc" id="L839">                post(new org.maxicp.cp.engine.constraints.scheduling.EndBefore(getCPVar(e.intervalVar()),</span>
+<span class="fc" id="L840">                        getCPVar(e.end())));</span>
 <span class="fc" id="L841">            }</span>
-<span class="fc" id="L842">            case StartBefore s -&gt; {</span>
-<span class="fc" id="L843">                post(new org.maxicp.cp.engine.constraints.scheduling.StartBefore(getCPVar(s.interval()),</span>
-<span class="fc" id="L844">                        getCPVar(s.value())));</span>
+<span class="fc" id="L842">            case EndAfter e -&gt; {</span>
+<span class="fc" id="L843">                post(new org.maxicp.cp.engine.constraints.scheduling.EndAfter(getCPVar(e.interval()),</span>
+<span class="fc" id="L844">                        getCPVar(e.value())));</span>
 <span class="fc" id="L845">            }</span>
-<span class="fc" id="L846">            case org.maxicp.modeling.algebra.bool.Present p -&gt; {</span>
-<span class="fc" id="L847">                getCPVar(p.interval().status()).fix(true);</span>
-<span class="fc" id="L848">                fixpoint();</span>
+<span class="fc" id="L846">            case StartAfter s -&gt; {</span>
+<span class="fc" id="L847">                post(new org.maxicp.cp.engine.constraints.scheduling.StartAfter(getCPVar(s.interval()),</span>
+<span class="fc" id="L848">                        getCPVar(s.value())));</span>
 <span class="fc" id="L849">            }</span>
+<span class="fc" id="L850">            case StartBefore s -&gt; {</span>
+<span class="fc" id="L851">                post(new org.maxicp.cp.engine.constraints.scheduling.StartBefore(getCPVar(s.interval()),</span>
+<span class="fc" id="L852">                        getCPVar(s.value())));</span>
+<span class="fc" id="L853">            }</span>
+<span class="fc" id="L854">            case org.maxicp.modeling.algebra.bool.Present p -&gt; {</span>
+<span class="fc" id="L855">                getCPVar(p.interval().status()).fix(true);</span>
+<span class="fc" id="L856">                fixpoint();</span>
+<span class="fc" id="L857">            }</span>
             default -&gt;
-<span class="nc" id="L851">                throw new NotYetImplementedException(</span>
-<span class="nc" id="L852">                        &quot;Unknown expression type %s in instantiateBoolExpression&quot;.formatted(expr.getClass()));</span>
+<span class="nc" id="L859">                throw new NotYetImplementedException(</span>
+<span class="nc" id="L860">                        &quot;Unknown expression type %s in instantiateBoolExpression&quot;.formatted(expr.getClass()));</span>
         }
-<span class="fc" id="L854">    }</span>
+<span class="fc" id="L862">    }</span>
 
     private void instantiateConstraint(Constraint c) {
-<span class="pc bpc" id="L857" title="5 of 38 branches missed.">        switch (c) {</span>
-<span class="fc" id="L858">            case AllDifferent a -&gt; {</span>
-<span class="fc" id="L859">                CPIntVar[] args = Arrays.stream(a.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L860">                post(new org.maxicp.cp.engine.constraints.AllDifferentDC(args));</span>
-<span class="fc" id="L861">            }</span>
-<span class="fc" id="L862">            case CardinalityMin cardMin -&gt; {</span>
-<span class="fc" id="L863">                CPIntVar[] args = Arrays.stream(cardMin.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L864">                int[] card = cardMin.array();</span>
-<span class="fc" id="L865">                post(new org.maxicp.cp.engine.constraints.CardinalityMinFWC(args, card));</span>
-<span class="fc" id="L866">            }</span>
-<span class="fc" id="L867">            case CardinalityMax cardMax -&gt; {</span>
-<span class="fc" id="L868">                CPIntVar[] args = Arrays.stream(cardMax.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L869">                int[] card = cardMax.array();</span>
-<span class="fc" id="L870">                post(new org.maxicp.cp.engine.constraints.CardinalityMaxFWC(args, card));</span>
-<span class="fc" id="L871">            }</span>
-<span class="fc" id="L872">            case BinPacking binPacking -&gt; {</span>
-<span class="fc" id="L873">                CPIntVar[] x = Arrays.stream(binPacking.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L874">                int[] w = binPacking.weights();</span>
-<span class="fc" id="L875">                CPIntVar[] l = Arrays.stream(binPacking.loads()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L876">                post(new org.maxicp.cp.engine.constraints.BinPacking(x, w, l));</span>
-<span class="fc" id="L877">            }</span>
-<span class="fc" id="L878">            case Sorted sorted -&gt; {</span>
-<span class="fc" id="L879">                CPIntVar[] x = Arrays.stream(sorted.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L880">                CPIntVar[] o = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L881">                CPIntVar[] y = Arrays.stream(sorted.y()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L882">                post(new org.maxicp.cp.engine.constraints.Sorted(x, o, y));</span>
-<span class="fc" id="L883">            }</span>
-<span class="fc" id="L884">            case Table t -&gt; {</span>
-<span class="fc bfc" id="L885" title="All 2 branches covered.">                if (t.starred().isEmpty())</span>
-<span class="fc" id="L886">                    post(new org.maxicp.cp.engine.constraints.TableCT(getCPVar(t.x()), t.array()));</span>
+<span class="pc bpc" id="L865" title="5 of 38 branches missed.">        switch (c) {</span>
+<span class="fc" id="L866">            case AllDifferent a -&gt; {</span>
+<span class="fc" id="L867">                CPIntVar[] args = Arrays.stream(a.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L868">                post(new org.maxicp.cp.engine.constraints.AllDifferentDC(args));</span>
+<span class="fc" id="L869">            }</span>
+<span class="fc" id="L870">            case CardinalityMin cardMin -&gt; {</span>
+<span class="fc" id="L871">                CPIntVar[] args = Arrays.stream(cardMin.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L872">                int[] card = cardMin.array();</span>
+<span class="fc" id="L873">                post(new org.maxicp.cp.engine.constraints.CardinalityMinFWC(args, card));</span>
+<span class="fc" id="L874">            }</span>
+<span class="fc" id="L875">            case CardinalityMax cardMax -&gt; {</span>
+<span class="fc" id="L876">                CPIntVar[] args = Arrays.stream(cardMax.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L877">                int[] card = cardMax.array();</span>
+<span class="fc" id="L878">                post(new org.maxicp.cp.engine.constraints.CardinalityMaxFWC(args, card));</span>
+<span class="fc" id="L879">            }</span>
+<span class="fc" id="L880">            case BinPacking binPacking -&gt; {</span>
+<span class="fc" id="L881">                CPIntVar[] x = Arrays.stream(binPacking.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L882">                int[] w = binPacking.weights();</span>
+<span class="fc" id="L883">                CPIntVar[] l = Arrays.stream(binPacking.loads()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L884">                post(new org.maxicp.cp.engine.constraints.BinPacking(x, w, l));</span>
+<span class="fc" id="L885">            }</span>
+<span class="fc" id="L886">            case Sorted sorted -&gt; {</span>
+<span class="fc" id="L887">                CPIntVar[] x = Arrays.stream(sorted.x()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L888">                CPIntVar[] o = Arrays.stream(sorted.o()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L889">                CPIntVar[] y = Arrays.stream(sorted.y()).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L890">                post(new org.maxicp.cp.engine.constraints.Sorted(x, o, y));</span>
+<span class="fc" id="L891">            }</span>
+<span class="fc" id="L892">            case Table t -&gt; {</span>
+<span class="fc bfc" id="L893" title="All 2 branches covered.">                if (t.starred().isEmpty())</span>
+<span class="fc" id="L894">                    post(new org.maxicp.cp.engine.constraints.TableCT(getCPVar(t.x()), t.array()));</span>
                 else
-<span class="fc" id="L888">                    post(new org.maxicp.cp.engine.constraints.ShortTableCT(getCPVar(t.x()), t.array(),</span>
-<span class="fc" id="L889">                            t.starred().get()));</span>
-<span class="fc" id="L890">            }</span>
-<span class="fc" id="L891">            case NegTable t -&gt; {</span>
-<span class="pc bpc" id="L892" title="1 of 2 branches missed.">                if (t.starred().isEmpty())</span>
-<span class="fc" id="L893">                    post(new org.maxicp.cp.engine.constraints.NegTableCT(getCPVar(t.x()), t.array()));</span>
+<span class="fc" id="L896">                    post(new org.maxicp.cp.engine.constraints.ShortTableCT(getCPVar(t.x()), t.array(),</span>
+<span class="fc" id="L897">                            t.starred().get()));</span>
+<span class="fc" id="L898">            }</span>
+<span class="fc" id="L899">            case NegTable t -&gt; {</span>
+<span class="pc bpc" id="L900" title="1 of 2 branches missed.">                if (t.starred().isEmpty())</span>
+<span class="fc" id="L901">                    post(new org.maxicp.cp.engine.constraints.NegTableCT(getCPVar(t.x()), t.array()));</span>
                 else
-<span class="nc" id="L895">                    throw new NotYetImplementedException(</span>
+<span class="nc" id="L903">                    throw new NotYetImplementedException(</span>
                             &quot;Negative Table with stars is available in maxicp.cp but not yet implemented&quot;);
             }
             // -----------------------------------------
-<span class="fc" id="L899">            case Circuit circuit -&gt; {</span>
-<span class="fc" id="L900">                post(new org.maxicp.cp.engine.constraints.Circuit(getCPVar(circuit.successor())));</span>
-<span class="fc" id="L901">            }</span>
-<span class="fc" id="L902">            case SubCircuit subCircuit -&gt; {</span>
-<span class="fc" id="L903">                post(new org.maxicp.cp.engine.constraints.SubCircuit(getCPVar(subCircuit.successor())));</span>
-<span class="fc" id="L904">            }</span>
-<span class="fc" id="L905">            case LexLe lex -&gt; {</span>
-<span class="fc" id="L906">                post(new org.maxicp.cp.engine.constraints.LexLe(getCPVar(lex.x()), getCPVar(lex.y()), lex.strict()));</span>
-<span class="fc" id="L907">            }</span>
-<span class="fc" id="L908">            case Among among -&gt; {</span>
-<span class="fc" id="L909">                post(new org.maxicp.cp.engine.constraints.Among(getCPVar(among.x()), among.values(), getCPVar(among.count())));</span>
-<span class="fc" id="L910">            }</span>
-<span class="fc" id="L911">            case Require require -&gt; {</span>
-<span class="fc" id="L912">                post(new org.maxicp.cp.engine.constraints.seqvar.Require(getCPVar(require.seqVar()), require.node()));</span>
-<span class="fc" id="L913">            }</span>
-<span class="fc" id="L914">            case Insert insert -&gt; {</span>
-<span class="fc" id="L915">                post(new org.maxicp.cp.engine.constraints.seqvar.Insert(getCPVar(insert.seqVar()), insert.prev(),</span>
-<span class="fc" id="L916">                        insert.node()));</span>
-<span class="fc" id="L917">            }</span>
-<span class="fc" id="L918">            case Exclude exclude -&gt; {</span>
-<span class="fc" id="L919">                post(new org.maxicp.cp.engine.constraints.seqvar.Exclude(getCPVar(exclude.seqVar()),</span>
-<span class="fc" id="L920">                        exclude.node()));</span>
+<span class="fc" id="L907">            case Circuit circuit -&gt; {</span>
+<span class="fc" id="L908">                post(new org.maxicp.cp.engine.constraints.Circuit(getCPVar(circuit.successor())));</span>
+<span class="fc" id="L909">            }</span>
+<span class="fc" id="L910">            case SubCircuit subCircuit -&gt; {</span>
+<span class="fc" id="L911">                post(new org.maxicp.cp.engine.constraints.SubCircuit(getCPVar(subCircuit.successor())));</span>
+<span class="fc" id="L912">            }</span>
+<span class="fc" id="L913">            case LexLe lex -&gt; {</span>
+<span class="fc" id="L914">                post(new org.maxicp.cp.engine.constraints.LexLe(getCPVar(lex.x()), getCPVar(lex.y()), lex.strict()));</span>
+<span class="fc" id="L915">            }</span>
+<span class="fc" id="L916">            case Among among -&gt; {</span>
+<span class="fc" id="L917">                post(new org.maxicp.cp.engine.constraints.Among(getCPVar(among.x()), among.values(), getCPVar(among.count())));</span>
+<span class="fc" id="L918">            }</span>
+<span class="fc" id="L919">            case Require require -&gt; {</span>
+<span class="fc" id="L920">                post(new org.maxicp.cp.engine.constraints.seqvar.Require(getCPVar(require.seqVar()), require.node()));</span>
 <span class="fc" id="L921">            }</span>
-<span class="fc" id="L922">            case Distance distance -&gt; {</span>
-<span class="fc" id="L923">                post(new org.maxicp.cp.engine.constraints.seqvar.Distance(getCPVar(distance.seqVar),</span>
-<span class="fc" id="L924">                        distance.distanceMatrix, getCPVar(distance.distance)));</span>
+<span class="fc" id="L922">            case Insert insert -&gt; {</span>
+<span class="fc" id="L923">                post(new org.maxicp.cp.engine.constraints.seqvar.Insert(getCPVar(insert.seqVar()), insert.prev(),</span>
+<span class="fc" id="L924">                        insert.node()));</span>
 <span class="fc" id="L925">            }</span>
-<span class="fc" id="L926">            case TransitionTimes transitionTimes -&gt; {</span>
-<span class="fc" id="L927">                CPIntVar[] time = Arrays.stream(transitionTimes.time).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
-<span class="fc" id="L928">                post(new org.maxicp.cp.engine.constraints.seqvar.TransitionTimes(</span>
-<span class="fc" id="L929">                        getCPVar(transitionTimes.seqVar), time, transitionTimes.dist, transitionTimes.serviceTime));</span>
-<span class="fc" id="L930">            }</span>
-<span class="fc" id="L931">            case org.maxicp.modeling.constraints.seqvar.Cumulative cumu -&gt; {</span>
-<span class="fc" id="L932">                post(new org.maxicp.cp.engine.constraints.seqvar.Cumulative(getCPVar(cumu.seqVar), cumu.starts,</span>
+<span class="fc" id="L926">            case Exclude exclude -&gt; {</span>
+<span class="fc" id="L927">                post(new org.maxicp.cp.engine.constraints.seqvar.Exclude(getCPVar(exclude.seqVar()),</span>
+<span class="fc" id="L928">                        exclude.node()));</span>
+<span class="fc" id="L929">            }</span>
+<span class="fc" id="L930">            case Distance distance -&gt; {</span>
+<span class="fc" id="L931">                post(new org.maxicp.cp.engine.constraints.seqvar.Distance(getCPVar(distance.seqVar),</span>
+<span class="fc" id="L932">                        distance.distanceMatrix, getCPVar(distance.distance)));</span>
+<span class="fc" id="L933">            }</span>
+<span class="fc" id="L934">            case TransitionTimes transitionTimes -&gt; {</span>
+<span class="fc" id="L935">                CPIntVar[] time = Arrays.stream(transitionTimes.time).map(this::getCPVar).toArray(CPIntVar[]::new);</span>
+<span class="fc" id="L936">                post(new org.maxicp.cp.engine.constraints.seqvar.TransitionTimes(</span>
+<span class="fc" id="L937">                        getCPVar(transitionTimes.seqVar), time, transitionTimes.dist, transitionTimes.serviceTime));</span>
+<span class="fc" id="L938">            }</span>
+<span class="fc" id="L939">            case org.maxicp.modeling.constraints.seqvar.Cumulative cumu -&gt; {</span>
+<span class="fc" id="L940">                post(new org.maxicp.cp.engine.constraints.seqvar.Cumulative(getCPVar(cumu.seqVar), cumu.starts,</span>
                         cumu.ends, cumu.load, cumu.capacity));
-<span class="fc" id="L934">            }</span>
-<span class="fc" id="L935">            case Precedence prec -&gt; {</span>
-<span class="fc" id="L936">                post(new org.maxicp.cp.engine.constraints.seqvar.Precedence(getCPVar(prec.seqVar()), prec.nodes()));</span>
-<span class="fc" id="L937">            }</span>
-<span class="fc" id="L938">            case org.maxicp.modeling.constraints.seqvar.NotBetween nb -&gt; {</span>
-<span class="fc" id="L939">                post(new org.maxicp.cp.engine.constraints.seqvar.NotBetween(getCPVar(nb.seqVar()), nb.prev(),</span>
-<span class="fc" id="L940">                        nb.node(), nb.after()));</span>
-<span class="fc" id="L941">            }</span>
-<span class="fc" id="L942">            case SubSequence ss -&gt; {</span>
-<span class="fc" id="L943">                post(new org.maxicp.cp.engine.constraints.seqvar.SubSequence(getCPVar(ss.main()),</span>
-<span class="fc" id="L944">                        getCPVar(ss.sub())));</span>
+<span class="fc" id="L942">            }</span>
+<span class="fc" id="L943">            case Precedence prec -&gt; {</span>
+<span class="fc" id="L944">                post(new org.maxicp.cp.engine.constraints.seqvar.Precedence(getCPVar(prec.seqVar()), prec.nodes()));</span>
 <span class="fc" id="L945">            }</span>
-<span class="fc" id="L946">            case ExpressionIsTrue eit -&gt; instantiateBoolExpression(eit.expr());</span>
-<span class="fc" id="L947">            case EqHelper.EqInstantiateAndCache eqic -&gt; getCPVar(eqic.expr());</span>
-<span class="fc" id="L948">            case EqHelper.EqInstantiateAndReuse eqir -&gt; {</span>
-<span class="fc bfc" id="L949" title="All 2 branches covered.">                switch (eqir.repr()) {</span>
-<span class="fc" id="L950">                    case BoolExpression bexpr -&gt; enforceEqualityIntExpression(eqir.expr(), boolExprMapping.get(bexpr));</span>
-<span class="fc" id="L951">                    case IntExpression iexpr -&gt; enforceEqualityIntExpression(eqir.expr(), intExprMapping.get(iexpr));</span>
-                }
+<span class="fc" id="L946">            case org.maxicp.modeling.constraints.seqvar.NotBetween nb -&gt; {</span>
+<span class="fc" id="L947">                post(new org.maxicp.cp.engine.constraints.seqvar.NotBetween(getCPVar(nb.seqVar()), nb.prev(),</span>
+<span class="fc" id="L948">                        nb.node(), nb.after()));</span>
+<span class="fc" id="L949">            }</span>
+<span class="fc" id="L950">            case SubSequence ss -&gt; {</span>
+<span class="fc" id="L951">                post(new org.maxicp.cp.engine.constraints.seqvar.SubSequence(getCPVar(ss.main()),</span>
+<span class="fc" id="L952">                        getCPVar(ss.sub())));</span>
 <span class="fc" id="L953">            }</span>
-<span class="fc" id="L954">            case org.maxicp.modeling.constraints.Disjunctive disj -&gt; {</span>
-<span class="fc" id="L955">                IntExpression[] starts = disj.start();</span>
-<span class="fc" id="L956">                IntExpression[] durations = disj.duration();</span>
-<span class="fc" id="L957">                java.util.List&lt;CPIntervalVar&gt; intervals = new java.util.ArrayList&lt;&gt;(starts.length);</span>
-<span class="fc bfc" id="L958" title="All 2 branches covered.">                for (int i = 0; i &lt; starts.length; i++) {</span>
-<span class="pc bpc" id="L959" title="1 of 2 branches missed.">                    if (durations[i].max() &lt;= 0) continue;</span>
-<span class="fc" id="L960">                    CPIntVar s = getCPVar(starts[i]);</span>
-<span class="fc" id="L961">                    CPIntVar d = getCPVar(durations[i]);</span>
-<span class="fc" id="L962">                    d.removeBelow(0);</span>
-<span class="fc" id="L963">                    int lMin = Math.max(0, d.min());</span>
-<span class="fc" id="L964">                    int lMax = d.max();</span>
-<span class="fc" id="L965">                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);</span>
-<span class="fc" id="L966">                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);</span>
-<span class="fc" id="L967">                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,</span>
-<span class="fc" id="L968">                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);</span>
-<span class="fc" id="L969">                    post(new IntervalVarStart(iv, s));</span>
-<span class="pc bpc" id="L970" title="1 of 2 branches missed.">                    if (!d.isFixed()) {</span>
-<span class="nc" id="L971">                        post(new IntervalVarLength(iv, d));</span>
+<span class="fc" id="L954">            case ExpressionIsTrue eit -&gt; instantiateBoolExpression(eit.expr());</span>
+<span class="fc" id="L955">            case EqHelper.EqInstantiateAndCache eqic -&gt; getCPVar(eqic.expr());</span>
+<span class="fc" id="L956">            case EqHelper.EqInstantiateAndReuse eqir -&gt; {</span>
+<span class="fc bfc" id="L957" title="All 2 branches covered.">                switch (eqir.repr()) {</span>
+<span class="fc" id="L958">                    case BoolExpression bexpr -&gt; enforceEqualityIntExpression(eqir.expr(), boolExprMapping.get(bexpr));</span>
+<span class="fc" id="L959">                    case IntExpression iexpr -&gt; enforceEqualityIntExpression(eqir.expr(), intExprMapping.get(iexpr));</span>
+                }
+<span class="fc" id="L961">            }</span>
+<span class="fc" id="L962">            case org.maxicp.modeling.constraints.Disjunctive disj -&gt; {</span>
+<span class="fc" id="L963">                IntExpression[] starts = disj.start();</span>
+<span class="fc" id="L964">                IntExpression[] durations = disj.duration();</span>
+<span class="fc" id="L965">                java.util.List&lt;CPIntervalVar&gt; intervals = new java.util.ArrayList&lt;&gt;(starts.length);</span>
+<span class="fc bfc" id="L966" title="All 2 branches covered.">                for (int i = 0; i &lt; starts.length; i++) {</span>
+<span class="pc bpc" id="L967" title="1 of 2 branches missed.">                    if (durations[i].max() &lt;= 0) continue;</span>
+<span class="fc" id="L968">                    CPIntVar s = getCPVar(starts[i]);</span>
+<span class="fc" id="L969">                    CPIntVar d = getCPVar(durations[i]);</span>
+<span class="fc" id="L970">                    d.removeBelow(0);</span>
+<span class="fc" id="L971">                    int lMin = Math.max(0, d.min());</span>
+<span class="fc" id="L972">                    int lMax = d.max();</span>
+<span class="fc" id="L973">                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);</span>
+<span class="fc" id="L974">                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);</span>
+<span class="fc" id="L975">                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,</span>
+<span class="fc" id="L976">                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);</span>
+<span class="fc" id="L977">                    post(new IntervalVarStart(iv, s));</span>
+<span class="fc bfc" id="L978" title="All 2 branches covered.">                    if (!d.isFixed()) {</span>
+<span class="fc" id="L979">                        post(new IntervalVarLength(iv, d));</span>
                     }
-<span class="fc" id="L973">                    intervals.add(iv);</span>
+<span class="fc" id="L981">                    intervals.add(iv);</span>
                 }
-<span class="pc bpc" id="L975" title="1 of 2 branches missed.">                if (intervals.size() &gt; 1) {</span>
-<span class="fc" id="L976">                    post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(</span>
-<span class="fc" id="L977">                            intervals.toArray(new CPIntervalVar[0])));</span>
+<span class="pc bpc" id="L983" title="1 of 2 branches missed.">                if (intervals.size() &gt; 1) {</span>
+<span class="fc" id="L984">                    post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(</span>
+<span class="fc" id="L985">                            intervals.toArray(new CPIntervalVar[0])));</span>
                 }
-<span class="fc" id="L979">            }</span>
-<span class="fc" id="L980">            case org.maxicp.modeling.constraints.Cumulative cumu -&gt; {</span>
-<span class="fc" id="L981">                IntExpression[] starts = cumu.start();</span>
-<span class="fc" id="L982">                IntExpression[] durations = cumu.duration();</span>
-<span class="fc" id="L983">                IntExpression[] ends = cumu.end();</span>
-<span class="fc" id="L984">                IntExpression[] demands = cumu.demand();</span>
-<span class="fc" id="L985">                CPIntVar capaVar = getCPVar(cumu.capa());</span>
-<span class="fc" id="L986">                int maxCap = capaVar.max();</span>
-<span class="fc" id="L987">                java.util.List&lt;CPCumulFunction&gt; pulses = new java.util.ArrayList&lt;&gt;(starts.length + 1);</span>
-<span class="fc" id="L988">                java.util.List&lt;CPIntervalVar&gt; disjunctiveTasks = new java.util.ArrayList&lt;&gt;(starts.length);</span>
-<span class="fc" id="L989">                int minHorizon = Integer.MAX_VALUE;</span>
-<span class="fc" id="L990">                int maxHorizon = Integer.MIN_VALUE;</span>
-<span class="fc bfc" id="L991" title="All 2 branches covered.">                for (int i = 0; i &lt; starts.length; i++) {</span>
-<span class="fc" id="L992">                    CPIntVar s = getCPVar(starts[i]);</span>
-<span class="fc" id="L993">                    CPIntVar d = getCPVar(durations[i]);</span>
-<span class="fc" id="L994">                    CPIntVar h = getCPVar(demands[i]);</span>
-<span class="fc" id="L995">                    d.removeBelow(0);</span>
-<span class="fc" id="L996">                    h.removeBelow(0);</span>
-<span class="fc" id="L997">                    int lMin = Math.max(0, d.min());</span>
-<span class="fc" id="L998">                    int lMax = d.max();</span>
-<span class="pc bpc" id="L999" title="1 of 4 branches missed.">                    if (lMax &lt;= 0 || h.max() &lt;= 0) {</span>
-<span class="pc bpc" id="L1000" title="2 of 6 branches missed.">                        if (ends != null &amp;&amp; i &lt; ends.length &amp;&amp; ends[i] != null) {</span>
-<span class="fc" id="L1001">                            CPIntVar e = getCPVar(ends[i]);</span>
-<span class="fc" id="L1002">                            post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.sum(s, d), e));</span>
-<span class="fc" id="L1003">                        }</span>
+<span class="fc" id="L987">            }</span>
+<span class="fc" id="L988">            case org.maxicp.modeling.constraints.Cumulative cumu -&gt; {</span>
+<span class="fc" id="L989">                IntExpression[] starts = cumu.start();</span>
+<span class="fc" id="L990">                IntExpression[] durations = cumu.duration();</span>
+<span class="fc" id="L991">                IntExpression[] ends = cumu.end();</span>
+<span class="fc" id="L992">                IntExpression[] demands = cumu.demand();</span>
+<span class="fc" id="L993">                CPIntVar capaVar = getCPVar(cumu.capa());</span>
+<span class="fc" id="L994">                int maxCap = capaVar.max();</span>
+<span class="fc" id="L995">                java.util.List&lt;CPCumulFunction&gt; pulses = new java.util.ArrayList&lt;&gt;(starts.length + 1);</span>
+<span class="fc" id="L996">                java.util.List&lt;CPIntervalVar&gt; disjunctiveTasks = new java.util.ArrayList&lt;&gt;(starts.length);</span>
+<span class="fc" id="L997">                int minHorizon = Integer.MAX_VALUE;</span>
+<span class="fc" id="L998">                int maxHorizon = Integer.MIN_VALUE;</span>
+<span class="fc bfc" id="L999" title="All 2 branches covered.">                for (int i = 0; i &lt; starts.length; i++) {</span>
+<span class="fc" id="L1000">                    CPIntVar s = getCPVar(starts[i]);</span>
+<span class="fc" id="L1001">                    CPIntVar d = getCPVar(durations[i]);</span>
+<span class="fc" id="L1002">                    CPIntVar h = getCPVar(demands[i]);</span>
+<span class="fc" id="L1003">                    d.removeBelow(0);</span>
+<span class="fc" id="L1004">                    h.removeBelow(0);</span>
+<span class="fc" id="L1005">                    int lMin = Math.max(0, d.min());</span>
+<span class="fc" id="L1006">                    int lMax = d.max();</span>
+<span class="pc bpc" id="L1007" title="1 of 4 branches missed.">                    if (lMax &lt;= 0 || h.max() &lt;= 0) {</span>
+<span class="pc bpc" id="L1008" title="2 of 6 branches missed.">                        if (ends != null &amp;&amp; i &lt; ends.length &amp;&amp; ends[i] != null) {</span>
+<span class="fc" id="L1009">                            CPIntVar e = getCPVar(ends[i]);</span>
+<span class="fc" id="L1010">                            post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.sum(s, d), e));</span>
+<span class="fc" id="L1011">                        }</span>
                         continue;
                     }
-<span class="fc" id="L1006">                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);</span>
-<span class="fc" id="L1007">                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);</span>
-<span class="pc bpc" id="L1008" title="2 of 6 branches missed.">                    CPIntVar e = (ends != null &amp;&amp; i &lt; ends.length &amp;&amp; ends[i] != null) ? getCPVar(ends[i]) : null;</span>
-<span class="fc bfc" id="L1009" title="All 2 branches covered.">                    if (e != null) {</span>
-<span class="fc" id="L1010">                        eMin = Math.max(eMin, e.min());</span>
-<span class="fc" id="L1011">                        eMax = Math.min(eMax, e.max());</span>
+<span class="fc" id="L1014">                    int eMin = (int) Math.min(Integer.MAX_VALUE, (long) s.min() + lMin);</span>
+<span class="fc" id="L1015">                    int eMax = (int) Math.min(Integer.MAX_VALUE, (long) s.max() + lMax);</span>
+<span class="pc bpc" id="L1016" title="2 of 6 branches missed.">                    CPIntVar e = (ends != null &amp;&amp; i &lt; ends.length &amp;&amp; ends[i] != null) ? getCPVar(ends[i]) : null;</span>
+<span class="fc bfc" id="L1017" title="All 2 branches covered.">                    if (e != null) {</span>
+<span class="fc" id="L1018">                        eMin = Math.max(eMin, e.min());</span>
+<span class="fc" id="L1019">                        eMax = Math.min(eMax, e.max());</span>
                     }
-<span class="fc" id="L1013">                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,</span>
-<span class="fc" id="L1014">                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);</span>
-<span class="fc" id="L1015">                    post(new IntervalVarStart(iv, s));</span>
-<span class="fc bfc" id="L1016" title="All 2 branches covered.">                    if (!d.isFixed()) {</span>
-<span class="fc" id="L1017">                        post(new IntervalVarLength(iv, d));</span>
+<span class="fc" id="L1021">                    CPIntervalVar iv = CPFactory.makeIntervalVar(solver,</span>
+<span class="fc" id="L1022">                            s.min(), s.max(), eMin, eMax, lMin, lMax, false);</span>
+<span class="fc" id="L1023">                    post(new IntervalVarStart(iv, s));</span>
+<span class="fc bfc" id="L1024" title="All 2 branches covered.">                    if (!d.isFixed()) {</span>
+<span class="fc" id="L1025">                        post(new IntervalVarLength(iv, d));</span>
                     }
-<span class="fc bfc" id="L1019" title="All 2 branches covered.">                    if (e != null) {</span>
-<span class="fc" id="L1020">                        post(new IntervalVarEnd(iv, e));</span>
+<span class="fc bfc" id="L1027" title="All 2 branches covered.">                    if (e != null) {</span>
+<span class="fc" id="L1028">                        post(new IntervalVarEnd(iv, e));</span>
                     }
-<span class="fc" id="L1022">                    minHorizon = Math.min(minHorizon, iv.startMin());</span>
-<span class="fc" id="L1023">                    maxHorizon = Math.max(maxHorizon, iv.endMax());</span>
-<span class="fc" id="L1024">                    pulses.add(new CPPulseCumulFunction(iv, h));</span>
-<span class="pc bpc" id="L1025" title="1 of 4 branches missed.">                    if (lMin &gt; 0 &amp;&amp; 2L * h.min() &gt; maxCap) {</span>
-<span class="fc" id="L1026">                        disjunctiveTasks.add(iv);</span>
+<span class="fc" id="L1030">                    minHorizon = Math.min(minHorizon, iv.startMin());</span>
+<span class="fc" id="L1031">                    maxHorizon = Math.max(maxHorizon, iv.endMax());</span>
+<span class="fc" id="L1032">                    pulses.add(new CPPulseCumulFunction(iv, h));</span>
+<span class="pc bpc" id="L1033" title="1 of 4 branches missed.">                    if (lMin &gt; 0 &amp;&amp; 2L * h.min() &gt; maxCap) {</span>
+<span class="fc" id="L1034">                        disjunctiveTasks.add(iv);</span>
                     }
                 }
-<span class="fc bfc" id="L1029" title="All 2 branches covered.">                if (disjunctiveTasks.size() &gt; 1) {</span>
-<span class="fc" id="L1030">                    post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(</span>
-<span class="fc" id="L1031">                            disjunctiveTasks.toArray(new CPIntervalVar[0])));</span>
+<span class="fc bfc" id="L1037" title="All 2 branches covered.">                if (disjunctiveTasks.size() &gt; 1) {</span>
+<span class="fc" id="L1038">                    post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(</span>
+<span class="fc" id="L1039">                            disjunctiveTasks.toArray(new CPIntervalVar[0])));</span>
                 }
-<span class="pc bpc" id="L1033" title="1 of 2 branches missed.">                if (!pulses.isEmpty()) {</span>
-<span class="pc bpc" id="L1034" title="1 of 4 branches missed.">                    if (!capaVar.isFixed() &amp;&amp; minHorizon &lt; maxHorizon) {</span>
-<span class="fc" id="L1035">                        CPIntervalVar horizonIv = CPFactory.makeIntervalVar(solver,</span>
+<span class="pc bpc" id="L1041" title="1 of 2 branches missed.">                if (!pulses.isEmpty()) {</span>
+<span class="pc bpc" id="L1042" title="1 of 4 branches missed.">                    if (!capaVar.isFixed() &amp;&amp; minHorizon &lt; maxHorizon) {</span>
+<span class="fc" id="L1043">                        CPIntervalVar horizonIv = CPFactory.makeIntervalVar(solver,</span>
                                 minHorizon, maxHorizon, false, maxHorizon - minHorizon);
-<span class="fc" id="L1037">                        CPIntVar slackCap = CPFactory.plus(CPFactory.minus(capaVar), maxCap);</span>
-<span class="fc" id="L1038">                        pulses.add(new CPPulseCumulFunction(horizonIv, slackCap));</span>
+<span class="fc" id="L1045">                        CPIntVar slackCap = CPFactory.plus(CPFactory.minus(capaVar), maxCap);</span>
+<span class="fc" id="L1046">                        pulses.add(new CPPulseCumulFunction(horizonIv, slackCap));</span>
                     }
-<span class="fc" id="L1040">                    CPCumulFunction sum = CPFactory.sum(pulses.toArray(new CPCumulFunction[0]));</span>
-<span class="fc" id="L1041">                    post(CPFactory.le(sum, maxCap));</span>
-<span class="pc bnc" id="L1042" title="All 2 branches missed.">                } else if (capaVar.max() &lt; 0) {</span>
-<span class="nc" id="L1043">                    throw new org.maxicp.util.exception.InconsistencyException();</span>
+<span class="fc" id="L1048">                    CPCumulFunction sum = CPFactory.sum(pulses.toArray(new CPCumulFunction[0]));</span>
+<span class="fc" id="L1049">                    post(CPFactory.le(sum, maxCap));</span>
+<span class="pc bnc" id="L1050" title="All 2 branches missed.">                } else if (capaVar.max() &lt; 0) {</span>
+<span class="nc" id="L1051">                    throw new org.maxicp.util.exception.InconsistencyException();</span>
                 }
-<span class="fc" id="L1045">            }</span>
-<span class="fc" id="L1046">            case NoOverlap noOverlap -&gt; {</span>
-<span class="fc" id="L1047">                post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(getCPVar(noOverlap.intervals())));</span>
-<span class="fc" id="L1048">            }</span>
-<span class="fc" id="L1049">            case org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition noOverlapPos -&gt; {</span>
-<span class="fc" id="L1050">                int[][] trans = noOverlapPos.minTransition();</span>
-<span class="fc bfc" id="L1051" title="All 2 branches covered.">                if (trans == null)</span>
-<span class="fc" id="L1052">                    trans = new int[noOverlapPos.intervals().length][noOverlapPos.intervals().length];</span>
-<span class="fc" id="L1053">                post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlapWithPosition(</span>
-<span class="fc" id="L1054">                        getCPVar(noOverlapPos.intervals()),</span>
-<span class="fc" id="L1055">                        getCPVar(noOverlapPos.posOfInterval()),</span>
-<span class="fc" id="L1056">                        getCPVar(noOverlapPos.intervalInPos()),</span>
+<span class="fc" id="L1053">            }</span>
+<span class="fc" id="L1054">            case NoOverlap noOverlap -&gt; {</span>
+<span class="fc" id="L1055">                post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlap(getCPVar(noOverlap.intervals())));</span>
+<span class="fc" id="L1056">            }</span>
+<span class="fc" id="L1057">            case org.maxicp.modeling.constraints.scheduling.NoOverlapWithPosition noOverlapPos -&gt; {</span>
+<span class="fc" id="L1058">                int[][] trans = noOverlapPos.minTransition();</span>
+<span class="fc bfc" id="L1059" title="All 2 branches covered.">                if (trans == null)</span>
+<span class="fc" id="L1060">                    trans = new int[noOverlapPos.intervals().length][noOverlapPos.intervals().length];</span>
+<span class="fc" id="L1061">                post(new org.maxicp.cp.engine.constraints.scheduling.NoOverlapWithPosition(</span>
+<span class="fc" id="L1062">                        getCPVar(noOverlapPos.intervals()),</span>
+<span class="fc" id="L1063">                        getCPVar(noOverlapPos.posOfInterval()),</span>
+<span class="fc" id="L1064">                        getCPVar(noOverlapPos.intervalInPos()),</span>
                         trans));
-<span class="fc" id="L1058">            }</span>
-<span class="fc" id="L1059">            case Length length -&gt; {</span>
-<span class="fc" id="L1060">                getCPVar(length.interval()).setLength(length.length());</span>
-<span class="fc" id="L1061">                fixpoint();</span>
-<span class="fc" id="L1062">            }</span>
-<span class="nc" id="L1063">            case Present present -&gt; {</span>
-<span class="nc" id="L1064">                getCPVar(present.intervalVar()).setPresent();</span>
-<span class="nc" id="L1065">                fixpoint();</span>
-<span class="nc" id="L1066">            }</span>
-<span class="fc" id="L1067">            case Start start -&gt; {</span>
-<span class="fc" id="L1068">                getCPVar(start.intervalVar()).setStart(start.start());</span>
+<span class="fc" id="L1066">            }</span>
+<span class="fc" id="L1067">            case Length length -&gt; {</span>
+<span class="fc" id="L1068">                getCPVar(length.interval()).setLength(length.length());</span>
 <span class="fc" id="L1069">                fixpoint();</span>
 <span class="fc" id="L1070">            }</span>
-<span class="nc" id="L1071">            case org.maxicp.modeling.constraints.scheduling.StartAfter start -&gt; {</span>
-<span class="nc" id="L1072">                getCPVar(start.var()).setStartMin(start.start());</span>
+<span class="nc" id="L1071">            case Present present -&gt; {</span>
+<span class="nc" id="L1072">                getCPVar(present.intervalVar()).setPresent();</span>
 <span class="nc" id="L1073">                fixpoint();</span>
 <span class="nc" id="L1074">            }</span>
-<span class="fc" id="L1075">            case org.maxicp.modeling.constraints.scheduling.LessOrEqual lessOrEqual -&gt; {</span>
-<span class="fc" id="L1076">                CPCumulFunction cpExpression = getCumulFunction(lessOrEqual.function());</span>
-<span class="fc" id="L1077">                post(CPFactory.le(cpExpression, lessOrEqual.limit()));</span>
+<span class="fc" id="L1075">            case Start start -&gt; {</span>
+<span class="fc" id="L1076">                getCPVar(start.intervalVar()).setStart(start.start());</span>
+<span class="fc" id="L1077">                fixpoint();</span>
 <span class="fc" id="L1078">            }</span>
-<span class="fc" id="L1079">            case org.maxicp.modeling.constraints.scheduling.Alternative alternative -&gt; {</span>
-<span class="fc" id="L1080">                post(CPFactory.alternative(getCPVar(alternative.real()), getCPVar(alternative.alternatives()),</span>
-<span class="fc" id="L1081">                        getCPVar(alternative.n())));</span>
-<span class="fc" id="L1082">            }</span>
-<span class="nc" id="L1083">            case org.maxicp.modeling.constraints.scheduling.AlwaysIn alwaysIn -&gt; {</span>
-<span class="nc" id="L1084">                CPCumulFunction cpExpression = getCumulFunction(alwaysIn.expr());</span>
-<span class="nc" id="L1085">                post(CPFactory.alwaysIn(cpExpression, alwaysIn.minValue(), alwaysIn.maxValue()));</span>
-<span class="nc" id="L1086">            }</span>
-<span class="nc" id="L1087">            case org.maxicp.modeling.constraints.scheduling.Span span -&gt; {</span>
-<span class="nc" id="L1088">                post(CPFactory.span(getCPVar(span.span()), getCPVar(span.alternatives())));</span>
-<span class="nc" id="L1089">            }</span>
-<span class="fc" id="L1090">            case CustomConstraint instantiableConstraint -&gt; {</span>
-<span class="fc" id="L1091">                Object cpConstraint = instantiableConstraint.instantiate(this);</span>
-<span class="pc bpc" id="L1092" title="1 of 2 branches missed.">                if (!(cpConstraint instanceof CPConstraint constraint))</span>
-<span class="nc" id="L1093">                    throw new ClassCastException(&quot;The given instantiable constraint cannot be cast to a CPConstraint &quot;</span>
-<span class="nc" id="L1094">                            + cpConstraint.getClass());</span>
-<span class="fc" id="L1095">                post(constraint);</span>
-<span class="fc" id="L1096">            }</span>
-<span class="fc" id="L1097">            case NoOpConstraint ignored -&gt; fixpoint();</span>
-<span class="nc" id="L1098">            default -&gt; throw new NotYetImplementedException(&quot;Unexpected value: &quot; + c);</span>
+<span class="nc" id="L1079">            case org.maxicp.modeling.constraints.scheduling.StartAfter start -&gt; {</span>
+<span class="nc" id="L1080">                getCPVar(start.var()).setStartMin(start.start());</span>
+<span class="nc" id="L1081">                fixpoint();</span>
+<span class="nc" id="L1082">            }</span>
+<span class="fc" id="L1083">            case org.maxicp.modeling.constraints.scheduling.LessOrEqual lessOrEqual -&gt; {</span>
+<span class="fc" id="L1084">                CPCumulFunction cpExpression = getCumulFunction(lessOrEqual.function());</span>
+<span class="fc" id="L1085">                post(CPFactory.le(cpExpression, lessOrEqual.limit()));</span>
+<span class="fc" id="L1086">            }</span>
+<span class="fc" id="L1087">            case org.maxicp.modeling.constraints.scheduling.Alternative alternative -&gt; {</span>
+<span class="fc" id="L1088">                post(CPFactory.alternative(getCPVar(alternative.real()), getCPVar(alternative.alternatives()),</span>
+<span class="fc" id="L1089">                        getCPVar(alternative.n())));</span>
+<span class="fc" id="L1090">            }</span>
+<span class="nc" id="L1091">            case org.maxicp.modeling.constraints.scheduling.AlwaysIn alwaysIn -&gt; {</span>
+<span class="nc" id="L1092">                CPCumulFunction cpExpression = getCumulFunction(alwaysIn.expr());</span>
+<span class="nc" id="L1093">                post(CPFactory.alwaysIn(cpExpression, alwaysIn.minValue(), alwaysIn.maxValue()));</span>
+<span class="nc" id="L1094">            }</span>
+<span class="nc" id="L1095">            case org.maxicp.modeling.constraints.scheduling.Span span -&gt; {</span>
+<span class="nc" id="L1096">                post(CPFactory.span(getCPVar(span.span()), getCPVar(span.alternatives())));</span>
+<span class="nc" id="L1097">            }</span>
+<span class="fc" id="L1098">            case CustomConstraint instantiableConstraint -&gt; {</span>
+<span class="fc" id="L1099">                Object cpConstraint = instantiableConstraint.instantiate(this);</span>
+<span class="pc bpc" id="L1100" title="1 of 2 branches missed.">                if (!(cpConstraint instanceof CPConstraint constraint))</span>
+<span class="nc" id="L1101">                    throw new ClassCastException(&quot;The given instantiable constraint cannot be cast to a CPConstraint &quot;</span>
+<span class="nc" id="L1102">                            + cpConstraint.getClass());</span>
+<span class="fc" id="L1103">                post(constraint);</span>
+<span class="fc" id="L1104">            }</span>
+<span class="fc" id="L1105">            case NoOpConstraint ignored -&gt; fixpoint();</span>
+<span class="nc" id="L1106">            default -&gt; throw new NotYetImplementedException(&quot;Unexpected value: &quot; + c);</span>
         }
-<span class="fc" id="L1100">    }</span>
+<span class="fc" id="L1108">    }</span>
 
     @Override
     public org.maxicp.search.Objective createObjective(Objective obj) {
-<span class="pc bpc" id="L1104" title="3 of 5 branches missed.">        return switch (obj) {</span>
-<span class="fc" id="L1105">            case Minimization m -&gt; new Minimize(getCPVar(m.expr()));</span>
-<span class="fc" id="L1106">            case Maximization m -&gt; new Maximize(getCPVar(m.expr()));</span>
-<span class="nc" id="L1107">            case SharedMaximization m -&gt; new Maximize(getCPVar(m.expr), m.bound);</span>
-<span class="nc" id="L1108">            case SharedMinimization m -&gt; new Minimize(getCPVar(m.expr), m.bound);</span>
-<span class="nc" id="L1109">            default -&gt; throw new IllegalArgumentException(&quot;the objective is not supported&quot;);</span>
+<span class="pc bpc" id="L1112" title="3 of 5 branches missed.">        return switch (obj) {</span>
+<span class="fc" id="L1113">            case Minimization m -&gt; new Minimize(getCPVar(m.expr()));</span>
+<span class="fc" id="L1114">            case Maximization m -&gt; new Maximize(getCPVar(m.expr()));</span>
+<span class="nc" id="L1115">            case SharedMaximization m -&gt; new Maximize(getCPVar(m.expr), m.bound);</span>
+<span class="nc" id="L1116">            case SharedMinimization m -&gt; new Minimize(getCPVar(m.expr), m.bound);</span>
+<span class="nc" id="L1117">            default -&gt; throw new IllegalArgumentException(&quot;the objective is not supported&quot;);</span>
         };
     }
 
     @Override
     public StateManager getStateManager() {
-<span class="fc" id="L1115">        return solver.getStateManager();</span>
+<span class="fc" id="L1123">        return solver.getStateManager();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

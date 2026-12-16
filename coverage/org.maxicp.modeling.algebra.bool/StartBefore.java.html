@@ -19,44 +19,44 @@ import java.util.function.Function;
 
     @Override
     public boolean defaultEvaluateBool() throws VariableNotFixedException {
-<span class="nc bnc" id="L22" title="All 2 branches missed.">        if (isTriviallyTrue())</span>
-<span class="nc" id="L23">            return true;</span>
-<span class="nc bnc" id="L24" title="All 2 branches missed.">        if (isTriviallyFalse())</span>
-<span class="nc" id="L25">            return false;</span>
-<span class="nc" id="L26">        throw new VariableNotFixedException();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (isTriviallyTrue())</span>
+<span class="fc" id="L23">            return true;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (isTriviallyFalse())</span>
+<span class="fc" id="L25">            return false;</span>
+<span class="fc" id="L26">        throw new VariableNotFixedException();</span>
     }
 
     @Override
     public Collection&lt;? extends Expression&gt; computeSubexpressions() {
-<span class="nc" id="L31">        return List.of(interval, value);</span>
+<span class="fc" id="L31">        return List.of(interval, value);</span>
     }
 
     @Override
     public IntExpression mapSubexpressions(Function&lt;Expression, Expression&gt; f) {
-<span class="nc" id="L36">        return new StartBefore((IntervalVar) f.apply(interval), (IntExpression) f.apply(value));</span>
+<span class="fc" id="L36">        return new StartBefore((IntervalVar) f.apply(interval), (IntExpression) f.apply(value));</span>
     }
 
     @Override
     public boolean isFixed() {
-<span class="nc bnc" id="L41" title="All 2 branches missed.">        if(getModelProxy().isConcrete())</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if(getModelProxy().isConcrete())</span>
 <span class="nc" id="L42">            return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();</span>
-<span class="nc bnc" id="L43" title="All 4 branches missed.">        if (isTriviallyFalse() || isTriviallyTrue())</span>
-<span class="nc" id="L44">            return true;</span>
-<span class="nc bnc" id="L45" title="All 2 branches missed.">        return size() == 1;</span>
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (isTriviallyFalse() || isTriviallyTrue())</span>
+<span class="fc" id="L44">            return true;</span>
+<span class="fc" id="L45">        return false;</span>
     }
 
     private boolean isTriviallyTrue() {
-<span class="nc bnc" id="L49" title="All 4 branches missed.">        return interval.isPresent() &amp;&amp; interval.startMax() &lt;= value.min();</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">        return interval.isPresent() &amp;&amp; interval.startMax() &lt;= value.min();</span>
     }
 
     private boolean isTriviallyFalse() {
-<span class="nc bnc" id="L53" title="All 4 branches missed.">        return interval.isPresent() &amp;&amp; interval.startMin() &gt; value.max();</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        return interval.isPresent() &amp;&amp; interval.startMin() &gt; value.max();</span>
     }
 
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="nc" id="L59">        return interval.getModelProxy();</span>
+<span class="fc" id="L59">        return interval.getModelProxy();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

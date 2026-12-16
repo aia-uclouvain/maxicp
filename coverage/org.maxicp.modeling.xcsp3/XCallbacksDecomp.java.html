@@ -53,29 +53,29 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildVarSymbolic(XVariables.XVarSymbolic x, String[] values) {
-<span class="nc bnc" id="L56" title="All 2 branches missed.">        if(CONVERT_SYMBOLIC) {</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC) {</span>
             // map all symbolic values to integer values
-<span class="nc bnc" id="L58" title="All 2 branches missed.">            for(String v: values) {</span>
-<span class="nc bnc" id="L59" title="All 2 branches missed.">                if(!symbolicValues.containsKey(v)) {</span>
-<span class="nc" id="L60">                    symbolicValuesReversed.add(v);</span>
-<span class="nc" id="L61">                    symbolicValues.put(v, symbolicValues.size());</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            for(String v: values) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                if(!symbolicValues.containsKey(v)) {</span>
+<span class="fc" id="L60">                    symbolicValuesReversed.add(v);</span>
+<span class="fc" id="L61">                    symbolicValues.put(v, symbolicValues.size());</span>
                 }
             }
 
             // compute the effective domain
-<span class="nc" id="L66">            int[] domain = Arrays.stream(values).mapToInt(v -&gt; symbolicValues.get(v)).toArray();</span>
+<span class="fc" id="L66">            int[] domain = Arrays.stream(values).mapToInt(v -&gt; symbolicValues.get(v)).toArray();</span>
 
             // create a std XVarInteger
-<span class="nc" id="L69">            XVariables.XVarInteger var = (XVariables.XVarInteger)XVariables.XVar.build(x.id, TypeVar.integer, new Domains.Dom(domain));</span>
-<span class="nc" id="L70">            buildVarInteger(var, domain);</span>
+<span class="fc" id="L69">            XVariables.XVarInteger var = (XVariables.XVarInteger)XVariables.XVar.build(x.id, TypeVar.integer, new Domains.Dom(domain));</span>
+<span class="fc" id="L70">            buildVarInteger(var, domain);</span>
 
             // store it for future reference
-<span class="nc" id="L73">            symbolicVariables.put(x.id, var);</span>
-<span class="nc" id="L74">        }</span>
+<span class="fc" id="L73">            symbolicVariables.put(x.id, var);</span>
+<span class="fc" id="L74">        }</span>
         else {
 <span class="nc" id="L76">            unimplementedCase(x.id);</span>
         }
-<span class="nc" id="L78">    }</span>
+<span class="fc" id="L78">    }</span>
 
     /**
      * All Different constraint on Symbolic variables.
@@ -84,11 +84,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrAllDifferent(String id, XVariables.XVarSymbolic[] lists) {
-<span class="nc bnc" id="L87" title="All 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="nc" id="L88">            buildCtrAllDifferent(id, Arrays.stream(lists).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new));</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L88">            buildCtrAllDifferent(id, Arrays.stream(lists).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new));</span>
         else
 <span class="nc" id="L90">            unimplementedCase(id);</span>
-<span class="nc" id="L91">    }</span>
+<span class="fc" id="L91">    }</span>
 
     /**
      * Extension constraint for Symbolic Variables
@@ -97,15 +97,15 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrExtension(String id, XVariables.XVarSymbolic x, String[] values, boolean positive, Set&lt;Types.TypeFlag&gt; flags) {
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="nc" id="L101">            buildCtrExtension(id, symbolicVariables.get(x.id), Arrays.stream(values).mapToInt(i -&gt; symbolicValues.get(i)).toArray(), positive, flags);</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L101">            buildCtrExtension(id, symbolicVariables.get(x.id), Arrays.stream(values).mapToInt(i -&gt; symbolicValues.get(i)).toArray(), positive, flags);</span>
         else
 <span class="nc" id="L103">            unimplementedCase(id);</span>
-<span class="nc" id="L104">    }</span>
+<span class="fc" id="L104">    }</span>
 
     protected XNodeLeaf&lt;XVariables.XVarInteger&gt; convertSymbolicTreeLeaf(XNodeLeaf&lt;XVariables.XVarSymbolic&gt; leaf) {
-<span class="nc bnc" id="L107" title="All 4 branches missed.">        if(leaf.type == Types.TypeExpr.VAR &amp;&amp; leaf.value instanceof XVariables.XVarSymbolic)</span>
-<span class="nc" id="L108">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, symbolicVariables.get(((XVariables.XVarSymbolic)leaf.value).id));</span>
+<span class="pc bpc" id="L107" title="2 of 4 branches missed.">        if(leaf.type == Types.TypeExpr.VAR &amp;&amp; leaf.value instanceof XVariables.XVarSymbolic)</span>
+<span class="fc" id="L108">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.VAR, symbolicVariables.get(((XVariables.XVarSymbolic)leaf.value).id));</span>
 <span class="nc bnc" id="L109" title="All 2 branches missed.">        if(leaf.type == Types.TypeExpr.SYMBOL)</span>
 <span class="nc" id="L110">            return new XNodeLeaf&lt;&gt;(Types.TypeExpr.LONG, (long)symbolicValues.get((String)leaf.value));</span>
 <span class="nc" id="L111">        return new XNodeLeaf&lt;&gt;(leaf.getType(), leaf.value);</span>
@@ -114,12 +114,12 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
     @SuppressWarnings(&quot;unchecked&quot;)
     protected XNodeParent&lt;XVariables.XVarInteger&gt; convertSymbolicTree(XNodeParent&lt;XVariables.XVarSymbolic&gt; syntaxTreeRoot) {
 
-<span class="nc" id="L117">        return new XNodeParent&lt;&gt;(syntaxTreeRoot.type, Arrays.stream(syntaxTreeRoot.sons).map(x -&gt; {</span>
-<span class="nc bnc" id="L118" title="All 2 branches missed.">            if(x instanceof XNodeParent)</span>
+<span class="fc" id="L117">        return new XNodeParent&lt;&gt;(syntaxTreeRoot.type, Arrays.stream(syntaxTreeRoot.sons).map(x -&gt; {</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if(x instanceof XNodeParent)</span>
 <span class="nc" id="L119">                return convertSymbolicTree((XNodeParent&lt;XVariables.XVarSymbolic&gt;)x);</span>
             else
-<span class="nc" id="L121">                return convertSymbolicTreeLeaf((XNodeLeaf&lt;XVariables.XVarSymbolic&gt;)x);</span>
-<span class="nc" id="L122">        }).toArray(XNode[]::new));</span>
+<span class="fc" id="L121">                return convertSymbolicTreeLeaf((XNodeLeaf&lt;XVariables.XVarSymbolic&gt;)x);</span>
+<span class="fc" id="L122">        }).toArray(XNode[]::new));</span>
     }
 
     /**
@@ -129,11 +129,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrIntension(String id, XVariables.XVarSymbolic[] scope, XNodeParent&lt;XVariables.XVarSymbolic&gt; syntaxTreeRoot) {
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
-<span class="nc" id="L133">            buildCtrIntension(id, Arrays.stream(scope).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new), convertSymbolicTree(syntaxTreeRoot));</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if(CONVERT_SYMBOLIC)</span>
+<span class="fc" id="L133">            buildCtrIntension(id, Arrays.stream(scope).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new), convertSymbolicTree(syntaxTreeRoot));</span>
         else
 <span class="nc" id="L135">            unimplementedCase(id);</span>
-<span class="nc" id="L136">    }</span>
+<span class="fc" id="L136">    }</span>
 
     /**
      * Extension constraint for Symbolic Variables
@@ -142,11 +142,11 @@ public abstract class XCallbacksDecomp implements XCallbacks2 {
      */
     @Override
     public void buildCtrExtension(String id, XVariables.XVarSymbolic[] list, String[][] tuples, boolean positive, Set&lt;Types.TypeFlag&gt; flags) {
-<span class="nc" id="L145">        buildCtrExtension(id,</span>
-<span class="nc" id="L146">                Arrays.stream(list).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new),</span>
-<span class="nc" id="L147">                Arrays.stream(tuples).map(x -&gt; Arrays.stream(x).mapToInt(y -&gt; symbolicValues.get(y)).toArray()).toArray(int[][]::new),</span>
+<span class="fc" id="L145">        buildCtrExtension(id,</span>
+<span class="fc" id="L146">                Arrays.stream(list).map(x -&gt; symbolicVariables.get(x.id)).toArray(XVariables.XVarInteger[]::new),</span>
+<span class="fc" id="L147">                Arrays.stream(tuples).map(x -&gt; Arrays.stream(x).mapToInt(y -&gt; symbolicValues.get(y)).toArray()).toArray(int[][]::new),</span>
                 positive, flags);
-<span class="nc" id="L149">    }</span>
+<span class="fc" id="L149">    }</span>
 
     /**
      * All Diff Matrix.

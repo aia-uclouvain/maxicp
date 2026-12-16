@@ -405,8 +405,8 @@ public final class ModelStructureAnalyzer {
 <span class="fc bfc" id="L405" title="All 2 branches covered.">            for (int[] row : tuples) {</span>
 <span class="fc" id="L406">                long key = (((long) row[0]) &lt;&lt; 32) | (row[1] &amp; 0xffffffffL);</span>
 <span class="fc" id="L407">                Integer prev = map.putIfAbsent(key, row[2]);</span>
-<span class="pc bpc" id="L408" title="3 of 4 branches missed.">                if (prev != null &amp;&amp; prev != row[2]) {</span>
-<span class="nc" id="L409">                    return;</span>
+<span class="pc bpc" id="L408" title="1 of 4 branches missed.">                if (prev != null &amp;&amp; prev != row[2]) {</span>
+<span class="fc" id="L409">                    return;</span>
                 }
             }
         }
@@ -429,7 +429,7 @@ public final class ModelStructureAnalyzer {
             List&lt;int[]&gt; functionalDefs) {
 <span class="fc" id="L430">        Integer idxA = lookupVar(a, varToIndex, eqVarToIndex);</span>
 <span class="fc" id="L431">        Integer idxB = lookupVar(b, varToIndex, eqVarToIndex);</span>
-<span class="pc bpc" id="L432" title="1 of 6 branches missed.">        if (idxA != null &amp;&amp; idxB == null &amp;&amp; isCompoundFunctionalExpr(b)) {</span>
+<span class="fc bfc" id="L432" title="All 6 branches covered.">        if (idxA != null &amp;&amp; idxB == null &amp;&amp; isCompoundFunctionalExpr(b)) {</span>
 <span class="fc" id="L433">            int target = idxA;</span>
 <span class="pc bpc" id="L434" title="1 of 2 branches missed.">            if (!hasCandidateDef[target]) {</span>
 <span class="fc" id="L435">                int[] deps = extractExpressionVars(b, varToIndex, eqVarToIndex);</span>
@@ -457,7 +457,7 @@ public final class ModelStructureAnalyzer {
 <span class="fc" id="L457">    }</span>
 
     private static boolean isCompoundFunctionalExpr(IntExpression expr) {
-<span class="pc bpc" id="L460" title="3 of 6 branches missed.">        return !(expr instanceof IntVar)</span>
+<span class="pc bpc" id="L460" title="2 of 6 branches missed.">        return !(expr instanceof IntVar)</span>
                 &amp;&amp; !(expr instanceof CstOffset)
                 &amp;&amp; !(expr instanceof UnaryMinus);
     }
@@ -556,7 +556,7 @@ public final class ModelStructureAnalyzer {
 <span class="fc bfc" id="L556" title="All 2 branches covered.">            if (weightSign &lt; 0) negativeInObj[leafIdx] = true;</span>
 <span class="fc" id="L557">            return true;</span>
         }
-<span class="pc bpc" id="L559" title="3 of 9 branches missed.">        return switch (expr) {</span>
+<span class="pc bpc" id="L559" title="2 of 9 branches missed.">        return switch (expr) {</span>
 <span class="fc" id="L560">            case Sum s -&gt; {</span>
 <span class="fc" id="L561">                boolean linear = true;</span>
 <span class="fc bfc" id="L562" title="All 2 branches covered.">                for (IntExpression sub : s.subexprs()) {</span>
@@ -611,12 +611,12 @@ public final class ModelStructureAnalyzer {
                 }
 <span class="fc" id="L612">                yield false;</span>
             }
-<span class="nc" id="L614">            case Min m -&gt; {</span>
-<span class="nc bnc" id="L615" title="All 2 branches missed.">                for (IntExpression sub : m.exprs()) {</span>
-<span class="nc" id="L616">                    analyzeObjectiveExpression(sub, weightSign, varToIndex, eqVarToIndex,</span>
+<span class="fc" id="L614">            case Min m -&gt; {</span>
+<span class="fc bfc" id="L615" title="All 2 branches covered.">                for (IntExpression sub : m.exprs()) {</span>
+<span class="fc" id="L616">                    analyzeObjectiveExpression(sub, weightSign, varToIndex, eqVarToIndex,</span>
                             inObjective, positiveInObj, negativeInObj, objSignSum, objValCosts);
                 }
-<span class="nc" id="L619">                yield false;</span>
+<span class="fc" id="L619">                yield false;</span>
             }
             default -&gt; {
 <span class="fc" id="L622">                int[] varsInExpr = extractExpressionVars(expr, varToIndex, eqVarToIndex);</span>
