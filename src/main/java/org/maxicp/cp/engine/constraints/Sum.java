@@ -111,8 +111,10 @@ public class Sum extends AbstractCPConstraint {
 
         for (int i = nU - 1; i >= 0; i--) {
             int idx = free[i];
-            x[idx].removeAbove(-((int) (sumMin - min[idx])));
-            x[idx].removeBelow(-((int) (sumMax - max[idx])));
+            // the partial sums may exceed the int range: clamp the new bounds
+            // to the current ones before narrowing them to int
+            x[idx].removeAbove(Math.clamp(-(sumMin - min[idx]), min[idx], max[idx]));
+            x[idx].removeBelow(Math.clamp(-(sumMax - max[idx]), min[idx], max[idx]));
         }
     }
 }
