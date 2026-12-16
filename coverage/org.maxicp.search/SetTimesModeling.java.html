@@ -54,13 +54,13 @@ public class SetTimesModeling implements Supplier&lt;Runnable[]&gt; {
 <span class="fc" id="L54">        OptionalInt taskCandidate = validTaskWithMinEst();</span>
 <span class="fc bfc" id="L55" title="All 2 branches covered.">        if (taskCandidate.isEmpty()) { // no task suitable for selection</span>
 <span class="fc bfc" id="L56" title="All 2 branches covered.">            if (!selectableTasks.isEmpty()) // only postponed unfixed tasks remain: dominated</span>
-<span class="fc" id="L57">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L57">                throw new InconsistencyException();</span>
 <span class="fc" id="L58">            return EMPTY;</span>
         }
 <span class="fc" id="L60">        int task = taskCandidate.getAsInt();</span>
 <span class="fc" id="L61">        int est = intervals[task].startMin();</span>
 <span class="fc bfc" id="L62" title="All 2 branches covered.">        if (existsPostponedForever(est)) {</span>
-<span class="fc" id="L63">            throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L63">            throw new InconsistencyException();</span>
         } else {
 <span class="fc" id="L65">            IntervalVar taskInterval = intervals[task];</span>
 <span class="fc" id="L66">            int lct = taskInterval.endMax();</span>
@@ -98,7 +98,7 @@ public class SetTimesModeling implements Supplier&lt;Runnable[]&gt; {
 <span class="fc" id="L98">                failed = isPostponed(task) /*&amp;&amp; durations[taskId].max() != 0*/;</span>
             }
 <span class="fc bfc" id="L100" title="All 2 branches covered.">            if (failed) {</span>
-<span class="fc" id="L101">                throw InconsistencyException.INCONSISTENCY;</span>
+<span class="fc" id="L101">                throw new InconsistencyException();</span>
             }
         }
 <span class="fc" id="L104">    }</span>

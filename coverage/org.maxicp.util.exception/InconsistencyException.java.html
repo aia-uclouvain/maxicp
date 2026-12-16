@@ -6,28 +6,80 @@
 
 package org.maxicp.util.exception;
 
+/**
+ * Exception thrown by constraints, variable domains, and search procedures to signal
+ * that the current state is inconsistent and must trigger backtracking.
+ *
+ * &lt;p&gt;For performance, stack trace generation is disabled by default because
+ * inconsistencies are part of normal backtracking control flow. To enable full stack
+ * traces when debugging, pass the JVM system property
+ * {@code -Dmaxicp.inconsistency.stacktrace=true} (or set the environment variable
+ * {@code MAXICP_INCONSISTENCY_STACKTRACE=true}).&lt;/p&gt;
+ */
+public class InconsistencyException extends RuntimeException {
 
-<span class="fc" id="L10">public class InconsistencyException extends RuntimeException {</span>
+    /**
+     * JVM system property controlling whether stack traces are captured ({@code false} by default).
+     */
+    public static final String STACK_TRACE_PROPERTY = &quot;maxicp.inconsistency.stacktrace&quot;;
 
-<span class="fc" id="L12">    public static final InconsistencyException INCONSISTENCY = new InconsistencyException();</span>
+    /**
+     * Fallback environment variable controlling whether stack traces are captured ({@code false} by default).
+     */
+    public static final String STACK_TRACE_ENV = &quot;MAXICP_INCONSISTENCY_STACKTRACE&quot;;
+
+<span class="fc" id="L31">    private static final boolean STACK_TRACE_ENABLED =</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            Boolean.getBoolean(STACK_TRACE_PROPERTY)</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">                    || Boolean.parseBoolean(System.getenv(STACK_TRACE_ENV));</span>
+
+    /**
+     * Shared stackless instance kept for backwards compatibility.
+     * Prefer {@code throw new InconsistencyException()} so that stack traces can be
+     * enabled on demand via {@code -Dmaxicp.inconsistency.stacktrace=true}.
+     */
+<span class="fc" id="L40">    public static final InconsistencyException INCONSISTENCY = new InconsistencyException(false);</span>
 
     private static final long serialVersionUID = 1240061199250453776L;
 
-    public String toString() {
-<span class="nc" id="L17">        return &quot;inconsistency&quot;;</span>
-    }
-
+    /**
+     * Creates a new inconsistency exception. Stack traces are omitted by default and
+     * captured when {@value #STACK_TRACE_PROPERTY} (or {@value #STACK_TRACE_ENV}) is {@code true}.
+     */
+    public InconsistencyException() {
+<span class="fc" id="L49">        this(STACK_TRACE_ENABLED);</span>
+<span class="fc" id="L50">    }</span>
 
     /**
-     * Forbid the JVM to produce a stack trace each time an InconsistencyException is thrown.
+     * Creates a new inconsistency exception with an optional diagnostic message.
      *
-     * Uncomment if you need stack traces. Be careful to comment it after debugging.
+     * @param message diagnostic message describing the inconsistency
      */
+    public InconsistencyException(String message) {
+<span class="fc" id="L58">        this(message, STACK_TRACE_ENABLED);</span>
+<span class="fc" id="L59">    }</span>
 
-    /*
+    InconsistencyException(boolean writableStackTrace) {
+<span class="fc" id="L62">        this(null, writableStackTrace);</span>
+<span class="fc" id="L63">    }</span>
+
+    InconsistencyException(String message, boolean writableStackTrace) {
+<span class="fc" id="L66">        super(message, null, false, writableStackTrace);</span>
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * Returns whether stack trace generation is currently enabled for new instances.
+     *
+     * @return {@code true} if stack traces are enabled via {@value #STACK_TRACE_PROPERTY}
+     *         or {@value #STACK_TRACE_ENV}
+     */
+    public static boolean isStackTraceEnabled() {
+<span class="fc" id="L76">        return STACK_TRACE_ENABLED;</span>
+    }
+
     @Override
-    public synchronized Throwable fillInStackTrace() {
-        return this;
-    }*/
+    public String toString() {
+<span class="fc" id="L81">        String msg = getMessage();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        return msg == null ? &quot;inconsistency&quot; : &quot;inconsistency: &quot; + msg;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

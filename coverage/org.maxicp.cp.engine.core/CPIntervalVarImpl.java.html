@@ -15,7 +15,6 @@ import org.maxicp.util.exception.InconsistencyException;
 import java.util.function.Consumer;
 
 import static org.maxicp.Constants.HORIZON;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 
 
 /**
@@ -38,423 +37,423 @@ public class CPIntervalVarImpl implements CPIntervalVar {
     CPBoolVar b; // status variable (true if present, false if absent)
 
     public CPIntervalVarImpl(CPSolver cp) {
-<span class="fc" id="L41">        this(cp, 0, HORIZON, 0, HORIZON, 0, HORIZON);</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L40">        this(cp, 0, HORIZON, 0, HORIZON, 0, HORIZON);</span>
+<span class="fc" id="L41">    }</span>
 
-<span class="fc" id="L44">    public CPIntervalVarImpl(CPSolver cp, int startMin, int startMax, int endMin, int endMax, int lengthMin, int lengthMax) {</span>
-<span class="fc" id="L45">        this.cp = cp;</span>
+<span class="fc" id="L43">    public CPIntervalVarImpl(CPSolver cp, int startMin, int startMax, int endMin, int endMax, int lengthMin, int lengthMax) {</span>
+<span class="fc" id="L44">        this.cp = cp;</span>
 
-<span class="fc" id="L47">        int lMin = Math.max(0, lengthMin);</span>
-<span class="fc" id="L48">        int lMax = lengthMax;</span>
-<span class="fc" id="L49">        int sMin = startMin;</span>
-<span class="fc" id="L50">        int sMax = startMax;</span>
-<span class="fc" id="L51">        int eMin = endMin;</span>
-<span class="fc" id="L52">        int eMax = endMax;</span>
+<span class="fc" id="L46">        int lMin = Math.max(0, lengthMin);</span>
+<span class="fc" id="L47">        int lMax = lengthMax;</span>
+<span class="fc" id="L48">        int sMin = startMin;</span>
+<span class="fc" id="L49">        int sMax = startMax;</span>
+<span class="fc" id="L50">        int eMin = endMin;</span>
+<span class="fc" id="L51">        int eMax = endMax;</span>
 
         // Propagate start + length = end to initial bound fixpoint (overflow-safe)
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int pass = 0; pass &lt; 2; pass++) {</span>
-<span class="fc" id="L56">            eMin = Math.max(eMin, clampAdd(sMin, lMin));</span>
-<span class="fc" id="L57">            eMax = Math.min(eMax, clampAdd(sMax, lMax));</span>
-<span class="fc" id="L58">            sMin = Math.max(sMin, clampSub(eMin, lMax));</span>
-<span class="fc" id="L59">            sMax = Math.min(sMax, clampSub(eMax, lMin));</span>
-<span class="fc" id="L60">            lMin = Math.max(lMin, clampSub(eMin, sMax));</span>
-<span class="fc" id="L61">            lMax = Math.min(lMax, clampSub(eMax, sMin));</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int pass = 0; pass &lt; 2; pass++) {</span>
+<span class="fc" id="L55">            eMin = Math.max(eMin, clampAdd(sMin, lMin));</span>
+<span class="fc" id="L56">            eMax = Math.min(eMax, clampAdd(sMax, lMax));</span>
+<span class="fc" id="L57">            sMin = Math.max(sMin, clampSub(eMin, lMax));</span>
+<span class="fc" id="L58">            sMax = Math.min(sMax, clampSub(eMax, lMin));</span>
+<span class="fc" id="L59">            lMin = Math.max(lMin, clampSub(eMin, sMax));</span>
+<span class="fc" id="L60">            lMax = Math.min(lMax, clampSub(eMax, sMin));</span>
         }
 
-<span class="pc bpc" id="L64" title="3 of 6 branches missed.">        boolean infeasible = sMin &gt; sMax || eMin &gt; eMax || lMin &gt; lMax;</span>
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">        boolean infeasible = sMin &gt; sMax || eMin &gt; eMax || lMin &gt; lMax;</span>
 
-<span class="fc" id="L66">        this.startMin = cp.getStateManager().makeStateInt(sMin);</span>
-<span class="fc" id="L67">        this.startMax = cp.getStateManager().makeStateInt(sMax);</span>
-<span class="fc" id="L68">        this.endMin = cp.getStateManager().makeStateInt(eMin);</span>
-<span class="fc" id="L69">        this.endMax = cp.getStateManager().makeStateInt(eMax);</span>
-<span class="fc" id="L70">        this.lengthMin = cp.getStateManager().makeStateInt(lMin);</span>
-<span class="fc" id="L71">        this.lengthMax = cp.getStateManager().makeStateInt(lMax);</span>
-<span class="fc" id="L72">        this.isPresent = cp.getStateManager().makeStateBoolean(false);</span>
-<span class="fc" id="L73">        this.isAbsent = cp.getStateManager().makeStateBoolean(infeasible);</span>
+<span class="fc" id="L65">        this.startMin = cp.getStateManager().makeStateInt(sMin);</span>
+<span class="fc" id="L66">        this.startMax = cp.getStateManager().makeStateInt(sMax);</span>
+<span class="fc" id="L67">        this.endMin = cp.getStateManager().makeStateInt(eMin);</span>
+<span class="fc" id="L68">        this.endMax = cp.getStateManager().makeStateInt(eMax);</span>
+<span class="fc" id="L69">        this.lengthMin = cp.getStateManager().makeStateInt(lMin);</span>
+<span class="fc" id="L70">        this.lengthMax = cp.getStateManager().makeStateInt(lMax);</span>
+<span class="fc" id="L71">        this.isPresent = cp.getStateManager().makeStateBoolean(false);</span>
+<span class="fc" id="L72">        this.isAbsent = cp.getStateManager().makeStateBoolean(infeasible);</span>
 
-<span class="fc" id="L75">        onChange = new StateStack&lt;&gt;(cp.getStateManager());</span>
+<span class="fc" id="L74">        onChange = new StateStack&lt;&gt;(cp.getStateManager());</span>
 
-<span class="fc" id="L77">        this.b = new CPBoolVar() {</span>
+<span class="fc" id="L76">        this.b = new CPBoolVar() {</span>
             @Override
             public boolean isTrue() {
-<span class="fc" id="L80">                return isPresent.value();</span>
+<span class="fc" id="L79">                return isPresent.value();</span>
             }
 
             @Override
             public boolean isFalse() {
-<span class="fc" id="L85">                return isAbsent.value();</span>
+<span class="fc" id="L84">                return isAbsent.value();</span>
             }
 
             @Override
             public void fix(boolean b) {
-<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                if (b) {</span>
-<span class="fc" id="L91">                    setPresent();</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                if (b) {</span>
+<span class="fc" id="L90">                    setPresent();</span>
                 } else {
-<span class="nc" id="L93">                    setAbsent();</span>
+<span class="nc" id="L92">                    setAbsent();</span>
                 }
-<span class="fc" id="L95">            }</span>
+<span class="fc" id="L94">            }</span>
 
             @Override
             public CPSolver getSolver() {
-<span class="fc" id="L99">                return cp;</span>
+<span class="fc" id="L98">                return cp;</span>
             }
 
             @Override
             public void whenFixed(Runnable f) {
-<span class="nc" id="L104">                onChange.push(constraintClosure(f));</span>
-<span class="nc" id="L105">            }</span>
+<span class="nc" id="L103">                onChange.push(constraintClosure(f));</span>
+<span class="nc" id="L104">            }</span>
 
             @Override
             public void whenBoundChange(Runnable f) {
-<span class="nc" id="L109">                onChange.push(constraintClosure(f));</span>
-<span class="nc" id="L110">            }</span>
+<span class="nc" id="L108">                onChange.push(constraintClosure(f));</span>
+<span class="nc" id="L109">            }</span>
 
             @Override
             public void whenDomainChange(Runnable f) {
-<span class="fc" id="L114">                onChange.push(constraintClosure(f));</span>
-<span class="fc" id="L115">            }</span>
+<span class="fc" id="L113">                onChange.push(constraintClosure(f));</span>
+<span class="fc" id="L114">            }</span>
 
             @Override
             public void whenDomainChange(Consumer&lt;DeltaCPIntVar&gt; f) {
-<span class="fc" id="L119">                CPConstraint c = new CPConstraintClosureWithDelta(cp,this,f);</span>
-<span class="fc" id="L120">                getSolver().post(c, false);</span>
-<span class="fc" id="L121">            }</span>
+<span class="fc" id="L118">                CPConstraint c = new CPConstraintClosureWithDelta(cp,this,f);</span>
+<span class="fc" id="L119">                getSolver().post(c, false);</span>
+<span class="fc" id="L120">            }</span>
 
             @Override
             public void propagateOnDomainChange(CPConstraint c) {
-<span class="fc" id="L125">                onChange.push(c);</span>
-<span class="fc" id="L126">            }</span>
+<span class="fc" id="L124">                onChange.push(c);</span>
+<span class="fc" id="L125">            }</span>
 
             @Override
             public void propagateOnFix(CPConstraint c) {
-<span class="fc" id="L130">                onChange.push(c);</span>
-<span class="fc" id="L131">            }</span>
+<span class="fc" id="L129">                onChange.push(c);</span>
+<span class="fc" id="L130">            }</span>
 
             @Override
             public void propagateOnBoundChange(CPConstraint c) {
-<span class="nc" id="L135">                onChange.push(c);</span>
-<span class="nc" id="L136">            }</span>
+<span class="nc" id="L134">                onChange.push(c);</span>
+<span class="nc" id="L135">            }</span>
 
             @Override
             public int min() {
-<span class="fc bfc" id="L140" title="All 2 branches covered.">                if (isPresent.value()) {</span>
-<span class="fc" id="L141">                    return 1;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (isPresent.value()) {</span>
+<span class="fc" id="L140">                    return 1;</span>
                 } else {
-<span class="fc" id="L143">                    return 0;</span>
+<span class="fc" id="L142">                    return 0;</span>
                 }
             }
 
             @Override
             public int max() {
-<span class="fc bfc" id="L149" title="All 2 branches covered.">                if (isAbsent.value()) {</span>
-<span class="fc" id="L150">                    return 0;</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                if (isAbsent.value()) {</span>
+<span class="fc" id="L149">                    return 0;</span>
                 } else {
-<span class="fc" id="L152">                    return 1;</span>
+<span class="fc" id="L151">                    return 1;</span>
                 }
             }
 
             @Override
             public boolean isFixed() {
-<span class="fc bfc" id="L158" title="All 4 branches covered.">                return isPresent.value() || isAbsent.value();</span>
+<span class="fc bfc" id="L157" title="All 4 branches covered.">                return isPresent.value() || isAbsent.value();</span>
             }
 
             @Override
             public void remove(int v) {
-<span class="pc bpc" id="L163" title="1 of 2 branches missed.">                if (v == 0) {</span>
-<span class="nc" id="L164">                    setPresent();</span>
-<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                } else if (v == 1) {</span>
-<span class="fc" id="L166">                    setAbsent();</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">                if (v == 0) {</span>
+<span class="nc" id="L163">                    setPresent();</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">                } else if (v == 1) {</span>
+<span class="fc" id="L165">                    setAbsent();</span>
                 }
-<span class="fc" id="L168">            }</span>
+<span class="fc" id="L167">            }</span>
 
             @Override
             public void fix(int v) {
-<span class="fc bfc" id="L172" title="All 2 branches covered.">                if (v == 0) {</span>
-<span class="fc" id="L173">                    setAbsent();</span>
-<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                } else if (v == 1) {</span>
-<span class="fc" id="L175">                    setPresent();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                if (v == 0) {</span>
+<span class="fc" id="L172">                    setAbsent();</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                } else if (v == 1) {</span>
+<span class="fc" id="L174">                    setPresent();</span>
                 } else {
-<span class="nc" id="L177">                    throw INCONSISTENCY;</span>
+<span class="nc" id="L176">                    throw new InconsistencyException();</span>
                 }
-<span class="fc" id="L179">            }</span>
+<span class="fc" id="L178">            }</span>
 
             @Override
             public void removeBelow(int v) {
-<span class="fc bfc" id="L183" title="All 2 branches covered.">                if (v &gt;= 1) {</span>
-<span class="pc bpc" id="L184" title="1 of 2 branches missed.">                    if (v == 1) {</span>
-<span class="fc" id="L185">                        setPresent();</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                if (v &gt;= 1) {</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                    if (v == 1) {</span>
+<span class="fc" id="L184">                        setPresent();</span>
                     } else {
-<span class="nc" id="L187">                        throw INCONSISTENCY;</span>
+<span class="nc" id="L186">                        throw new InconsistencyException();</span>
                     }
                 }
-<span class="fc" id="L190">            }</span>
+<span class="fc" id="L189">            }</span>
 
             @Override
             public void removeAbove(int v) {
-<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (v &lt;= 0) {</span>
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">                    if (v == 0) {</span>
-<span class="fc" id="L196">                        setAbsent();</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                if (v &lt;= 0) {</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                    if (v == 0) {</span>
+<span class="fc" id="L195">                        setAbsent();</span>
                     } else {
-<span class="nc" id="L198">                        throw INCONSISTENCY;</span>
+<span class="nc" id="L197">                        throw new InconsistencyException();</span>
                     }
                 }
-<span class="fc" id="L201">            }</span>
+<span class="fc" id="L200">            }</span>
 
             @Override
             public int fillDeltaArray(int oldMin, int oldMax, int oldSize, int[] dest) {
-<span class="fc" id="L205">                int size = size();</span>
-<span class="pc bpc" id="L206" title="1 of 2 branches missed.">                if (oldSize == size) {</span>
-<span class="nc" id="L207">                    return 0; // no difference</span>
+<span class="fc" id="L204">                int size = size();</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">                if (oldSize == size) {</span>
+<span class="nc" id="L206">                    return 0; // no difference</span>
                 } else { // either the min or the max differ
                     // the current domain must have shrink since the last call
-<span class="fc bfc" id="L210" title="All 2 branches covered.">                    if (oldMin != min()) { // min has changed</span>
-<span class="fc" id="L211">                        dest[0] = 0;</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                    if (oldMin != min()) { // min has changed</span>
+<span class="fc" id="L210">                        dest[0] = 0;</span>
                     } else { // max has changed
-<span class="fc" id="L213">                        dest[0] = 1;</span>
+<span class="fc" id="L212">                        dest[0] = 1;</span>
                     }
-<span class="fc" id="L215">                    return 1;</span>
+<span class="fc" id="L214">                    return 1;</span>
                 }
             }
 
             @Override
             public DeltaCPIntVar delta(CPConstraint c) {
-<span class="fc" id="L221">                DeltaCPIntVar delta = new DeltaCPIntVarImpl(this);</span>
-<span class="fc" id="L222">                c.registerDelta(delta);</span>
-<span class="fc" id="L223">                return delta;</span>
+<span class="fc" id="L220">                DeltaCPIntVar delta = new DeltaCPIntVarImpl(this);</span>
+<span class="fc" id="L221">                c.registerDelta(delta);</span>
+<span class="fc" id="L222">                return delta;</span>
             }
 
             @Override
             public ModelProxy getModelProxy() {
-<span class="nc" id="L228">                return cp.getModelProxy();</span>
+<span class="nc" id="L227">                return cp.getModelProxy();</span>
             }
 
             @Override
             public String toString() {
-<span class="fc bfc" id="L233" title="All 2 branches covered.">                if (isTrue()) return &quot;true&quot;;</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">                else if (isFalse()) return &quot;false&quot;;</span>
-<span class="fc" id="L235">                else return &quot;{false,true}&quot;;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">                if (isTrue()) return &quot;true&quot;;</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">                else if (isFalse()) return &quot;false&quot;;</span>
+<span class="fc" id="L234">                else return &quot;{false,true}&quot;;</span>
             }
         };
-<span class="fc" id="L238">    }</span>
+<span class="fc" id="L237">    }</span>
 
     @Override
     public CPSolver getSolver() {
-<span class="fc" id="L242">        return cp;</span>
+<span class="fc" id="L241">        return cp;</span>
     }
 
     @Override
     public void propagateOnChange(CPConstraint c) {
-<span class="fc" id="L247">        onChange.push(c);</span>
-<span class="fc" id="L248">    }</span>
+<span class="fc" id="L246">        onChange.push(c);</span>
+<span class="fc" id="L247">    }</span>
 
     protected void scheduleAll() {
-<span class="fc bfc" id="L251" title="All 2 branches covered.">        for (int i = 0; i &lt; onChange.size(); i++) {</span>
-<span class="fc" id="L252">            cp.schedule(onChange.get(i));</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        for (int i = 0; i &lt; onChange.size(); i++) {</span>
+<span class="fc" id="L251">            cp.schedule(onChange.get(i));</span>
         }
-<span class="fc" id="L254">    }</span>
+<span class="fc" id="L253">    }</span>
 
     private CPConstraint constraintClosure(Runnable f) {
-<span class="fc" id="L257">        CPConstraint c = new CPConstraintClosure(cp, f);</span>
-<span class="fc" id="L258">        getSolver().post(c, false);</span>
-<span class="fc" id="L259">        return c;</span>
+<span class="fc" id="L256">        CPConstraint c = new CPConstraintClosure(cp, f);</span>
+<span class="fc" id="L257">        getSolver().post(c, false);</span>
+<span class="fc" id="L258">        return c;</span>
     }
 
     @Override
     public int startMin() {
-<span class="fc" id="L264">        return startMin.value();</span>
+<span class="fc" id="L263">        return startMin.value();</span>
     }
 
     @Override
     public int startMax() {
-<span class="fc" id="L269">        return startMax.value();</span>
+<span class="fc" id="L268">        return startMax.value();</span>
     }
 
     @Override
     public int endMin() {
-<span class="fc" id="L274">        return endMin.value();</span>
+<span class="fc" id="L273">        return endMin.value();</span>
     }
 
     @Override
     public int endMax() {
-<span class="fc" id="L279">        return endMax.value();</span>
+<span class="fc" id="L278">        return endMax.value();</span>
     }
 
     @Override
     public int lengthMin() {
-<span class="fc" id="L284">        return lengthMin.value();</span>
+<span class="fc" id="L283">        return lengthMin.value();</span>
     }
 
     @Override
     public int lengthMax() {
-<span class="fc" id="L289">        return lengthMax.value();</span>
+<span class="fc" id="L288">        return lengthMax.value();</span>
     }
 
     @Override
     public boolean isPresent() {
-<span class="fc" id="L294">        return isPresent.value();</span>
+<span class="fc" id="L293">        return isPresent.value();</span>
     }
 
     @Override
     public boolean isAbsent() {
-<span class="fc" id="L299">        return isAbsent.value();</span>
+<span class="fc" id="L298">        return isAbsent.value();</span>
     }
 
     @Override
     public boolean isOptional() {
-<span class="fc bfc" id="L304" title="All 4 branches covered.">        return !isPresent() &amp;&amp; !isAbsent();</span>
+<span class="fc bfc" id="L303" title="All 4 branches covered.">        return !isPresent() &amp;&amp; !isAbsent();</span>
     }
 
     @Override
     public boolean isFixed() {
-<span class="fc bfc" id="L309" title="All 8 branches covered.">        return isAbsent() || (isPresent() &amp;&amp; (startMin() == startMax()) &amp;&amp; (lengthMin() == lengthMax()));</span>
+<span class="fc bfc" id="L308" title="All 8 branches covered.">        return isAbsent() || (isPresent() &amp;&amp; (startMin() == startMax()) &amp;&amp; (lengthMin() == lengthMax()));</span>
     }
 
     private static int clampAdd(int a, int b) {
-<span class="fc" id="L313">        long res = (long) a + b;</span>
-<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        if (res &gt; Integer.MAX_VALUE) return Integer.MAX_VALUE;</span>
-<span class="pc bpc" id="L315" title="1 of 2 branches missed.">        if (res &lt; Integer.MIN_VALUE) return Integer.MIN_VALUE;</span>
-<span class="fc" id="L316">        return (int) res;</span>
+<span class="fc" id="L312">        long res = (long) a + b;</span>
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        if (res &gt; Integer.MAX_VALUE) return Integer.MAX_VALUE;</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        if (res &lt; Integer.MIN_VALUE) return Integer.MIN_VALUE;</span>
+<span class="fc" id="L315">        return (int) res;</span>
     }
 
     private static int clampSub(int a, int b) {
-<span class="fc" id="L320">        long res = (long) a - b;</span>
-<span class="pc bpc" id="L321" title="1 of 2 branches missed.">        if (res &gt; Integer.MAX_VALUE) return Integer.MAX_VALUE;</span>
-<span class="pc bpc" id="L322" title="1 of 2 branches missed.">        if (res &lt; Integer.MIN_VALUE) return Integer.MIN_VALUE;</span>
-<span class="fc" id="L323">        return (int) res;</span>
+<span class="fc" id="L319">        long res = (long) a - b;</span>
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">        if (res &gt; Integer.MAX_VALUE) return Integer.MAX_VALUE;</span>
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">        if (res &lt; Integer.MIN_VALUE) return Integer.MIN_VALUE;</span>
+<span class="fc" id="L322">        return (int) res;</span>
     }
 
     @Override
     public void setStartMin(int v) {
-<span class="fc bfc" id="L328" title="All 2 branches covered.">        if (v &gt; startMax.value()) {</span>
-<span class="fc" id="L329">            setAbsent();</span>
-<span class="fc bfc" id="L330" title="All 2 branches covered.">        } else if (v &gt; startMin.value()) {</span>
-<span class="fc" id="L331">            lengthMax.setValue(Math.min(clampSub(endMax.value(), v), lengthMax.value()));</span>
-<span class="fc" id="L332">            endMin.setValue(Math.max(clampAdd(v, lengthMin.value()), endMin.value()));</span>
-<span class="fc" id="L333">            startMin.setValue(v);</span>
-<span class="fc" id="L334">            scheduleAll();</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        if (v &gt; startMax.value()) {</span>
+<span class="fc" id="L328">            setAbsent();</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        } else if (v &gt; startMin.value()) {</span>
+<span class="fc" id="L330">            lengthMax.setValue(Math.min(clampSub(endMax.value(), v), lengthMax.value()));</span>
+<span class="fc" id="L331">            endMin.setValue(Math.max(clampAdd(v, lengthMin.value()), endMin.value()));</span>
+<span class="fc" id="L332">            startMin.setValue(v);</span>
+<span class="fc" id="L333">            scheduleAll();</span>
         }
-<span class="fc" id="L336">    }</span>
+<span class="fc" id="L335">    }</span>
 
     @Override
     public void setStartMax(int v) {
-<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (v &lt; startMin.value()) {</span>
-<span class="fc" id="L341">            setAbsent();</span>
-<span class="fc bfc" id="L342" title="All 2 branches covered.">        } else if (v &lt; startMax.value()) {</span>
-<span class="fc" id="L343">            lengthMin.setValue(Math.max(clampSub(endMin.value(), v), lengthMin.value()));</span>
-<span class="fc" id="L344">            endMax.setValue(Math.min(clampAdd(v, lengthMax.value()), endMax.value()));</span>
-<span class="fc" id="L345">            startMax.setValue(v);</span>
-<span class="fc" id="L346">            scheduleAll();</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">        if (v &lt; startMin.value()) {</span>
+<span class="fc" id="L340">            setAbsent();</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">        } else if (v &lt; startMax.value()) {</span>
+<span class="fc" id="L342">            lengthMin.setValue(Math.max(clampSub(endMin.value(), v), lengthMin.value()));</span>
+<span class="fc" id="L343">            endMax.setValue(Math.min(clampAdd(v, lengthMax.value()), endMax.value()));</span>
+<span class="fc" id="L344">            startMax.setValue(v);</span>
+<span class="fc" id="L345">            scheduleAll();</span>
         }
-<span class="fc" id="L348">    }</span>
+<span class="fc" id="L347">    }</span>
 
     @Override
     public void setStart(int v) {
-<span class="fc" id="L352">        setStartMax(v);</span>
-<span class="fc" id="L353">        setStartMin(v);</span>
-<span class="fc" id="L354">    }</span>
+<span class="fc" id="L351">        setStartMax(v);</span>
+<span class="fc" id="L352">        setStartMin(v);</span>
+<span class="fc" id="L353">    }</span>
 
     @Override
     public void setEndMin(int v) {
-<span class="fc bfc" id="L358" title="All 2 branches covered.">        if (v &gt; endMax.value()) {</span>
-<span class="fc" id="L359">            setAbsent();</span>
-<span class="fc bfc" id="L360" title="All 2 branches covered.">        } else if (v &gt; endMin()) {</span>
-<span class="fc" id="L361">            lengthMin.setValue(Math.max(clampSub(v, startMax.value()), lengthMin.value()));</span>
-<span class="fc" id="L362">            startMin.setValue(Math.max(clampSub(v, lengthMax.value()), startMin.value()));</span>
-<span class="fc" id="L363">            endMin.setValue(v);</span>
-<span class="fc" id="L364">            scheduleAll();</span>
+<span class="fc bfc" id="L357" title="All 2 branches covered.">        if (v &gt; endMax.value()) {</span>
+<span class="fc" id="L358">            setAbsent();</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">        } else if (v &gt; endMin()) {</span>
+<span class="fc" id="L360">            lengthMin.setValue(Math.max(clampSub(v, startMax.value()), lengthMin.value()));</span>
+<span class="fc" id="L361">            startMin.setValue(Math.max(clampSub(v, lengthMax.value()), startMin.value()));</span>
+<span class="fc" id="L362">            endMin.setValue(v);</span>
+<span class="fc" id="L363">            scheduleAll();</span>
         }
-<span class="fc" id="L366">    }</span>
+<span class="fc" id="L365">    }</span>
 
     @Override
     public void setEndMax(int v) {
-<span class="fc bfc" id="L370" title="All 2 branches covered.">        if (v &lt; endMin.value()) {</span>
-<span class="fc" id="L371">            setAbsent();</span>
-<span class="fc bfc" id="L372" title="All 2 branches covered.">        } else if (v &lt; endMax.value()) {</span>
-<span class="fc" id="L373">            lengthMax.setValue(Math.min(clampSub(v, startMin.value()), lengthMax.value()));</span>
-<span class="fc" id="L374">            startMax.setValue(Math.min(clampSub(v, lengthMin.value()), startMax.value()));</span>
-<span class="fc" id="L375">            endMax.setValue(v);</span>
-<span class="fc" id="L376">            scheduleAll();</span>
+<span class="fc bfc" id="L369" title="All 2 branches covered.">        if (v &lt; endMin.value()) {</span>
+<span class="fc" id="L370">            setAbsent();</span>
+<span class="fc bfc" id="L371" title="All 2 branches covered.">        } else if (v &lt; endMax.value()) {</span>
+<span class="fc" id="L372">            lengthMax.setValue(Math.min(clampSub(v, startMin.value()), lengthMax.value()));</span>
+<span class="fc" id="L373">            startMax.setValue(Math.min(clampSub(v, lengthMin.value()), startMax.value()));</span>
+<span class="fc" id="L374">            endMax.setValue(v);</span>
+<span class="fc" id="L375">            scheduleAll();</span>
         }
-<span class="fc" id="L378">    }</span>
+<span class="fc" id="L377">    }</span>
 
     @Override
     public void setEnd(int v) {
-<span class="fc" id="L382">        setEndMax(v);</span>
-<span class="fc" id="L383">        setEndMin(v);</span>
-<span class="fc" id="L384">    }</span>
+<span class="fc" id="L381">        setEndMax(v);</span>
+<span class="fc" id="L382">        setEndMin(v);</span>
+<span class="fc" id="L383">    }</span>
 
     @Override
     public void setLengthMin(int v) {
-<span class="fc bfc" id="L388" title="All 2 branches covered.">        if (v &gt; lengthMax.value()) {</span>
-<span class="fc" id="L389">            setAbsent();</span>
-<span class="fc bfc" id="L390" title="All 2 branches covered.">        } else if (v &gt; lengthMin.value()) {</span>
-<span class="fc" id="L391">            endMin.setValue(Math.max(clampAdd(startMin.value(), v), endMin.value()));</span>
-<span class="fc" id="L392">            startMax.setValue(Math.min(clampSub(endMax.value(), v), startMax.value()));</span>
-<span class="fc" id="L393">            lengthMin.setValue(v);</span>
-<span class="fc" id="L394">            scheduleAll();</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        if (v &gt; lengthMax.value()) {</span>
+<span class="fc" id="L388">            setAbsent();</span>
+<span class="fc bfc" id="L389" title="All 2 branches covered.">        } else if (v &gt; lengthMin.value()) {</span>
+<span class="fc" id="L390">            endMin.setValue(Math.max(clampAdd(startMin.value(), v), endMin.value()));</span>
+<span class="fc" id="L391">            startMax.setValue(Math.min(clampSub(endMax.value(), v), startMax.value()));</span>
+<span class="fc" id="L392">            lengthMin.setValue(v);</span>
+<span class="fc" id="L393">            scheduleAll();</span>
         }
-<span class="fc" id="L396">    }</span>
+<span class="fc" id="L395">    }</span>
 
     @Override
     public void setLengthMax(int v) {
-<span class="fc bfc" id="L400" title="All 2 branches covered.">        if (v &lt; lengthMin.value()) {</span>
-<span class="fc" id="L401">            setAbsent();</span>
-<span class="fc bfc" id="L402" title="All 2 branches covered.">        } else if (v &lt; lengthMax.value()) {</span>
-<span class="fc" id="L403">            endMax.setValue(Math.min(clampAdd(startMax.value(), v), endMax.value()));</span>
-<span class="fc" id="L404">            startMin.setValue(Math.max(clampSub(endMin.value(), v), startMin.value()));</span>
-<span class="fc" id="L405">            lengthMax.setValue(v);</span>
-<span class="fc" id="L406">            scheduleAll();</span>
+<span class="fc bfc" id="L399" title="All 2 branches covered.">        if (v &lt; lengthMin.value()) {</span>
+<span class="fc" id="L400">            setAbsent();</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">        } else if (v &lt; lengthMax.value()) {</span>
+<span class="fc" id="L402">            endMax.setValue(Math.min(clampAdd(startMax.value(), v), endMax.value()));</span>
+<span class="fc" id="L403">            startMin.setValue(Math.max(clampSub(endMin.value(), v), startMin.value()));</span>
+<span class="fc" id="L404">            lengthMax.setValue(v);</span>
+<span class="fc" id="L405">            scheduleAll();</span>
         }
-<span class="fc" id="L408">    }</span>
+<span class="fc" id="L407">    }</span>
 
     @Override
     public void setLength(int v) {
-<span class="fc" id="L412">        setLengthMin(v);</span>
-<span class="fc" id="L413">        setLengthMax(v);</span>
-<span class="fc" id="L414">    }</span>
+<span class="fc" id="L411">        setLengthMin(v);</span>
+<span class="fc" id="L412">        setLengthMax(v);</span>
+<span class="fc" id="L413">    }</span>
 
     @Override
     public void setPresent() {
-<span class="pc bpc" id="L418" title="1 of 2 branches missed.">        if (isAbsent.value()) {</span>
-<span class="nc" id="L419">            throw INCONSISTENCY;</span>
+<span class="pc bpc" id="L417" title="1 of 2 branches missed.">        if (isAbsent.value()) {</span>
+<span class="nc" id="L418">            throw new InconsistencyException();</span>
         }
-<span class="fc bfc" id="L421" title="All 2 branches covered.">        if (!isPresent.value()) {</span>
-<span class="fc" id="L422">            isPresent.setValue(true);</span>
-<span class="fc" id="L423">            isAbsent.setValue(false);</span>
-<span class="fc" id="L424">            scheduleAll();</span>
+<span class="fc bfc" id="L420" title="All 2 branches covered.">        if (!isPresent.value()) {</span>
+<span class="fc" id="L421">            isPresent.setValue(true);</span>
+<span class="fc" id="L422">            isAbsent.setValue(false);</span>
+<span class="fc" id="L423">            scheduleAll();</span>
         }
-<span class="fc" id="L426">    }</span>
+<span class="fc" id="L425">    }</span>
 
     @Override
     public void setAbsent() {
-<span class="fc bfc" id="L430" title="All 2 branches covered.">        if (isPresent.value()) {</span>
-<span class="fc" id="L431">            throw INCONSISTENCY;</span>
+<span class="fc bfc" id="L429" title="All 2 branches covered.">        if (isPresent.value()) {</span>
+<span class="fc" id="L430">            throw new InconsistencyException();</span>
         }
-<span class="fc bfc" id="L433" title="All 2 branches covered.">        if (!isAbsent.value()) {</span>
-<span class="fc" id="L434">            isPresent.setValue(false);</span>
-<span class="fc" id="L435">            isAbsent.setValue(true);</span>
-<span class="fc" id="L436">            scheduleAll();</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">        if (!isAbsent.value()) {</span>
+<span class="fc" id="L433">            isPresent.setValue(false);</span>
+<span class="fc" id="L434">            isAbsent.setValue(true);</span>
+<span class="fc" id="L435">            scheduleAll();</span>
         }
-<span class="fc" id="L438">    }</span>
+<span class="fc" id="L437">    }</span>
 
     public CPBoolVar status() {
-<span class="fc" id="L441">        return b;</span>
+<span class="fc" id="L440">        return b;</span>
     }
 
     @Override
     public int slack() {
-<span class="fc" id="L446">        return endMax.value() - startMin.value() - lengthMin.value();</span>
+<span class="fc" id="L445">        return endMax.value() - startMin.value() - lengthMin.value();</span>
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L451">        return show();</span>
+<span class="fc" id="L450">        return show();</span>
         //return &quot;present ? &quot;+isPresent+&quot; absent ? &quot;+isAbsent+&quot; start ∈ [&quot;+startMin+&quot;,&quot;+startMax+&quot;],  length ∈ [&quot;+lengthMin+&quot;,&quot;+lengthMax+&quot;], end ∈ [&quot;+endMin+&quot;,&quot;+endMax+&quot;]&quot;;
     }
 
     @Override
     public ModelProxy getModelProxy() {
-<span class="fc" id="L457">        return getSolver().getModelProxy();</span>
+<span class="fc" id="L456">        return getSolver().getModelProxy();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

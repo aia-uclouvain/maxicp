@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import static org.maxicp.modeling.algebra.sequence.SeqStatus.*;
-import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
+import org.maxicp.util.exception.InconsistencyException;
 
 <span class="fc" id="L24">public class CPSeqVarImpl implements CPSeqVar {</span>
 
@@ -338,7 +338,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="fc bfc" id="L338" title="All 2 branches covered.">                    } else if (v == 1) {</span>
 <span class="fc" id="L339">                        require(me);</span>
                     } else {
-<span class="fc" id="L341">                        throw INCONSISTENCY;</span>
+<span class="fc" id="L341">                        throw new InconsistencyException();</span>
                     }
 <span class="fc" id="L343">                }</span>
 
@@ -348,7 +348,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="fc bfc" id="L348" title="All 2 branches covered.">                        if (v == 1) {</span>
 <span class="fc" id="L349">                            require(me);</span>
                         } else {
-<span class="fc" id="L351">                            throw INCONSISTENCY;</span>
+<span class="fc" id="L351">                            throw new InconsistencyException();</span>
                         }
                     }
 <span class="fc" id="L354">                }</span>
@@ -359,7 +359,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="fc bfc" id="L359" title="All 2 branches covered.">                        if (v == 0) {</span>
 <span class="fc" id="L360">                            exclude(me);</span>
                         } else {
-<span class="fc" id="L362">                            throw INCONSISTENCY;</span>
+<span class="fc" id="L362">                            throw new InconsistencyException();</span>
                         }
                     }
 <span class="fc" id="L365">                }</span>
@@ -676,7 +676,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
     @Override
     public void exclude(int node) {
 <span class="fc bfc" id="L678" title="All 2 branches covered.">        if (domain.isIncluded(node)) {</span>
-<span class="fc" id="L679">            throw INCONSISTENCY;</span>
+<span class="fc" id="L679">            throw new InconsistencyException();</span>
         }
 <span class="fc bfc" id="L681" title="All 2 branches covered.">        if (domain.isPossible(node)) {</span>
 <span class="fc" id="L682">            domain.exclude(node);</span>
@@ -702,7 +702,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
     @Override
     public void require(int node) {
 <span class="fc bfc" id="L704" title="All 2 branches covered.">        if (domain.isExcluded(node)) {</span>
-<span class="fc" id="L705">            throw INCONSISTENCY;</span>
+<span class="fc" id="L705">            throw new InconsistencyException();</span>
         }
 <span class="fc bfc" id="L707" title="All 2 branches covered.">        if (domain.isPossible(node)) {</span>
 <span class="fc" id="L708">            domain.include(node);</span>
@@ -746,11 +746,11 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="fc bfc" id="L746" title="All 4 branches covered.">            if (isNode(prev, MEMBER) &amp;&amp; isNode(node, MEMBER)) {</span>
 <span class="fc bfc" id="L747" title="All 2 branches covered.">                if (!areFollowing(prev, node)) {</span>
                     // node is already a member placed before prev: this happens during search, e.g. after propagation
-<span class="fc" id="L749">                    throw INCONSISTENCY;</span>
+<span class="fc" id="L749">                    throw new InconsistencyException();</span>
                 }
 <span class="fc" id="L751">                return;</span>
             } else {
-<span class="fc" id="L753">                throw INCONSISTENCY;</span>
+<span class="fc" id="L753">                throw new InconsistencyException();</span>
             }
         }
 <span class="fc" id="L756">        int after = memberAfter(prev);</span>
@@ -823,7 +823,7 @@ import static org.maxicp.util.exception.InconsistencyException.INCONSISTENCY;
 <span class="pc bpc" id="L823" title="1 of 4 branches missed.">                    foundNode = foundNode || current == node;</span>
                 }
 <span class="pc bpc" id="L825" title="1 of 4 branches missed.">                if (areFollowing &amp;&amp; foundNode)</span>
-<span class="fc" id="L826">                    throw INCONSISTENCY;</span>
+<span class="fc" id="L826">                    throw new InconsistencyException();</span>
             }
             // Only performs the notBetween if the member nodes are following each other.
             // If the member nodes are not following each other, no such subsequence can happen anyway.
