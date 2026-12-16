@@ -19,6 +19,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.maxicp.search.Searches.staticOrderBinary;
 
 
@@ -100,8 +101,18 @@ public class AtLeastNValueDCTest extends CPSolverTest {
 
     }
 
-
-
-
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testBestAssignmentHelpers(CPSolver cp) {
+        CPIntVar[] xs = CPFactory.makeIntVarArray(cp, 3, 0, 2);
+        CPIntVar y = CPFactory.makeIntVar(cp, 2, 3);
+        AtLeastNValueDC c = new AtLeastNValueDC(xs, y);
+        assertFalse(c.hasValInBestAssignment(0));
+        cp.post(c);
+        assertTrue(c.hasValInBestAssignment(0));
+        assertTrue(xs[0].contains(c.getValInBestAssignment(0)));
+        assertFalse(c.hasValInBestAssignment(-1));
+        assertFalse(c.hasValInBestAssignment(5));
+    }
 
 }

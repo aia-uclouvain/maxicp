@@ -176,7 +176,7 @@ public class Arrays {
      * @return  the column c that is [a[0][c] , ... , a[n-1][c]]
      */
     public static int[] getSlice(int[][] a, int c) {
-        assert(c > 0);
+        assert(c >= 0);
         int [] res = new int[a.length];
         for (int i = 0; i < a.length; i++) {
             assert(c < a[i].length);
@@ -254,7 +254,7 @@ public class Arrays {
             sum += permutation[i];
             objs[i] = x[i];
         }
-        assert (sum == (x.length-1)*(x.length-2)/2); // check the permutation is valid
+        assert (sum == x.length * (x.length - 1) / 2); // check the permutation is valid
         for (int i = 0; i < permutation.length; i++) {
             x[i] = (E) objs[permutation[i]];
         }

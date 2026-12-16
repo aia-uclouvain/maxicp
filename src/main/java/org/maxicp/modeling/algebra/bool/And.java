@@ -22,9 +22,29 @@ public record And(ImmutableSet<BoolExpression> exprs) implements SymbolicBoolExp
 
     @Override
     public boolean defaultEvaluateBool() throws VariableNotFixedException {
-        for (BoolExpression expr : exprs)
-            if (!expr.evaluateBool()) return false;
+        boolean atLeastOneNotFixed = false;
+        for (BoolExpression b : exprs) {
+            if (!b.isFixed()) {
+                atLeastOneNotFixed = true;
+            } else if (!b.evaluateBool()) {
+                return false;
+            }
+        }
+        if (atLeastOneNotFixed)
+            throw new VariableNotFixedException();
         return true;
+    }
+
+    @Override
+    public boolean isFixed() {
+        boolean atLeastOneUnfixed = false;
+        for (BoolExpression b : exprs) {
+            if (b.isFixed() && b.max() == 0)
+                return true;
+            if (!b.isFixed())
+                atLeastOneUnfixed = true;
+        }
+        return !atLeastOneUnfixed;
     }
 
     @Override

@@ -312,4 +312,36 @@ public class SoftCardinalityDCTest extends CPSolverTest {
             assertEquals(expected, stats.numberOfSolutions(), "Trial " + trial + ": solution removed!");
         }
     }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testReducedCostAndBestAssignment(CPSolver cp) {
+        CPIntVar[] x = new CPIntVar[]{
+                CPFactory.makeIntVar(cp, Set.of(0, 1)),
+                CPFactory.makeIntVar(cp, Set.of(0, 1)),
+                CPFactory.makeIntVar(cp, Set.of(0, 1, 2))
+        };
+        CPIntVar viol = CPFactory.makeIntVar(cp, 0, 5);
+        SoftCardinalityDC c = new SoftCardinalityDC(x, 0, new int[]{1, 1, 1}, new int[]{1, 1, 1}, viol);
+
+        // Before posting
+        assertFalse(c.hasValInBestAssignment(0));
+        assertEquals(Integer.MAX_VALUE, c.getReducedCost(0, 0));
+
+        cp.post(c);
+
+        // After posting
+        assertFalse(c.hasValInBestAssignment(-1));
+        assertFalse(c.hasValInBestAssignment(3));
+        assertTrue(c.hasValInBestAssignment(0));
+        int best0 = c.getValInBestAssignment(0);
+        assertTrue(x[0].contains(best0));
+        assertEquals(0, c.getReducedCost(0, best0));
+        assertEquals(Integer.MAX_VALUE, c.getReducedCost(-1, 0));
+        assertEquals(Integer.MAX_VALUE, c.getReducedCost(0, 99));
+        // For x[2], assigning 0 or 1 causes violation (both underflow on 2 and overflow on 0/1)
+        int best2 = c.getValInBestAssignment(2);
+        assertEquals(2, best2);
+        assertTrue(c.getReducedCost(2, 0) > 0);
+    }
 }

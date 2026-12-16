@@ -43,7 +43,7 @@ public record Abs(IntExpression expr) implements SymbolicIntExpression, NonLeafE
 
     @Override
     public boolean defaultContains(int v) {
-        return expr.contains(-v) || expr.contains(v);
+        return v >= 0 && (expr.contains(-v) || expr.contains(v));
     }
 
     @Override

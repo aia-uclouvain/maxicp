@@ -42,7 +42,7 @@ public class CopyMap<K, V> implements Storage, StateMap<K, V> {
     protected CopyMap(Map<K, V> m) {
         map = new HashMap<>();
         for (Map.Entry<K, V> me : m.entrySet())
-            m.put(me.getKey(), me.getValue());
+            map.put(me.getKey(), me.getValue());
     }
 
     @Override

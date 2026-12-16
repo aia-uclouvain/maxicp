@@ -47,7 +47,7 @@ public record EndBeforeStart(IntervalVar a, IntervalVar b) implements SymbolicBo
             return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();
         if (isTriviallyFalse() || isTriviallyTrue())
             return true;
-        return size() == 1;
+        return false;
     }
 
     @Override

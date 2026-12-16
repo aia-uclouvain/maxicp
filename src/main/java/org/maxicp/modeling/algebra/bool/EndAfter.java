@@ -37,7 +37,7 @@ public record EndAfter(IntervalVar interval, IntExpression value) implements Sym
             return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();
         if (isTriviallyFalse() || isTriviallyTrue())
             return true;
-        return size() == 1;
+        return false;
     }
 
     private boolean isTriviallyTrue() {

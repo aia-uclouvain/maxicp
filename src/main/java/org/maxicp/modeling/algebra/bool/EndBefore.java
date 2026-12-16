@@ -41,7 +41,7 @@ public record EndBefore(IntervalVar intervalVar, IntExpression end) implements S
             return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();
         if (isTriviallyFalse() || isTriviallyTrue())
             return true;
-        return size() == 1;
+        return false;
     }
 
     @Override

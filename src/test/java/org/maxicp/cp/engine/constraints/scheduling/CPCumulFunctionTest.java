@@ -211,4 +211,67 @@ class CPCumulFunctionTest extends CPSolverTest {
         assertEquals(3, h2end.min());
         assertEquals(3, h2end.max());
     }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testSumMinusAndStepAtEnd(CPSolver cp) {
+        CPIntervalVar i1 = makeIntervalVar(cp, true, 2);
+        CPIntervalVar i2 = makeIntervalVar(cp, true, 2);
+        CPIntervalVar i3 = makeIntervalVar(cp, true, 2);
+
+        CPCumulFunction p1 = pulse(i1, 2, 4);
+        CPCumulFunction p2 = stepAtEnd(i2, 3);
+        CPCumulFunction p3 = stepAtEnd(i1, 1, 2);
+
+        assertThrows(IllegalArgumentException.class, () -> new CPStepAtEndCumulFunction(i1, 5, 2));
+        assertThrows(IllegalArgumentException.class, () -> new CPStepAtEndCumulFunction(i1, 0, 2));
+        assertThrows(IllegalArgumentException.class, () -> p2.heightAtEnd(i1));
+
+        assertEquals(0, p2.heightAtStart(i2).min());
+        assertEquals(0, p2.heightAtStart(i2).max());
+        assertEquals(0, p2.heightAtEnd(i2).min());
+        assertEquals(3, p2.heightAtEnd(i2).max());
+
+        CPSumCumulFunction sum = new CPSumCumulFunction(p1, p2, p3);
+        assertTrue(sum.inScope(i1));
+        assertTrue(sum.inScope(i2));
+        assertFalse(sum.inScope(i3));
+        assertThrows(IllegalArgumentException.class, () -> sum.heightAtStart(i3));
+        assertThrows(IllegalArgumentException.class, () -> sum.heightAtEnd(i3));
+
+        CPIntVar s1 = sum.heightAtStart(i1);
+        CPIntVar e1 = sum.heightAtEnd(i1);
+        CPIntVar e2 = sum.heightAtEnd(i2);
+        assertEquals(0, s1.min());
+        assertEquals(4, s1.max());
+        assertEquals(0, e1.min());
+        assertEquals(2, e1.max());
+        assertEquals(0, e2.min());
+        assertEquals(3, e2.max());
+        assertEquals(3, sum.flatten(true).size());
+        assertEquals(3, sum.flatten(false).size());
+
+        CPMinusCumulFunction minus = new CPMinusCumulFunction(p1, p2);
+        assertTrue(minus.inScope(i1));
+        assertTrue(minus.inScope(i2));
+        assertFalse(minus.inScope(i3));
+        assertThrows(IllegalArgumentException.class, () -> minus.heightAtStart(i3));
+        assertThrows(IllegalArgumentException.class, () -> minus.heightAtEnd(i3));
+        assertEquals(0, minus.heightAtStart(i1).min());
+        assertEquals(4, minus.heightAtStart(i1).max());
+        assertEquals(0, minus.heightAtStart(i2).min());
+        assertEquals(0, minus.heightAtStart(i2).max());
+        assertEquals(-3, minus.heightAtEnd(i2).min());
+        assertEquals(0, minus.heightAtEnd(i2).max());
+        assertEquals(0, minus.heightAtEnd(i1).min());
+        assertEquals(0, minus.heightAtEnd(i1).max());
+
+        // Minus where same interval appears on both sides
+        CPMinusCumulFunction bothSides = new CPMinusCumulFunction(p1, p3);
+        assertEquals(0, bothSides.heightAtStart(i1).min());
+        assertEquals(4, bothSides.heightAtStart(i1).max());
+        assertEquals(-2, bothSides.heightAtEnd(i1).min());
+        assertEquals(0, bothSides.heightAtEnd(i1).max());
+        assertEquals(2, bothSides.flatten(true).size());
+    }
 }

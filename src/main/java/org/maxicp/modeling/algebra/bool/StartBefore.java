@@ -42,7 +42,7 @@ public record StartBefore(IntervalVar interval, IntExpression value) implements 
             return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();
         if (isTriviallyFalse() || isTriviallyTrue())
             return true;
-        return size() == 1;
+        return false;
     }
 
     private boolean isTriviallyTrue() {

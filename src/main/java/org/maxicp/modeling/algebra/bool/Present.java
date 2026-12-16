@@ -37,7 +37,7 @@ public record Present(IntervalVar interval) implements SymbolicBoolExpression {
             return getModelProxy().getConcreteModel().getConcreteVar(this).isFixed();
         if (interval.isPresent() || interval.isAbsent())
             return true;
-        return size() == 1;
+        return false;
     }
 
     @Override

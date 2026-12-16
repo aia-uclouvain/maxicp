@@ -371,7 +371,12 @@ public class ConcreteCPModel implements ConcreteModel {
             case Constant c -> v.fix(c.v());
             case CstOffset co -> {
                 // co.expr + c == v <=> co.expr == v - c
-                enforceEqualityIntExpression(co.expr(), CPFactory.minus(v, co.v()));
+                if ((co.expr() instanceof BoolExpression && boolExprMapping.containsKey(co.expr()))
+                        || intExprMapping.containsKey(co.expr())) {
+                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.plus(getCPVar(co.expr()), co.v()), v));
+                } else {
+                    enforceEqualityIntExpression(co.expr(), CPFactory.minus(v, co.v()));
+                }
             }
             case CstMul cm -> {
                 // fallback
@@ -389,7 +394,12 @@ public class ConcreteCPModel implements ConcreteModel {
             }
             case UnaryMinus um -> {
                 // -um.expr == v <=> um.expr == -v
-                enforceEqualityIntExpression(um.expr(), CPFactory.minus(v));
+                if ((um.expr() instanceof BoolExpression && boolExprMapping.containsKey(um.expr()))
+                        || intExprMapping.containsKey(um.expr())) {
+                    post(new org.maxicp.cp.engine.constraints.Equal(CPFactory.minus(getCPVar(um.expr())), v));
+                } else {
+                    enforceEqualityIntExpression(um.expr(), CPFactory.minus(v));
+                }
             }
             case Abs abs -> post(new org.maxicp.cp.engine.constraints.Absolute(getCPVar(abs.expr()), v));
             case Sum sum -> post(new org.maxicp.cp.engine.constraints.Sum(getCPVar(sum.subexprs()), v));
@@ -758,8 +768,6 @@ public class ConcreteCPModel implements ConcreteModel {
     private void instantiateBoolExpression(BoolExpression expr) {
         switch (expr) {
             case Eq e -> {
-                if (firstConstruction)
-                    throw new RuntimeException("It should be impossible to post new Equal constraints while building");
                 if (e.a() instanceof Constant c) {
                     getCPVar(e.b()).fix(c.v());
                     fixpoint();
