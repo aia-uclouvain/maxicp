@@ -103,9 +103,10 @@ Maven Central publishing is configured in `pom.xml` via `central-publishing-mave
 
 To publish a new release `X.Y.Z`:
 
-1. **Bump the version** in all four locations:
+1. **Bump the version** in all five locations:
    - `pom.xml` (`<version>X.Y.Z</version>`)
    - `README.md` (Maven dependency snippet)
+   - `userguide/source/index.rst` (hero badge and Maven dependency snippet)
    - `userguide/source/intro.rst` (Maven dependency snippet)
    - `userguide/source/conf.py` (`release = 'X.Y.Z'`, and `version = 'X.Y'` when major/minor changes)
 2. **Run full verification**:
