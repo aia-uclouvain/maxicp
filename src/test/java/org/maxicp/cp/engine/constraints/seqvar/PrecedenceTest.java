@@ -584,6 +584,34 @@ public class PrecedenceTest extends CPSolverTest {
 
     @ParameterizedTest
     @MethodSource("getSolver")
+    public void testPrecedenceWithBothEndpoints(CPSolver cp) {
+        int nNodes = 6;
+        int start = nNodes - 2;
+        int end = nNodes - 1;
+        CPSeqVar seqVar = CPFactory.makeSeqVar(cp, nNodes, start, end);
+        seqVar.insert(start, 0);
+        seqVar.insert(0, 1);
+        seqVar.insert(1, 3); // start -> 0 -> 1 -> 3 -> end
+        seqVar.require(2);
+        assertEquals(4, seqVar.nInsert(2));
+
+        // Node 2 must appear between 0 and 3, on either side of 1.
+        int[] order = new int[] {start, 0, 2, 3, end};
+        cp.post(new Precedence(seqVar, order));
+        assertEquals(2, seqVar.nInsert(2));
+        assertFalse(seqVar.hasInsert(start, 2));
+        assertTrue(seqVar.hasInsert(0, 2));
+        assertTrue(seqVar.hasInsert(1, 2));
+        assertFalse(seqVar.hasInsert(3, 2));
+
+        DFSearch search = CPFactory.makeDfs(cp, firstFailBinary(seqVar));
+        SearchStatistics stats = search.solve();
+        assertEquals(2, stats.numberOfSolutions());
+        assertEquals(2, seqVar.nInsert(2));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
     public void testFindMultipleSol(CPSolver cp) {
         // set all nodes as required and attempt to find all solutions for a seqVar with a precedence and some remaining pending nodes
         // sub-seqVar that must appear: start -> 0 -> 1 -> 2 -> end

@@ -5,7 +5,6 @@
 
 package org.maxicp.cp.engine.core;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -1302,7 +1301,6 @@ public class CPSeqVarTest extends CPSolverTest {
         assertThrowsExactly(InconsistencyException.class, () -> seqVar.require(8));
     }
 
-    @Disabled // no longer valid per last changes
     @ParameterizedTest
     @MethodSource("getSeqVar")
     public void removeDirectSuccessor(CPSeqVar seqVar) {
@@ -1736,6 +1734,10 @@ public class CPSeqVarTest extends CPSolverTest {
         assertEquals(4, seqVar.nNode(MEMBER));
         assertEquals(8, seqVar.nNode(INSERTABLE));
         assertTrue(seqVar.hasInsert(0, 2));
+        int[] member = new int[]{start, 0, 1, end};
+        int[] possible = new int[]{2, 3, 4, 5, 6, 7, 8, 9};
+        int[] excluded = new int[]{};
+        assertSeqVar(seqVar, member, possible, excluded);
     }
 
 
