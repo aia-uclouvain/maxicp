@@ -6,48 +6,48 @@
 
 package org.maxicp.cp.engine.constraints.setvar;
 
-import org.maxicp.cp.CPFactory;
-import org.maxicp.cp.engine.constraints.IsLessOrEqual;
 import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPBoolVar;
 import org.maxicp.cp.engine.core.CPConstraint;
 import org.maxicp.cp.engine.core.CPSetVar;
-import org.maxicp.util.exception.InconsistencyException;
 
 /**
- * Constraint that enforces a boolean variable is
- * true if one set is a subset of another set.
+ * Reified subset constraint enforcing {@code b &lt;=&gt; (set1 ⊆ set2)}.
  */
 public class IsSubset extends AbstractCPConstraint {
 
-    private CPSetVar set1;
-    private CPSetVar set2;
-    private CPBoolVar b;
-    private int[] values; // array to iterate
-    private CPConstraint subsetConstraint;
-    private CPConstraint notSubsetConstraint;
+    private final CPSetVar set1;
+    private final CPSetVar set2;
+    private final CPBoolVar b;
+    private final int[] values;
+    private final CPConstraint subsetConstraint;
+    private final CPConstraint notSubsetConstraint;
 
     /**
-     * Creates a constraint that enforces the boolean variable b to be true
-     * if and only set1 is a subset (not necessarily strict) of set2 .
+     * Creates a constraint that enforces {@code b} to be true if and only if
+     * {@code set1} is a subset (not necessarily strict) of {@code set2}.
      *
-     * @param b    the boolean variable
-     * @param set1 the first set than can be included in the second set
-     * @param set2 the second set
+     * @param b    the reification boolean variable
+     * @param set1 the first set variable
+     * @param set2 the second set variable
      */
     public IsSubset(CPBoolVar b, CPSetVar set1, CPSetVar set2) {
-<span class="fc" id="L39">        super(b.getSolver());</span>
-<span class="fc" id="L40">        this.set1 = set1;</span>
-<span class="fc" id="L41">        this.set2 = set2;</span>
-<span class="fc" id="L42">        this.b = b;</span>
-<span class="fc" id="L43">        values = new int[Math.max(set1.size(), set2.size())];</span>
-<span class="fc" id="L44">        subsetConstraint = new Subset(set1, set2);</span>
-<span class="fc" id="L45">        notSubsetConstraint = new NotSubset(set1, set2);</span>
-
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L35">        super(b.getSolver());</span>
+<span class="fc" id="L36">        this.set1 = set1;</span>
+<span class="fc" id="L37">        this.set2 = set2;</span>
+<span class="fc" id="L38">        this.b = b;</span>
+<span class="fc" id="L39">        this.values = new int[Math.max(set1.size(), set2.size())];</span>
+<span class="fc" id="L40">        this.subsetConstraint = new Subset(set1, set2);</span>
+<span class="fc" id="L41">        this.notSubsetConstraint = new NotSubset(set1, set2);</span>
+<span class="fc" id="L42">    }</span>
 
     @Override
     public void post() {
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (set1 == set2) {</span>
+<span class="fc" id="L47">            b.fix(true);</span>
+<span class="fc" id="L48">            setActive(false);</span>
+<span class="fc" id="L49">            return;</span>
+        }
 <span class="fc" id="L51">        set1.propagateOnDomainChange(this);</span>
 <span class="fc" id="L52">        set2.propagateOnDomainChange(this);</span>
 <span class="fc" id="L53">        set1.card().propagateOnBoundChange(this);</span>
@@ -56,72 +56,65 @@ public class IsSubset extends AbstractCPConstraint {
 <span class="fc" id="L56">        propagate();</span>
 <span class="fc" id="L57">    }</span>
 
-
     /**
-     * Detect if set1 is not a subset of set2 by
-     * comparing the cardinalities of the two sets.
-     * checking if at least one included value of set1 is excluded in set2
-     *
-     * @return true if set1 is not a subset of set2
+     * Detects whether {@code set1 ⊈ set2} is guaranteed by cardinality bounds or because
+     * an element in {@code lowerBound(set1)} is outside {@code upperBound(set2)}.
      */
     private boolean detectNotSubset() {
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (set1.card().min() &gt; set2.card().max()) {</span>
-<span class="fc" id="L69">            return true;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (set1.card().min() &gt; set2.card().max()) {</span>
+<span class="fc" id="L65">            return true;</span>
         }
-
-<span class="fc" id="L72">        int nIncluded = set1.fillIncluded(values);</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int j = 0; j &lt; nIncluded; j++) {</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (set2.isExcluded(values[j])) {</span>
-<span class="fc" id="L75">                return true;</span>
+<span class="fc" id="L67">        int nIncluded = set1.fillIncluded(values);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int j = 0; j &lt; nIncluded; j++) {</span>
+<span class="fc" id="L69">            int v = values[j];</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">            if (!set2.isIncluded(v) &amp;&amp; !set2.isPossible(v)) {</span>
+<span class="fc" id="L71">                return true;</span>
             }
         }
-<span class="fc" id="L78">        return false;</span>
-
+<span class="fc" id="L74">        return false;</span>
     }
 
     /**
-     * Detect if set1 is a subset of set2 by
-     * comparing the cardinalities of the two sets.
-     * comparing the number of included and possible values of set1 and set2
-     * and checking if all included or possible values of set1 are included in set2
-     *
-     * @return true if set1 is a subset of set2
+     * Detects whether {@code set1 ⊆ set2} is guaranteed because {@code upperBound(set1) ⊆ lowerBound(set2)}
+     * (or {@code set1} is forced to be empty).
      */
     private boolean detectSubset() {
-<span class="fc bfc" id="L91" title="All 4 branches covered.">        if (set1.card().min() &gt; set2.card().max() || set1.nPossible() + set1.nIncluded() &gt; set2.nIncluded()) {</span>
-<span class="fc" id="L92">            return false;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (set1.card().max() == 0) {</span>
+<span class="fc" id="L83">            return true;</span>
         }
-<span class="fc" id="L94">        int nIncluded = set1.fillIncluded(values);</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int j = 0; j &lt; nIncluded; j++) {</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (set1.nPossible() + set1.nIncluded() &gt; set2.nIncluded() || set1.card().min() &gt; set2.card().max()) {</span>
+<span class="fc" id="L86">            return false;</span>
+        }
+<span class="fc" id="L88">        int nIncluded = set1.fillIncluded(values);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int j = 0; j &lt; nIncluded; j++) {</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (!set2.isIncluded(values[j])) {</span>
+<span class="fc" id="L91">                return false;</span>
+            }
+        }
+<span class="fc" id="L94">        int nPossible = set1.fillPossible(values);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int j = 0; j &lt; nPossible; j++) {</span>
 <span class="fc bfc" id="L96" title="All 2 branches covered.">            if (!set2.isIncluded(values[j])) {</span>
 <span class="fc" id="L97">                return false;</span>
             }
         }
-<span class="fc" id="L100">        int nPossible = set1.fillPossible(values);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int j = 0; j &lt; nPossible; j++) {</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (!set2.isIncluded(values[j])) {</span>
-<span class="fc" id="L103">                return false;</span>
-            }
-        }
-<span class="fc" id="L106">        return true;</span>
+<span class="fc" id="L100">        return true;</span>
     }
 
     @Override
     public void propagate() {
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (detectNotSubset()) {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (b.isTrue()) {</span>
+<span class="fc" id="L106">            setActive(false);</span>
+<span class="fc" id="L107">            getSolver().post(subsetConstraint, false);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
+<span class="fc" id="L109">            setActive(false);</span>
+<span class="fc" id="L110">            getSolver().post(notSubsetConstraint, false);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        } else if (detectNotSubset()) {</span>
 <span class="fc" id="L112">            b.fix(false);</span>
-        }
-<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (detectSubset()) {</span>
+<span class="fc" id="L113">            setActive(false);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        } else if (detectSubset()) {</span>
 <span class="fc" id="L115">            b.fix(true);</span>
+<span class="fc" id="L116">            setActive(false);</span>
         }
-
-<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (b.isTrue()) {</span>
-<span class="fc" id="L119">            setActive(false);</span>
-<span class="fc" id="L120">            getSolver().post(subsetConstraint, false);</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">        } else if (b.isFalse()) {</span>
-<span class="fc" id="L122">            setActive(false);</span>
-<span class="fc" id="L123">            getSolver().post(notSubsetConstraint, false);</span>
-        }
-<span class="fc" id="L125">    }</span>
+<span class="fc" id="L118">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

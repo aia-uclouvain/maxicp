@@ -11,50 +11,70 @@ import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPSetVar;
 
 /**
- * Constraint that enforces that one set variable is a subset of another set variable.
+ * Constraint that enforces that one set variable is a subset of another set variable
+ * ({@code set1 ⊆ set2}).
  */
 public class Subset extends AbstractCPConstraint {
 
-    private CPSetVar set1;
-    private CPSetVar set2;
-    private int[] values;
+    private final CPSetVar set1;
+    private final CPSetVar set2;
+    private final int[] values;
 
     /**
-     * Creates a constraint that enforces that set1 is a subset of set2.
+     * Creates a constraint that enforces that {@code set1} is a subset of {@code set2}.
+     *
      * @param set1 the first set variable
      * @param set2 the second set variable
      */
     public Subset(CPSetVar set1, CPSetVar set2) {
-<span class="fc" id="L28">        super(set1.getSolver());</span>
-<span class="fc" id="L29">        this.set1 = set1;</span>
-<span class="fc" id="L30">        this.set2 = set2;</span>
-<span class="fc" id="L31">        values = new int[Math.max(set1.size(), set2.size())];</span>
-<span class="fc" id="L32">    }</span>
+<span class="fc" id="L30">        super(set1.getSolver());</span>
+<span class="fc" id="L31">        this.set1 = set1;</span>
+<span class="fc" id="L32">        this.set2 = set2;</span>
+<span class="fc" id="L33">        this.values = new int[Math.max(set1.size(), set2.size())];</span>
+<span class="fc" id="L34">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L36">        set1.propagateOnDomainChange(this);</span>
-<span class="fc" id="L37">        set2.propagateOnDomainChange(this);</span>
-<span class="fc" id="L38">        this.getSolver().post(new LessOrEqual(set1.card(), set2.card()));</span>
-<span class="fc" id="L39">        propagate();</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (set1 == set2) {</span>
+<span class="fc" id="L39">            setActive(false);</span>
+<span class="fc" id="L40">            return;</span>
+        }
+        // Exclude from set1 any element outside set2's upper bound (handles differing universes)
+<span class="fc" id="L43">        int nIncluded = set1.fillIncluded(values);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = 0; i &lt; nIncluded; i++) {</span>
+<span class="fc" id="L45">            int v = values[i];</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">            if (!set2.isIncluded(v) &amp;&amp; !set2.isPossible(v)) {</span>
+<span class="nc" id="L47">                set1.exclude(v);</span>
+            }
+        }
+<span class="fc" id="L50">        int nPossible = set1.fillPossible(values);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; nPossible; i++) {</span>
+<span class="fc" id="L52">            int v = values[i];</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">            if (!set2.isIncluded(v) &amp;&amp; !set2.isPossible(v)) {</span>
+<span class="fc" id="L54">                set1.exclude(v);</span>
+            }
+        }
+<span class="fc" id="L57">        set1.propagateOnDomainChange(this);</span>
+<span class="fc" id="L58">        set2.propagateOnDomainChange(this);</span>
+<span class="fc" id="L59">        getSolver().post(new LessOrEqual(set1.card(), set2.card()), false);</span>
+<span class="fc" id="L60">        propagate();</span>
+<span class="fc" id="L61">    }</span>
 
     @Override
     public void propagate() {
-        // remove from set1 all values that are not in set2
-<span class="fc" id="L45">        int nExcluded = set2.fillExcluded(values);</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; nExcluded; i++) {</span>
-<span class="fc" id="L47">            set1.exclude(values[i]);</span>
+        // Exclude from set1 all values excluded from set2
+<span class="fc" id="L66">        int nExcluded = set2.fillExcluded(values);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = 0; i &lt; nExcluded; i++) {</span>
+<span class="fc" id="L68">            set1.exclude(values[i]);</span>
         }
-        // include all values of set1 in set2
-<span class="fc" id="L50">        int nIncluded = set1.fillIncluded(values);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; nIncluded; i++) {</span>
-<span class="fc" id="L52">            set2.include(values[i]);</span>
+        // Include in set2 all values included in set1
+<span class="fc" id="L71">        int nIncluded = set1.fillIncluded(values);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; nIncluded; i++) {</span>
+<span class="fc" id="L73">            set2.include(values[i]);</span>
         }
-<span class="fc bfc" id="L54" title="All 4 branches covered.">        if(set1.isFixed() || set2.isFixed()) {</span>
-<span class="fc" id="L55">            setActive(false);</span>
+<span class="fc bfc" id="L75" title="All 4 branches covered.">        if (set1.isFixed() || set2.isFixed()) {</span>
+<span class="fc" id="L76">            setActive(false);</span>
         }
-
-<span class="fc" id="L58">    }</span>
+<span class="fc" id="L78">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

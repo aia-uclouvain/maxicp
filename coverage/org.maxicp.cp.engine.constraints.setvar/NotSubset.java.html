@@ -11,73 +11,91 @@ import org.maxicp.cp.engine.core.CPSetVar;
 import org.maxicp.util.exception.InconsistencyException;
 
 /**
- * Constraint that enforces that the first set variable is not a subset of the second set variable.
+ * Constraint that enforces that the first set variable is not a subset of the second set variable
+ * ({@code set1 ⊈ set2}).
  */
 public class NotSubset extends AbstractCPConstraint {
 
-    private CPSetVar set1;
-    private CPSetVar set2;
-    private int[] values;
+    private final CPSetVar set1;
+    private final CPSetVar set2;
+    private final int[] values;
 
     /**
-     * Creates a constraint that enforces that set1 is not a subset of set2.
+     * Creates a constraint that enforces that {@code set1} is not a subset of {@code set2}.
      *
      * @param set1 the first set variable
      * @param set2 the second set variable
      */
     public NotSubset(CPSetVar set1, CPSetVar set2) {
-<span class="fc" id="L29">        super(set1.getSolver());</span>
-<span class="fc" id="L30">        this.set1 = set1;</span>
-<span class="fc" id="L31">        this.set2 = set2;</span>
-<span class="fc" id="L32">        values = new int[Math.max(set1.size(), set2.size())];</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L30">        super(set1.getSolver());</span>
+<span class="fc" id="L31">        this.set1 = set1;</span>
+<span class="fc" id="L32">        this.set2 = set2;</span>
+<span class="fc" id="L33">        this.values = new int[Math.max(set1.size(), set2.size())];</span>
+<span class="fc" id="L34">    }</span>
 
     @Override
     public void post() {
-<span class="fc" id="L37">        set1.propagateOnDomainChange(this);</span>
-<span class="fc" id="L38">        set2.propagateOnDomainChange(this);</span>
-<span class="fc" id="L39">        propagate();</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (set1 == set2) {</span>
+<span class="fc" id="L39">            throw new InconsistencyException();</span>
+        }
+<span class="fc" id="L41">        set1.propagateOnDomainChange(this);</span>
+<span class="fc" id="L42">        set2.propagateOnDomainChange(this);</span>
+<span class="fc" id="L43">        set1.card().propagateOnBoundChange(this);</span>
+<span class="fc" id="L44">        set2.card().propagateOnBoundChange(this);</span>
+        // Empty set is always a subset of any set, so set1 must contain at least one element
+<span class="fc" id="L46">        set1.card().removeBelow(1);</span>
+<span class="fc" id="L47">        propagate();</span>
+<span class="fc" id="L48">    }</span>
 
     @Override
     public void propagate() {
-        // if one value in set1 is excluded in set2, set1 is not a subset of set2
-        // if only one value can prevent set1 to be a subset of set2, include it in set1 and exclude it from set2
-        // values preventing set1 to be a subset of set2 are in I1 U P1 INTER E2 U P2
-
-<span class="fc" id="L48">        int nPossibleExcluded = 0;</span>
-<span class="fc" id="L49">        int value = -1;</span>
-<span class="fc" id="L50">        int nIncluded = set1.fillIncluded(values);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; nIncluded; i++) {</span>
-<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (set2.isExcluded(values[i])) {</span>
-<span class="fc" id="L53">                setActive(false);</span>
-<span class="fc" id="L54">                return;</span>
-            }
-<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (set2.isPossible(values[i])) {</span>
-<span class="fc" id="L57">                nPossibleExcluded++;</span>
-<span class="fc" id="L58">                value = values[i];</span>
-            }
-
+        // Entailed by cardinality: |set1| &gt; |set2| guarantees set1 is not a subset of set2
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (set1.card().min() &gt; set2.card().max()) {</span>
+<span class="fc" id="L54">            setActive(false);</span>
+<span class="fc" id="L55">            return;</span>
         }
 
-<span class="fc" id="L63">        int nPossible = set1.fillPossible(values);</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = 0; i &lt; nPossible; i++) {</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (!set2.isIncluded(values[i])) {</span>
-<span class="fc" id="L66">                nPossibleExcluded++;</span>
-<span class="fc" id="L67">                value = values[i];</span>
+        // Candidate witnesses that can belong to set1 \ set2 lie in (I1 U P1) \ I2.
+        // If any v in I1 is outside upperBound(set2) = I2 U P2, the constraint is entailed.
+<span class="fc" id="L60">        int nCandidates = 0;</span>
+<span class="fc" id="L61">        int candidate = -1;</span>
+<span class="fc" id="L62">        int nIncluded = set1.fillIncluded(values);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; nIncluded; i++) {</span>
+<span class="fc" id="L64">            int v = values[i];</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">            if (!set2.isIncluded(v) &amp;&amp; !set2.isPossible(v)) {</span>
+<span class="fc" id="L66">                setActive(false);</span>
+<span class="fc" id="L67">                return;</span>
+            }
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (set2.isPossible(v)) {</span>
+<span class="fc" id="L70">                nCandidates++;</span>
+<span class="fc" id="L71">                candidate = v;</span>
             }
         }
 
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (nPossibleExcluded == 1) {</span>
-<span class="fc" id="L72">            set1.include(value);</span>
-<span class="fc" id="L73">            set2.exclude(value);</span>
-<span class="fc" id="L74">            setActive(false);</span>
-
-<span class="fc bfc" id="L76" title="All 2 branches covered.">        } else if (nPossibleExcluded == 0) { // if nothing can prevent set1 to be a subset of set2</span>
-<span class="fc" id="L77">            throw new InconsistencyException();</span>
+        // Quick cardinality lower bound on |(I1 U P1) \ I2| &gt;= |I1| + |P1| - |I2|
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        if (nCandidates &gt;= 2 || set1.nIncluded() + set1.nPossible() - set2.nIncluded() &gt;= 2) {</span>
+<span class="fc" id="L77">            return;</span>
         }
-<span class="fc" id="L79">    }</span>
 
+<span class="fc" id="L80">        int nPossible = set1.fillPossible(values);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; nPossible; i++) {</span>
+<span class="fc" id="L82">            int v = values[i];</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (!set2.isIncluded(v)) {</span>
+<span class="fc" id="L84">                nCandidates++;</span>
+<span class="fc" id="L85">                candidate = v;</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                if (nCandidates &gt;= 2) {</span>
+<span class="fc" id="L87">                    return;</span>
+                }
+            }
+        }
 
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (nCandidates == 1) {</span>
+<span class="fc" id="L93">            set1.include(candidate);</span>
+<span class="fc" id="L94">            set2.exclude(candidate);</span>
+<span class="fc" id="L95">            setActive(false);</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        } else if (nCandidates == 0) {</span>
+<span class="fc" id="L97">            throw new InconsistencyException();</span>
+        }
+<span class="fc" id="L99">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
