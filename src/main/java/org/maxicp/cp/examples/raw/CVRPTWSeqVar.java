@@ -127,7 +127,7 @@ public class CVRPTWSeqVar {
             SeqVar route = bestRoute;
             int pred = bestPred;
             int succ = route.memberAfter(pred);
-            return branch(() -> cp.getModelProxy().add(Factory.insert(route, pred, node)),
+            return branch(() -> cp.getModelProxy().add(Factory.between(route, pred, node, succ)),
                     () -> cp.getModelProxy().add(Factory.notBetween(route, pred, node, succ)));
         };
 

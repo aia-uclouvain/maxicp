@@ -187,6 +187,11 @@ public class CPSeqVarViewFlip implements CPSeqVar {
     }
 
     @Override
+    public void between(int prev, int node, int succ) {
+        seqVar.between(succ, node, prev);
+    }
+
+    @Override
     public void notBetween(int prev, int node, int succ) {
         seqVar.notBetween(succ, node, prev);
     }

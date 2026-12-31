@@ -1555,6 +1555,20 @@ public final class CPFactory {
     }
 
     /**
+     * Enforces that a node is required and appears strictly between two member nodes
+     * ({@code prev ≺ node ≺ succ}) in a {@link CPSeqVar}.
+     *
+     * @param seqVar sequence in which the subsequence must appear
+     * @param prev   origin of the subsequence, a member node
+     * @param node   node required to appear between {@code prev} and {@code succ}
+     * @param succ   end of the subsequence, a member node
+     * @return a constraint applying {@code seqVar.between(prev, node, succ)}
+     */
+    public static CPConstraint between(CPSeqVar seqVar, int prev, int node, int succ) {
+        return new Between(seqVar, prev, node, succ);
+    }
+
+    /**
      * Forbids a subsequence of length 3 to appear in a {@link CPSeqVar},
      * removing from the domain all sequences containing the sub-sequence given as input.
      * <p>

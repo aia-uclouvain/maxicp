@@ -102,7 +102,7 @@ public class TSPTWSeqVar {
                     // Successor of the insertion
                     int succ = tour.memberAfter(bestPred);
                     // Either use the insertion to form bestPred -> node -> succ, or remove the detour
-                    return branch(() -> cp.getModelProxy().add(Factory.insert(tour, bestPred, node)),
+                    return branch(() -> cp.getModelProxy().add(Factory.between(tour, bestPred, node, succ)),
                             () -> cp.getModelProxy().add(Factory.notBetween(tour, bestPred, node, succ)));
                 }
         );

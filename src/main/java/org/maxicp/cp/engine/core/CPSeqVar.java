@@ -252,6 +252,22 @@ public interface CPSeqVar extends CPVar, ConcreteSeqVar {
     void insert(int prev, int node);
 
     /**
+     * Enforces that {@code node} is required and appears strictly between {@code prev} and {@code succ}
+     * in the sequence ({@code prev ≺ node ≺ succ}).
+     * <p>
+     * Both endpoints {@code prev} and {@code succ} must be member nodes of the current partial sequence.
+     * When {@code memberAfter(prev) == succ}, this is equivalent to {@link #insert(int, int)}.
+     * When other member nodes have been inserted between {@code prev} and {@code succ}, this removes all
+     * insertions of {@code node} outside {@code (prev, succ)} and requires {@code node}.
+     *
+     * @param prev origin of the subsequence, a member node
+     * @param node node required to appear between {@code prev} and {@code succ}
+     * @param succ end of the subsequence, a member node
+     * @throws InconsistencyException if {@code node} cannot appear strictly between {@code prev} and {@code succ}
+     */
+    void between(int prev, int node, int succ);
+
+    /**
      * Forbids a subsequence of length 3 to appear, removing from the domain all sequences containing the sub-sequence given as input.
      * For technical reasons, the two endpoints of the subsequence must belong to the current partial sequence.
      *

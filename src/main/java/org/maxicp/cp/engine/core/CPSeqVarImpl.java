@@ -795,6 +795,77 @@ public class CPSeqVarImpl implements CPSeqVar {
     }
 
     @Override
+    public void between(int prev, int node, int succ) {
+        if (!isNode(prev, MEMBER) || !isNode(succ, MEMBER)) {
+            throw new IllegalArgumentException("A between can only be applied between two member nodes");
+        }
+        if (prev == node || node == succ || prev == succ || prev == end || succ == start) {
+            throw new InconsistencyException();
+        }
+        int after = memberAfter(prev);
+        if (after == succ) {
+            if (!isNode(node, INSERTABLE)) {
+                throw new InconsistencyException();
+            }
+            insert(prev, node);
+            return;
+        }
+        boolean areFollowing = false;
+        boolean foundNode = false;
+        int current = after;
+        while (current != start) {
+            if (current == succ) {
+                areFollowing = true;
+                break;
+            }
+            if (current == node) {
+                foundNode = true;
+            }
+            current = memberAfter(current);
+        }
+        if (!areFollowing) {
+            throw new InconsistencyException();
+        }
+        if (isNode(node, MEMBER)) {
+            if (!foundNode) {
+                throw new InconsistencyException();
+            }
+            return;
+        }
+        if (isNode(node, EXCLUDED)) {
+            throw new InconsistencyException();
+        }
+        int nInsert = nodes[node].nInsert.value();
+        nInsert = removeInsertionsInRange(start, node, prev, nInsert);
+        nInsert = removeInsertionsInRange(succ, node, end, nInsert);
+        nodes[node].nInsert.setValue(nInsert);
+        if (nInsert == 0) {
+            throw new InconsistencyException();
+        }
+        if (domain.isPossible(node)) {
+            require(node);
+        } else if (nInsert == 1) {
+            insertAtOnlyRemainingPlace(node);
+        }
+    }
+
+    private int removeInsertionsInRange(int from, int node, int to, int nInsert) {
+        for (int endPoint = from; endPoint != to; ) {
+            if (hasInsert(endPoint, node)) {
+                removeEdge(endPoint, node);
+                endPoint = memberAfter(endPoint);
+                removeEdge(node, endPoint);
+                nInsert -= 1;
+                nodes[node].listener.insertRemoved();
+                listener.insertRemoved();
+            } else {
+                endPoint = memberAfter(endPoint);
+            }
+        }
+        return nInsert;
+    }
+
+    @Override
     public void notBetween(int prev, int node, int succ) {
         if (!isNode(prev, MEMBER) || !isNode(succ, MEMBER)) {
             throw new IllegalArgumentException("A notBetween can only be applied between two member nodes");

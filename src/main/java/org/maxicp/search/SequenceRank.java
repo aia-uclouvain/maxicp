@@ -15,7 +15,7 @@ import org.maxicp.state.datastructures.StateSparseSet;
 
 import java.util.function.Supplier;
 
-import static org.maxicp.cp.CPFactory.insert;
+import static org.maxicp.cp.CPFactory.between;
 import static org.maxicp.search.Searches.EMPTY;
 
 /**
@@ -141,7 +141,8 @@ public class SequenceRank {
             Runnable[] branches = new Runnable[nInsert];
             for (int i = 0; i < nInsert; i++) {
                 final int pred = insertBuffer[i];
-                branches[i] = () -> cp.post(insert(sequence, pred, node));
+                final int succ = sequence.memberAfter(pred);
+                branches[i] = () -> cp.post(between(sequence, pred, node, succ));
             }
             return branches;
         }

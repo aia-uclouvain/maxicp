@@ -551,7 +551,8 @@ public final class Searches {
             Runnable[] branching = new Runnable[nPred + (isRequired ? 0 : 1)];
             for (int i = 0; i < nPred; i++) {
                 int pred = nodes[i];
-                branching[i] = () -> seqVar.getModelProxy().add(insert(seqVar, pred, branchingNodeFinal));
+                int succ = seqVar.memberAfter(pred);
+                branching[i] = () -> seqVar.getModelProxy().add(between(seqVar, pred, branchingNodeFinal, succ));
             }
             if (!isRequired) {
                 branching[nPred] = () -> seqVar.getModelProxy().add(exclude(seqVar, branchingNodeFinal));
@@ -648,7 +649,7 @@ public final class Searches {
                     int succ = route.memberAfter(pred);
                     branchingRange[branch] = branch;
                     heuristicVal[branch] = detourCost.apply(pred, node, succ);
-                    branches[branch++] = () -> route.getModelProxy().add(insert(route, pred, node));
+                    branches[branch++] = () -> route.getModelProxy().add(between(route, pred, node, succ));
                 }
             }
             int nBranches = branch;
