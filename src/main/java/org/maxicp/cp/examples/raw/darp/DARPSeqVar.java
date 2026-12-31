@@ -226,9 +226,10 @@ public class DARPSeqVar {
                 int nInsert = route.fillInsert(node, insertions);
                 for (int j = 0; j < nInsert; j++) {
                     int pred = insertions[j]; // predecessor for the node
+                    int succ = route.memberAfter(pred);
                     branchingRange[branch] = branch;
                     heuristicVal[branch] = detourCost(route, instance.distMatrix, pred, node);
-                    branches[branch++] = () -> cp.post(insert(route, pred, node));
+                    branches[branch++] = () -> cp.post(between(route, pred, node, succ));
                 }
             }
             int nBranches = branch;

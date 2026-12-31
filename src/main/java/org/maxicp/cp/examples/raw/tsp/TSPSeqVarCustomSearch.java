@@ -88,7 +88,7 @@ public class TSPSeqVarCustomSearch {
                     // successor of the insertion
                     int succ = tour.memberAfter(bestPred);
                     // either use the insertion to form bestPred -> node -> succ, or remove the detour
-                    return branch(() -> cp.post(CPFactory.insert(tour, bestPred, node)),
+                    return branch(() -> cp.post(CPFactory.between(tour, bestPred, node, succ)),
                             () -> cp.post(CPFactory.notBetween(tour, bestPred, node, succ)));
                 }
         );

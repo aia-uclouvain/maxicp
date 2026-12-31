@@ -86,7 +86,7 @@ public class TSPTWSeqVar {
                             return dist[pred][node] + dist[node][succ] - dist[pred][succ];
                         }).getAsInt();
                 int succ = tour.memberAfter(bestPred);
-                return branch(() -> cp.getModelProxy().add(Factory.insert(tour, bestPred, node)),
+                return branch(() -> cp.getModelProxy().add(Factory.between(tour, bestPred, node, succ)),
                         () -> cp.getModelProxy().add(Factory.notBetween(tour, bestPred, node, succ)));
             });
 

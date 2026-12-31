@@ -943,6 +943,10 @@ public class ConcreteCPModel implements ConcreteModel {
             case Precedence prec -> {
                 post(new org.maxicp.cp.engine.constraints.seqvar.Precedence(getCPVar(prec.seqVar()), prec.nodes()));
             }
+            case org.maxicp.modeling.constraints.seqvar.Between b -> {
+                post(new org.maxicp.cp.engine.constraints.seqvar.Between(getCPVar(b.seqVar()), b.prev(),
+                        b.node(), b.after()));
+            }
             case org.maxicp.modeling.constraints.seqvar.NotBetween nb -> {
                 post(new org.maxicp.cp.engine.constraints.seqvar.NotBetween(getCPVar(nb.seqVar()), nb.prev(),
                         nb.node(), nb.after()));

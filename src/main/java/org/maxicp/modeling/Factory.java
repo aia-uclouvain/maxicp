@@ -839,6 +839,20 @@ public final class Factory {
     }
 
     /**
+     * Creates a {@link Between} constraint enforcing that {@code node} is required and appears strictly between
+     * {@code pred} and {@code succ} in {@code seqVar}.
+     *
+     * @param seqVar the sequence variable
+     * @param pred   the predecessor member node
+     * @param node   the node required to appear between {@code pred} and {@code succ}
+     * @param succ   the successor member node
+     * @return a {@link Between} constraint
+     */
+    public static Constraint between(SeqVar seqVar, int pred, int node, int succ) {
+        return new Between(seqVar, pred, node, succ);
+    }
+
+    /**
      * Creates a {@link NotBetween} constraint forbidding {@code node} from being placed immediately between
      * {@code pred} and {@code succ} in {@code seqVar}.
      *
