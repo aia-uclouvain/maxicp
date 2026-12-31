@@ -11,16 +11,18 @@ import org.maxicp.cp.engine.core.AbstractCPConstraint;
 import org.maxicp.cp.engine.core.CPSetVar;
 
 /**
- * Constraint that enforces that one set variable is a subset of another set variable.
+ * Constraint that enforces that one set variable is a subset of another set variable
+ * ({@code set1 ⊆ set2}).
  */
 public class Subset extends AbstractCPConstraint {
 
-    private CPSetVar set1;
-    private CPSetVar set2;
-    private int[] values;
+    private final CPSetVar set1;
+    private final CPSetVar set2;
+    private final int[] values;
 
     /**
-     * Creates a constraint that enforces that set1 is a subset of set2.
+     * Creates a constraint that enforces that {@code set1} is a subset of {@code set2}.
+     *
      * @param set1 the first set variable
      * @param set2 the second set variable
      */
@@ -28,32 +30,50 @@ public class Subset extends AbstractCPConstraint {
         super(set1.getSolver());
         this.set1 = set1;
         this.set2 = set2;
-        values = new int[Math.max(set1.size(), set2.size())];
+        this.values = new int[Math.max(set1.size(), set2.size())];
     }
 
     @Override
     public void post() {
+        if (set1 == set2) {
+            setActive(false);
+            return;
+        }
+        // Exclude from set1 any element outside set2's upper bound (handles differing universes)
+        int nIncluded = set1.fillIncluded(values);
+        for (int i = 0; i < nIncluded; i++) {
+            int v = values[i];
+            if (!set2.isIncluded(v) && !set2.isPossible(v)) {
+                set1.exclude(v);
+            }
+        }
+        int nPossible = set1.fillPossible(values);
+        for (int i = 0; i < nPossible; i++) {
+            int v = values[i];
+            if (!set2.isIncluded(v) && !set2.isPossible(v)) {
+                set1.exclude(v);
+            }
+        }
         set1.propagateOnDomainChange(this);
         set2.propagateOnDomainChange(this);
-        this.getSolver().post(new LessOrEqual(set1.card(), set2.card()));
+        getSolver().post(new LessOrEqual(set1.card(), set2.card()), false);
         propagate();
     }
 
     @Override
     public void propagate() {
-        // remove from set1 all values that are not in set2
+        // Exclude from set1 all values excluded from set2
         int nExcluded = set2.fillExcluded(values);
         for (int i = 0; i < nExcluded; i++) {
             set1.exclude(values[i]);
         }
-        // include all values of set1 in set2
+        // Include in set2 all values included in set1
         int nIncluded = set1.fillIncluded(values);
         for (int i = 0; i < nIncluded; i++) {
             set2.include(values[i]);
         }
-        if(set1.isFixed() || set2.isFixed()) {
+        if (set1.isFixed() || set2.isFixed()) {
             setActive(false);
         }
-
     }
 }

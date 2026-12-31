@@ -12,6 +12,9 @@ import org.maxicp.cp.engine.constraints.*;
 import org.maxicp.cp.engine.constraints.scheduling.*;
 import org.maxicp.cp.engine.constraints.seqvar.*;
 import org.maxicp.cp.engine.constraints.setvar.IsIncluded;
+import org.maxicp.cp.engine.constraints.setvar.IsSubset;
+import org.maxicp.cp.engine.constraints.setvar.NotSubset;
+import org.maxicp.cp.engine.constraints.setvar.Subset;
 import org.maxicp.cp.engine.constraints.seqvar.Exclude;
 import org.maxicp.cp.engine.constraints.seqvar.Insert;
 import org.maxicp.cp.engine.constraints.seqvar.NotBetween;
@@ -819,6 +822,28 @@ public final class CPFactory {
     }
 
     /**
+     * Returns a constraint imposing that {@code set1} is a subset of {@code set2}.
+     *
+     * @param set1 the first set variable
+     * @param set2 the second set variable
+     * @return a constraint so that {@code set1 ⊆ set2}
+     */
+    public static CPConstraint subset(CPSetVar set1, CPSetVar set2) {
+        return new Subset(set1, set2);
+    }
+
+    /**
+     * Returns a constraint imposing that {@code set1} is not a subset of {@code set2}.
+     *
+     * @param set1 the first set variable
+     * @param set2 the second set variable
+     * @return a constraint so that {@code set1 ⊈ set2}
+     */
+    public static CPConstraint notSubset(CPSetVar set1, CPSetVar set2) {
+        return new NotSubset(set1, set2);
+    }
+
+    /**
      * Returns a constraint imposing that the two different variables
      * must take the value.
      *
@@ -1229,6 +1254,20 @@ public final class CPFactory {
         CPSolver cp = x.getSolver();
         CPBoolVar b = makeAuxBoolVar(cp);
         cp.post(new IsIncluded(b, x, v));
+        return b;
+    }
+
+    /**
+     * Returns a boolean variable representing whether {@code set1} is a subset of {@code set2}.
+     *
+     * @param set1 the first set variable
+     * @param set2 the second set variable
+     * @return a boolean variable that is true if and only if {@code set1 ⊆ set2}
+     */
+    public static CPBoolVar isSubset(CPSetVar set1, CPSetVar set2) {
+        CPSolver cp = set1.getSolver();
+        CPBoolVar b = makeAuxBoolVar(cp);
+        cp.post(new IsSubset(b, set1, set2));
         return b;
     }
 

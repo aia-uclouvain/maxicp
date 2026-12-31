@@ -86,7 +86,7 @@ public class CPSetVarImpl implements CPSetVar {
      * @param v the value to include
      */
     public void include(int v) {
-        if (domain.isExcluded(v)) {
+        if (!domain.isIncluded(v) && !domain.isPossible(v)) {
             throw new InconsistencyException();
         }
         if (domain.isPossible(v)) {

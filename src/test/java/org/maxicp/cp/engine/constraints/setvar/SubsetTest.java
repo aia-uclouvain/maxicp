@@ -133,4 +133,70 @@ public class SubsetTest extends CPSolverTest {
         assertEquals(Math.pow(3, n), stats.numberOfSolutions());
     }
 
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testDifferentUniverseSizes(CPSolver cp) {
+        // set1 has universe {0, 1, 2, 3}, set2 has universe {0, 1}:
+        // elements 2 and 3 must be excluded from set1 immediately
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 4);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 2);
+
+        cp.post(CPFactory.subset(set1, set2));
+        assertTrue(set1.isExcluded(2));
+        assertTrue(set1.isExcluded(3));
+
+        DFSearch dfs = CPFactory.makeDfs(cp, CPSetVarTest.randomSetBranching(new CPSetVar[]{set1, set2}, new Random(1)));
+        dfs.onSolution(() -> {
+            for (int v = 0; v < 4; v++) {
+                if (set1.isIncluded(v)) {
+                    assertTrue(set2.isIncluded(v));
+                }
+            }
+        });
+        SearchStatistics stats = dfs.solve();
+        assertEquals(9, stats.numberOfSolutions()); // 3^2
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testSmallerFirstUniverse(CPSolver cp) {
+        // set1 has universe {0, 1}, set2 has universe {0, 1, 2}
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 2);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 3);
+
+        cp.post(CPFactory.subset(set1, set2));
+
+        DFSearch dfs = CPFactory.makeDfs(cp, CPSetVarTest.randomSetBranching(new CPSetVar[]{set1, set2}, new Random(2)));
+        dfs.onSolution(() -> {
+            for (int v = 0; v < 2; v++) {
+                if (set1.isIncluded(v)) {
+                    assertTrue(set2.isIncluded(v));
+                }
+            }
+        });
+        SearchStatistics stats = dfs.solve();
+        assertEquals(9 * 2, stats.numberOfSolutions()); // 3^2 * 2 (element 2 free in set2)
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testOutOfUniverseIncludedInSet1Fails(CPSolver cp) {
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 4);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 2);
+        set1.include(3);
+        assertThrows(InconsistencyException.class, () -> cp.post(CPFactory.subset(set1, set2)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testAliasedSetDeactivatesImmediately(CPSolver cp) {
+        CPSetVar set = CPFactory.makeSetVar(cp, 3);
+        CPConstraint c = CPFactory.subset(set, set);
+        cp.post(c);
+        assertFalse(c.isActive());
+
+        DFSearch dfs = CPFactory.makeDfs(cp, CPSetVarTest.randomSetBranching(new CPSetVar[]{set}, new Random(3)));
+        assertEquals(8, dfs.solve().numberOfSolutions());
+    }
+
 }

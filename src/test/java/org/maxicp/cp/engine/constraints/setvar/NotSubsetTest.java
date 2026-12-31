@@ -104,4 +104,82 @@ public class NotSubsetTest extends CPSolverTest {
 
         assertEquals(Math.pow(4, n) - Math.pow(3, n), stats.numberOfSolutions());
     }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testDeactivateOnCardinalityEntailment(CPSolver cp) {
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 4);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 4);
+        org.maxicp.cp.engine.core.CPConstraint c = CPFactory.notSubset(set1, set2);
+        cp.post(c);
+        assertTrue(c.isActive());
+        assertEquals(1, set1.card().min()); // empty set cannot be a non-subset
+
+        cp.post(CPFactory.ge(set1.card(), 3));
+        cp.post(CPFactory.le(set2.card(), 2));
+        assertFalse(c.isActive());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testDeactivateOnWitnessIncludedInSet1ExcludedInSet2(CPSolver cp) {
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 4);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 4);
+        org.maxicp.cp.engine.core.CPConstraint c = CPFactory.notSubset(set1, set2);
+        cp.post(c);
+        assertTrue(c.isActive());
+
+        set1.include(2);
+        set2.exclude(2);
+        cp.fixPoint();
+        assertFalse(c.isActive());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testEmptySet1FailsImmediately(CPSolver cp) {
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 3);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 3);
+        set1.card().fix(0);
+        assertThrows(InconsistencyException.class, () -> cp.post(CPFactory.notSubset(set1, set2)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testAliasedSetFailsImmediately(CPSolver cp) {
+        CPSetVar set = CPFactory.makeSetVar(cp, 3);
+        assertThrows(InconsistencyException.class, () -> cp.post(CPFactory.notSubset(set, set)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testDifferentUniverseSizes(CPSolver cp) {
+        // set1 in {0, 1, 2}, set2 in {0, 1}: total pairs = 8 * 4 = 32; subset pairs = 3^2 = 9 => 23 non-subset pairs
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 3);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 2);
+        cp.post(CPFactory.notSubset(set1, set2));
+
+        DFSearch dfs = CPFactory.makeDfs(cp, CPSetVarTest.randomSetBranching(new CPSetVar[]{set1, set2}, new Random(7)));
+        dfs.onSolution(() -> {
+            boolean hasWitness = false;
+            for (int v = 0; v < 3; v++) {
+                if (set1.isIncluded(v) && !set2.isIncluded(v)) {
+                    hasWitness = true;
+                }
+            }
+            assertTrue(hasWitness);
+        });
+        assertEquals(32 - 9, dfs.solve().numberOfSolutions());
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSolver")
+    public void testOutOfUniverseWitnessDeactivates(CPSolver cp) {
+        CPSetVar set1 = CPFactory.makeSetVar(cp, 3);
+        CPSetVar set2 = CPFactory.makeSetVar(cp, 2);
+        set1.include(2); // 2 is outside set2's universe => entailed
+        org.maxicp.cp.engine.core.CPConstraint c = CPFactory.notSubset(set1, set2);
+        cp.post(c);
+        assertFalse(c.isActive());
+    }
 }

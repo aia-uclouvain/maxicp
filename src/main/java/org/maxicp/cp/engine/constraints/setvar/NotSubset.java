@@ -11,16 +11,17 @@ import org.maxicp.cp.engine.core.CPSetVar;
 import org.maxicp.util.exception.InconsistencyException;
 
 /**
- * Constraint that enforces that the first set variable is not a subset of the second set variable.
+ * Constraint that enforces that the first set variable is not a subset of the second set variable
+ * ({@code set1 ⊈ set2}).
  */
 public class NotSubset extends AbstractCPConstraint {
 
-    private CPSetVar set1;
-    private CPSetVar set2;
-    private int[] values;
+    private final CPSetVar set1;
+    private final CPSetVar set2;
+    private final int[] values;
 
     /**
-     * Creates a constraint that enforces that set1 is not a subset of set2.
+     * Creates a constraint that enforces that {@code set1} is not a subset of {@code set2}.
      *
      * @param set1 the first set variable
      * @param set2 the second set variable
@@ -29,54 +30,71 @@ public class NotSubset extends AbstractCPConstraint {
         super(set1.getSolver());
         this.set1 = set1;
         this.set2 = set2;
-        values = new int[Math.max(set1.size(), set2.size())];
+        this.values = new int[Math.max(set1.size(), set2.size())];
     }
 
     @Override
     public void post() {
+        if (set1 == set2) {
+            throw new InconsistencyException();
+        }
         set1.propagateOnDomainChange(this);
         set2.propagateOnDomainChange(this);
+        set1.card().propagateOnBoundChange(this);
+        set2.card().propagateOnBoundChange(this);
+        // Empty set is always a subset of any set, so set1 must contain at least one element
+        set1.card().removeBelow(1);
         propagate();
     }
 
     @Override
     public void propagate() {
-        // if one value in set1 is excluded in set2, set1 is not a subset of set2
-        // if only one value can prevent set1 to be a subset of set2, include it in set1 and exclude it from set2
-        // values preventing set1 to be a subset of set2 are in I1 U P1 INTER E2 U P2
+        // Entailed by cardinality: |set1| > |set2| guarantees set1 is not a subset of set2
+        if (set1.card().min() > set2.card().max()) {
+            setActive(false);
+            return;
+        }
 
-        int nPossibleExcluded = 0;
-        int value = -1;
+        // Candidate witnesses that can belong to set1 \ set2 lie in (I1 U P1) \ I2.
+        // If any v in I1 is outside upperBound(set2) = I2 U P2, the constraint is entailed.
+        int nCandidates = 0;
+        int candidate = -1;
         int nIncluded = set1.fillIncluded(values);
         for (int i = 0; i < nIncluded; i++) {
-            if (set2.isExcluded(values[i])) {
+            int v = values[i];
+            if (!set2.isIncluded(v) && !set2.isPossible(v)) {
                 setActive(false);
                 return;
             }
-            if (set2.isPossible(values[i])) {
-                nPossibleExcluded++;
-                value = values[i];
+            if (set2.isPossible(v)) {
+                nCandidates++;
+                candidate = v;
             }
+        }
 
+        // Quick cardinality lower bound on |(I1 U P1) \ I2| >= |I1| + |P1| - |I2|
+        if (nCandidates >= 2 || set1.nIncluded() + set1.nPossible() - set2.nIncluded() >= 2) {
+            return;
         }
 
         int nPossible = set1.fillPossible(values);
         for (int i = 0; i < nPossible; i++) {
-            if (!set2.isIncluded(values[i])) {
-                nPossibleExcluded++;
-                value = values[i];
+            int v = values[i];
+            if (!set2.isIncluded(v)) {
+                nCandidates++;
+                candidate = v;
+                if (nCandidates >= 2) {
+                    return;
+                }
             }
         }
 
-        if (nPossibleExcluded == 1) {
-            set1.include(value);
-            set2.exclude(value);
+        if (nCandidates == 1) {
+            set1.include(candidate);
+            set2.exclude(candidate);
             setActive(false);
-
-        } else if (nPossibleExcluded == 0) { // if nothing can prevent set1 to be a subset of set2
+        } else if (nCandidates == 0) {
             throw new InconsistencyException();
         }
     }
-
-
 }
